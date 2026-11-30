@@ -171,25 +171,13 @@ export default {
       clearTimeout(timer);
       // 串流：边收边转发，等串流结束才判断成败（没收到结尾就退点），上游停住 90 秒没新字就放弃
       if (status === 200 && /event-stream/.test(r.headers.get('Content-Type') || '')) {
-        const { readable, writable } = new TransformStream(), w = writable.getWriter(), dec = new TextDecoder(); rd = r.body.getReader();
+        // 交给系统原生转发，Worker 不逐段读取：免费方案每次只有约 10 毫秒运算时间，逐段处理长串流会被强制中断。
+        // 上游正常收尾算成功；上游断线或用户关掉网页（含网页端 100 秒没新字自己中断）算失败、退点。
+        const { readable, writable } = typeof IdentityTransformStream !== 'undefined' ? new IdentityTransformStream() : new TransformStream();
         const pump = async () => {
-          let tail = '', ended = false, st = 502, idle;
-          const arm = () => { clearTimeout(idle); idle = setTimeout(() => { st = 504; rd.cancel('idle').catch(() => {}); }, 90000); };
-          try {
-            arm();
-            for (;;) {
-              const { done, value } = await rd.read(); if (done) break;
-              const piece = dec.decode(value, { stream: true });
-              if (/"content":"[^"]|finish_reason":"/.test(piece)) arm();   // 上游的 ": PING" 保活不算，要真的有字才算没停
-              tail = (tail + piece).slice(-400);
-              if (!ended && (tail.includes('[DONE]') || /"finish_reason":"[a-z_]+"/.test(tail))) ended = true;
-              await w.write(value);
-            }
-          } catch (e) { rd.cancel().catch(() => {}); /* 上游断线或用户关掉网页 */ }
-          clearTimeout(idle);
-          if (ended) st = 200;
-          await w.close().catch(() => {});
-          await settle(ended, st);
+          let ok = false;
+          try { await r.body.pipeTo(writable); ok = true; } catch (e) { /* 上游断线或用户关掉网页 */ }
+          await settle(ok, ok ? 200 : 502);
         };
         ctx.waitUntil(pump());
         return new Response(readable, { status: 200, headers: { ...h, 'Cache-Control': 'no-store', 'Content-Type': 'text/event-stream; charset=utf-8', ...(left === null ? {} : { 'X-Points': String(left) }) } });
