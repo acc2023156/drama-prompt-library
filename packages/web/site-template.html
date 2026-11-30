@@ -2879,7 +2879,8 @@ const YQ_RISK=[
   [/(1[0-7]|十[一二三四五六七]?)\s*岁|未成年|初中|高中生|中学生|小学生|校服/, '出现未成年或校园指涉：所有角色都是 20 岁以上成年人，改掉年龄与校园字眼'],
   [/亲(哥|妹|姐|弟|兄)|同父|同母|乱伦|继(兄|妹|姐|弟)|义(兄|妹)|拟兄妹/, '出现血亲或兄弟姐妹关系：若与亲密或感情戏相关，改成没有亲属关系的人；只是一般家人对话就保持原样'],
 ];
-const yqRisk=txt=>YQ_RISK.filter(([re])=>re.test(txt)).map(([re,fix])=>({where:'含「'+(txt.match(re)||[''])[0]+'」的那一场', problem:'红线高风险', fix}));
+const yqRisk=txt=>YQ_RISK.filter(([re])=>re.test(txt)).map(([re,fix])=>{ const hit=[...new Set([...txt.matchAll(new RegExp(re.source,'g'))].map(m=>m[0]))].slice(0,6);
+  return {where:hit.map(h=>'含「'+h+'」').join('、')+'的那几场', problem:'红线高风险', fix}; });
 /* 修稿时模型偶尔把提示词末尾的底线、尺度原文抄进剧本，逐字拿掉 */
 const yqStripEcho=t=>{ let s=t; [YQ_RULES, ...Object.values(YQ_HEAT)].forEach(x=>{ s=s.split(x).join(''); }); HEAT.forEach(h=>{ const r=yqRules({heat:h}); s=s.split(r).join(''); }); return s===t?t:s.replace(/\n{3,}/g,'\n\n').trimEnd(); };
 async function yqWriteEpisode(d, W, i, hooks){
