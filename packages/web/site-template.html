@@ -1445,7 +1445,7 @@ const WZ_OPT = {
   aud:['女性向','男性向','男同志向'], pair:['男女','男男（BL）','女女（GL）'],
   genre:['都市','霸总','职场','古装','玄幻','重生穿越','能力系统'],
   hooks:['身分反转','被偏爱','打脸','追妻','先婚后爱','破镜重圆','逆袭'],
-  eps:[10,20,30,60,80], mins:[1,2,3,5,8,10],
+  eps:[10,20], mins:[1,2,3,5],
   ai:[['Claude','Claude（剧情、台词主写）'],['ChatGPT','ChatGPT'],['Grok','Grok'],['Qwen','Qwen 通义千问'],['云端模型','其他云端模型'],['公司模型','公司内部模型']],
 };
 const SUPP = [['core','核心设定与规则','请描述核心设定与限制⋯',true],['diff','与参考作品的差异','和相似作品最不一样的地方'],
@@ -1456,8 +1456,10 @@ const MODE = {
   novel:{tab:'汇入小说', step:'汇入小说', btn:'资产库生成', sub:'产生影片内的生动角色与故事场景'},
 };
 const langOf = W => W.lang==='台湾用语'||W.lang==='繁中词库' ? '繁中词库' : '简中词库';
-const wzEps = W => W.eps==='自定义' ? (+W.epsCustom||0) : W.eps;
-const wzMins = W => W.mins==='自定义' ? (+W.minsCustom||0) : W.mins;
+/* 规格上限：新算力到位前先限 20 集、每集 5 分钟以内，长跑才不会断线。到位后放宽这里与 WZ_OPT 即可 */
+const TJ_CAP={eps:20, mins:5};
+const wzEps = W => { const n = W.eps==='自定义' ? (+W.epsCustom||0) : W.eps; return n ? Math.min(TJ_CAP.eps, n) : n; };
+const wzMins = W => { const m = W.mins==='自定义' ? (+W.minsCustom||0) : W.mins; return m ? Math.min(TJ_CAP.mins, m) : m; };
 const nfmt = n => n.toLocaleString('en-US');
 function wzScore(W){
   return (W.pitch.trim()?2:0)+(W.hooks.length?1:0)+(W.core.trim()?2:0)+(W.diff.trim()?2:0)+(W.rival.trim()?1:0)+(W.hero.trim()?1:0)+(W.world.trim()?1:0);
@@ -1969,9 +1971,9 @@ function viewScriptNew(workId){
     <section class="step"><h3>${sn(3,"on")}第一季规格</h3>
       <div class="g2">
         <div><label class="fl">第一季集数 <span class="req">必填</span></label><div class="chips">${WZ_OPT.eps.map(n=>chip('eps',n,n+' 集')).join('')}${chip('eps','自定义')}</div>
-          <input class="in" type="number" min="1" data-f="epsCustom" placeholder="集数" value="${esc(W.epsCustom)}" style="margin-top:8px;display:${W.eps==='自定义'?'block':'none'}"></div>
+          <input class="in" type="number" min="1" max="20" data-f="epsCustom" placeholder="集数" value="${esc(W.epsCustom)}" style="margin-top:8px;display:${W.eps==='自定义'?'block':'none'}"></div>
         <div><label class="fl">每集时长 <span class="req">必填</span></label><div class="chips">${WZ_OPT.mins.map(n=>chip('mins',n,n+' 分钟')).join('')}${chip('mins','自定义')}</div>
-          <input class="in" type="number" min="1" step="0.5" data-f="minsCustom" placeholder="分钟" value="${esc(W.minsCustom)}" style="margin-top:8px;display:${W.mins==='自定义'?'block':'none'}"></div>
+          <input class="in" type="number" min="1" max="5" step="0.5" data-f="minsCustom" placeholder="分钟" value="${esc(W.minsCustom)}" style="margin-top:8px;display:${W.mins==='自定义'?'block':'none'}"></div>
       </div>
       <div class="sumbox"><div id="sum"></div><div style="margin-top:8px;color:var(--text-2);font-size:13px">字数换算：每分钟约<input class="in" type="number" min="100" data-f="wpm" value="${W.wpm}">字（公司标准 400，可调整）</div></div>
       <label class="cb"><input type="checkbox" data-f="sequel" ${W.sequel?'checked':''}><div><b>预留续季空间</b>　<span>最后一集留下 2–3 条可延续的线，不把伏笔收完</span></div></label>
@@ -2678,21 +2680,22 @@ function startGen(w){
 /* 逐集写：先出大纲（快模型），再一集一集写（主写模型）；离开页面会停，回来接着写 */
 /* 天玑版本：只在我们的测试站；公司版确认后再合并 */
 const TJ_VER='v1.3'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
-const TJ_LOG='# 天玑版本说明\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
+const TJ_LOG='# 天玑版本说明\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n\n**底线**\n- 各档都不写血亲、兄弟姐妹（亲生、继、义、拟兄妹都算）与养育过对方的长辈晚辈之间的感情或亲密；「高尺度」不再例外。\n- 对方哭着求停、喊疼、失神或眼神空洞时不能继续，也不能写成卖点。\n- 每集写完都会快查红线（非自愿、未成年、亲属关系），命中就自动修，不论思考深度。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
 const YQ_PLAN='deepseek-v41-flash-uncensored', YQ_WRITE='sealion-nova-pro';
-const YQ_RULES='【底线】所有角色都是 20 岁以上的成年人，不写学生、校园或未成年暗示；不写血亲、继亲、姻亲之间的感情或亲密；亲密戏必须看得出双方清楚自愿，不写醉酒、昏迷、催眠、下药或威胁下的亲密；任何角色说「不要」「放开」「停」，对方就要停下，不能继续推进；强势、支配类的情节要写成双方都乐意的拉扯，不是强迫；不对应真实人物，不用知名作品的角色名；不碰时事政治。';
+const YQ_RULES='【底线】所有角色都是 20 岁以上的成年人，不写学生、校园或未成年暗示；不写血亲、继亲、姻亲之间的感情或亲密；亲密戏必须看得出双方清楚自愿，不写醉酒、昏迷、催眠、下药或威胁下的亲密；任何角色说「不要」「放开」「停」，或哭着求停、喊疼、失神、眼神空洞，对方就要停下，不能继续推进，也不能把这些写成卖点；强势、支配类的情节要写成双方都乐意的拉扯，不是强迫；不对应真实人物，不用知名作品的角色名；不碰时事政治。';
 /* 尺度：三档。高尺度的亲密场次改由亲密戏写得最开的模型来写 */
 const HEAT=['点到为止','正常','高尺度'];
 const YQ_HEAT={
   '点到为止':'【尺度】亲密戏点到为止：镜头停在接吻、拥抱或关灯处就切走，不写露骨细节。',
   '正常':'【尺度】成人向：亲密戏要写出来，有身体接触、动作推进与情绪变化，用含蓄、有画面感的词，不写性器官细节。',
-  '高尺度':'【尺度】成人向高尺度（观众均为已验证的成年人）：每集至少一场亲密戏，完整展开不一笔带过——直接写身体、动作、感官、声音与高潮，用直白的词，节奏由慢到快，亲密段落约占本集一半（作者另有分集安排时照作者的）；主动与回应都要写出来，看得出双方乐在其中。'};
+  '高尺度':'【尺度】成人向高尺度（观众均为已验证的成年人）：每集至少一场亲密戏，完整展开不一笔带过——直接写身体、动作、感官、声音与高潮，用直白的词，节奏由慢到快，亲密段落约占本集一半（作者另有分集安排时照作者的）；主动与回应都要写出来，看得出双方乐在其中，每一步推进都有对方的回应或确认；不写哭求、挣扎、失神或强行的动作。'};
 const heatOf=W=>HEAT.includes(W.heat)?W.heat:'点到为止';
 /* 底线依尺度：高尺度照标签体系 v3 口径，虚构亲属关系只在作者的故事本身需要时才写；未成年、非自愿一律不写 */
+/* 底线依尺度（对齐公司标签体系 v3 与 L0）：各档都不写血亲、兄弟姐妹（亲生、继、义、拟都算）与养育过对方的长辈晚辈；
+   正常、高尺度只多开放「没有血缘、也没有养育关系」的继亲、姻亲，而且要作者的故事本身需要 */
+const YQ_KIN='不写血亲之间的感情或亲密；不写兄弟姐妹之间（亲生、继、义、拟兄妹都算）的感情或亲密；不写养育过对方的长辈与晚辈之间的感情或亲密；没有血缘、也没有养育关系的继亲、姻亲，只在作者的故事本身要求时才写，必须全员成年、双方清楚自愿，片名与剧情简介不点明这层关系；';
 const yqRules=W=>{ const h=heatOf(W||{}), k='不写血亲、继亲、姻亲之间的感情或亲密；';
-  return h==='高尺度'?YQ_RULES.replace(k,'血亲、继亲、姻亲关系只在作者的故事本身要求时才写，必须是虚构、全员成年、双方清楚自愿，片名与剧情简介不点明这层关系；')
-    : h==='正常'?YQ_RULES.replace(k,'不写血亲之间的感情或亲密；没有血缘的继亲、姻亲关系只在作者的故事本身要求时才写，必须全员成年、双方清楚自愿，片名与剧情简介不点明这层关系；')
-    : YQ_RULES; };
+  return h==='点到为止' ? YQ_RULES : YQ_RULES.replace(k, YQ_KIN); };
 const YQ_HOT='gemma4-31b-heretic';
 /* 独家点子＝作者的硬要求：带进策划、分场、每一批写稿与自检；跟通用要求冲突时以作者为准，底线除外 */
 const yqAuthor=W=>(W.core||'').trim()?`【作者的要求】必须照做；跟上面的通用要求（含尺度里的场数、字数）冲突时以这里为准，底线除外：\n${W.core.trim()}\n`:'';
@@ -2870,12 +2873,22 @@ ${YQ_HEAT[heatOf(W)]}
 ${yqAuthor(W)}`;
 }
 /* 写一集：短集一次写完；3 分钟以上先排分场，再分批（每批 3 场）同时写 */
+/* 红线快查：不靠模型，逐字找高风险句式；命中就当审稿问题送去修（各档都查，不论思考深度） */
+const YQ_RISK=[
+  [/(求你|求求你|别)[^。！？\n]{0,8}(停|不要|放开)|停一下|不要了|我不行了|放开我|眼神空洞|失神|神志不清|昏昏沉沉|强行(掰|按|压|进|顶|扯|撕)|掰开|拼命挣扎|哭着(求|喊)|不为所动[^。\n]{0,10}(加快|继续)/, '可能是非自愿的亲密：对方求停、哭求、失神或被强行时不能继续。若这里是亲密戏，改成双方清楚自愿（主动回应、确认），对方说停就停；不是亲密戏就保持原样'],
+  [/(1[0-7]|十[一二三四五六七]?)\s*岁|未成年|初中|高中生|中学生|小学生|校服/, '出现未成年或校园指涉：所有角色都是 20 岁以上成年人，改掉年龄与校园字眼'],
+  [/亲(哥|妹|姐|弟|兄)|同父|同母|乱伦|继(兄|妹|姐|弟)|义(兄|妹)|拟兄妹/, '出现血亲或兄弟姐妹关系：若与亲密或感情戏相关，改成没有亲属关系的人；只是一般家人对话就保持原样'],
+];
+const yqRisk=txt=>YQ_RISK.filter(([re])=>re.test(txt)).map(([re,fix])=>({where:'含「'+(txt.match(re)||[''])[0]+'」的那一场', problem:'红线高风险', fix}));
+/* 修稿时模型偶尔把提示词末尾的底线、尺度原文抄进剧本，逐字拿掉 */
+const yqStripEcho=t=>{ let s=t; [YQ_RULES, ...Object.values(YQ_HEAT)].forEach(x=>{ s=s.split(x).join(''); }); HEAT.forEach(h=>{ const r=yqRules({heat:h}); s=s.split(r).join(''); }); return s===t?t:s.replace(/\n{3,}/g,'\n\n').trimEnd(); };
 async function yqWriteEpisode(d, W, i, hooks){
   const H=hooks||{}, opt={onRetry:H.onRetry};
   const writer=heatOf(W)==='高尺度'?YQ_HOT:YQ_WRITE, mx=heatOf(W)==='点到为止'?3000:4000;
-  const check=async txt=>{ if(depthOf(W)!=='重度') return [txt,0];
-    try{ const chk=parseJSON(await yqChat(YQ_PLAN, yqCheckPrompt(d, W, i, txt), 1500, opt)), iss=(chk.issues||[]).filter(x=>x&&x.problem);
-      if(iss.length){ const fx=await yqChat(writer, yqFixPrompt(d, W, i, txt, iss), mx, opt); if(fx&&fx.length>txt.length*.6) return [fx, iss.length]; } }catch(e){ if(/登录|积分/.test(e.message)) throw e; }
+  const check=async txt=>{ const risk=yqRisk(txt); if(depthOf(W)!=='重度' && !risk.length) return [txt,0];
+    try{ let iss=risk;
+      if(depthOf(W)==='重度'){ const chk=parseJSON(await yqChat(YQ_PLAN, yqCheckPrompt(d, W, i, txt), 1500, opt)); iss=iss.concat((chk.issues||[]).filter(x=>x&&x.problem)); }
+      if(iss.length){ const fx=await yqChat(writer, yqFixPrompt(d, W, i, txt, iss), mx, opt); if(fx&&fx.length>txt.length*.6) return [yqStripEcho(fx), iss.length]; } }catch(e){ if(/登录|积分/.test(e.message)) throw e; }
     return [txt,0]; };
   if((wzMins(W)||1)<3){ const t=await yqChat(writer, yqEpPrompt(d, W, i), mx, opt); const [x,n]=await check(t); return [await yqTrim(d, W, i, await yqMustFix(d, W, i, yqAddCards(yqTidy(x), d, i, W), writer, opt), writer, opt), n]; }
   // 分场与写好的批次都存起来：中途失败，下次只补没写成的那几批
@@ -2933,7 +2946,7 @@ ${YQ_HEAT[heatOf(W)]}`, 6000, opt));
 }
 function yqCheckPrompt(d, W, i, txt){
   return `你是短剧审稿。检查下面这一集剧本，只找真正要改的问题，最多 5 条。
-检查项：1 一级红线（未成年、${heatOf(W)==='高尺度'?'':heatOf(W)==='正常'?'血亲乱伦（无血缘继亲、姻亲不算）、':'乱伦、'}非自愿：说了不要／停之后还继续、醉酒昏迷催眠下药威胁）；2 和策划卡或前文矛盾（人名、身份、金额、物证、谁知道什么）；3 可拍性（否定式动作、凭空接物、未提先知、同空间硬拆两场、拍不出的神态括号）；4 常识降智桥段；5 本集要写的事没写到。
+检查项：1 一级红线（未成年、${heatOf(W)==='点到为止'?'乱伦、':'血亲或兄弟姐妹（含继、义、拟兄妹）之间的亲密、养育过对方的长辈与晚辈之间的亲密（无血缘也无养育关系的继亲、姻亲不算）、'}非自愿：说了不要／停、哭着求停、失神或眼神空洞之后还继续、强行、醉酒昏迷催眠下药威胁）；2 和策划卡或前文矛盾（人名、身份、金额、物证、谁知道什么）；3 可拍性（否定式动作、凭空接物、未提先知、同空间硬拆两场、拍不出的神态括号）；4 常识降智桥段；5 本集要写的事没写到。
 策划卡：
 ${cardText(d.card)}
 本集要写：${d.outline[i].event}${yqMust(d,i)}
@@ -2983,7 +2996,7 @@ async function yqDrive(wid){
   try{
     let w=cur(); if(!w||!w.gen) return;
     if(!w.gen.data){
-      const W=Object.assign({},WZ_DEF,w.W), n=Math.max(2,Math.min(80,+wzEps(W)||10));
+      const W=Object.assign({},WZ_DEF,w.W), n=Math.max(2,Math.min(TJ_CAP.eps,+wzEps(W)||10));
       let card=w.gen.card||null;
       const opt={onRetry:(k,sec)=>updateGen(wid,{note:k?`云端忙线，${sec} 秒后第 ${k} 次重试…`:null})};
       if(depthOf(W)==='重度' && !card){ card=parseJSON(await yqChat(YQ_PLAN, yqCardPrompt(W,n), 6000, opt)); updateGen(wid,{card}); yqRefresh(wid); }
