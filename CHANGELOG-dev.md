@@ -6,6 +6,19 @@
 
 ---
 
+## 2026-11-30（天玑 v1.3，只在 tianji 分支与测试站）
+
+外部测试报告（《雨幕中的第七张底片》A/B 测试）指出资产库串到别部作品、PRO 第 5 步文案与按钮不一致。`packages/web/site-template.html`：
+
+- [修正] 存档时故事设定（pitch、core、hero、rival、world、genre、aud、pair）跟旧作品不同，就不沿用旧作品的 `vname`、`seed`、`gen`、`listing` — `wzSaveWork`
+- [修正] 已开写的作品卡改了一句话故事，就拿掉 `W.id` 另存新作品，按钮回到「开写」 — `bindWcard`
+- [修正] 资产带入资料 `pl.assetPick` 加时间戳，只接受 1 分钟内的；打开设定板时一律清掉 — `viewAssetEditor` 与三个写入点
+- [修改] 作品页资产分页在没有写作角色时，主角、对手、场景优先用作者填的 `hero`、`rival`、`world`
+- [修改] PRO 进度与辨识度提示的「开写」改为「建立／生成资产库」
+- [修改] 续季关闭时，作品设定写明第一季完整收尾 — `wzSettings`；策划提示词加「固定设定表」与「补充设定落在第几集」 — `wzPrompt`
+- [修改] 上手指南 PRO 说明：新增作品不直接写正文 — `packages/web/guide/index.html`
+- [新增] 版本说明 v1.3 — `TJ_VER`、`TJ_LOG`
+
 ## 2026-11-26（天玑 v1.2，只在 tianji 分支与测试站）
 
 ### 写作 `packages/web/site-template.html`
