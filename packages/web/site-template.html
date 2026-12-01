@@ -391,9 +391,9 @@ a.pill{text-decoration:none}
 .wc-story{display:block;width:100%;margin-top:12px;border:1px solid var(--line-2);border-radius:14px;background:#0f0f11;color:#fff;font:16px/1.7 var(--font);padding:12px 14px;resize:vertical;outline:0}
 .wc-story:focus{border-color:rgba(139,69,255,.6)}
 .cpop .qx.heat{width:auto;padding:0 5px;border-radius:9px;font-size:9px;letter-spacing:-1px}
-.cpop .qx.h1{background:rgba(255,95,162,.25);color:#ffc2dc}.cpop .qx.h2{background:rgba(255,77,109,.35);color:#ffd0d8}
+.cpop .qx.h0{background:rgba(62,207,142,.22);color:#a8f0cf}.cpop .qx.h1{background:rgba(255,95,162,.25);color:#ffc2dc}.cpop .qx.h2{background:rgba(155,92,255,.38);color:#e3d4ff}
 .heat-lead{font-style:normal;font-size:11px;letter-spacing:-1px;padding:1px 5px;border-radius:8px;background:rgba(255,255,255,.1);color:#d8c9ff}
-.heat-lead.h1{background:rgba(255,95,162,.25);color:#ffc2dc}.heat-lead.h2{background:rgba(255,61,90,.35);color:#ffd0d8}
+.heat-lead.h0{background:rgba(62,207,142,.22);color:#a8f0cf}.heat-lead.h1{background:rgba(255,95,162,.25);color:#ffc2dc}.heat-lead.h2{background:rgba(155,92,255,.38);color:#e3d4ff}
 .cfoot .think-w{margin-left:auto}
 .has-think{position:relative}.has-think .wc-think{position:absolute;right:60px;bottom:10px;z-index:3}
 .has-think .wc-think .cthink{height:36px;font-size:13.5px}
@@ -407,7 +407,7 @@ a.pill{text-decoration:none}
 .tk-r::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .tk-r::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0}
 .tk-l{display:flex;justify-content:space-between;margin-top:6px;color:var(--text-3);font-size:12px;padding:0 4px}
-.heat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8b8b93}.heat-dot.h1{background:#ff5fa2}.heat-dot.h2{background:#ff3d5a;box-shadow:0 0 6px #ff3d5a}
+.heat-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8b8b93}.heat-dot.h0{background:#3ecf8e}.heat-dot.h1{background:#ff5fa2}.heat-dot.h2{background:#9b5cff;box-shadow:0 0 6px #9b5cff}
 .cpop .qx{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(139,69,255,.25);color:#d9c8ff;font:600 11px Inter,var(--font);font-style:normal}
 .wc-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .psel span{font:600 14px var(--font);white-space:nowrap}
@@ -947,6 +947,17 @@ a.pt-banner:hover{transform:translateY(-2px)}
 .scr .ep pre .d{color:#fff}
 .scr .ep pre .a{color:var(--text-3)}
 .scr .ep pre .m{color:#b896ff}
+.scr .ep pre .sc{display:block;margin-left:-12px;padding-left:10px;border-left:2px solid transparent;transition:opacity .2s}
+.scr .ep pre .sc1{border-left-color:#ff5fa2;background:linear-gradient(90deg,rgba(255,95,162,.08),transparent 60%)}
+.scr .ep pre .sc2{border-left-color:#9b5cff;background:linear-gradient(90deg,rgba(155,92,255,.12),transparent 60%)}
+.scr[data-hf="0"] .sc:not(.sc0),.scr[data-hf="1"] .sc:not(.sc1),.scr[data-hf="2"] .sc:not(.sc2){opacity:.18}
+.hl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.hl-tabs button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line-2);background:transparent;color:var(--text-2);font-size:13px;cursor:pointer}
+.hl-tabs button.on{background:rgba(255,255,255,.1);color:#fff}
+.hl-tabs i{width:8px;height:8px;border-radius:50%;background:linear-gradient(90deg,#fff 33%,#ff5fa2 33% 66%,#9b5cff 66%)}.hl-tabs i.d0{background:#fff}.hl-tabs i.d1{background:#ff5fa2}.hl-tabs i.d2{background:#9b5cff}
+.cover{margin:0 0 12px;border:1px solid var(--line-2);border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.03)}
+.cover summary{cursor:pointer;font-size:13px;color:var(--text-2)}.cover pre{margin:8px 0 0;white-space:pre-wrap;font:13px/1.8 var(--font);color:var(--text-2)}
+.stats .hp.h0{color:#3ecf8e;border-color:rgba(62,207,142,.5)}.stats .hp.h1{color:#ff8cc0;border-color:rgba(255,95,162,.5)}.stats .hp.h2{color:#c4a3ff;border-color:rgba(155,92,255,.55)}
 
 @media (max-width:1100px){
   .res-grid{grid-template-columns:1fr}
@@ -1774,7 +1785,7 @@ function wcardOpts(W){
     qxRole:{items:Q.role.map((v,i)=>({v,l:v,ic:`<i class="qx">${i+1}</i>`})), lead:()=>ico('user'), label:v=>v||'角色'},
     qxMode:{items:Q.mode.map((v,i)=>({v,l:v,ic:`<i class="qx">${i+1}</i>`})), lead:()=>ico('sparkle'), label:v=>v||'模式'},
     depth:{items:DEPTH.map((v,i)=>({v,l:`${v}思考 · ${DEPTH_TIME[v]}`,ic:`<i class="qx">${'◆'.repeat(i+1)}</i>`})), lead:()=>ico('sparkle'), label:v=>depthOf({depth:v})+'思考'},
-    heat:{items:HEAT.map((v,i)=>({v,l:v,ic:`<i class="qx heat h${i}">${'♥'.repeat(i+1)}</i>`})), lead:v=>{const i=HEAT.indexOf(heatOf({heat:v}));return `<i class="heat-lead h${i}">${'♥'.repeat(i+1)}</i>`;}, label:v=>heatOf({heat:v})},
+    heat:{items:HEAT.map((v,i)=>({v,l:HEAT_NAME[v],ic:`<i class="qx heat h${i}">${'♥'.repeat(i+1)}</i>`})), lead:v=>{const i=HEAT.indexOf(heatOf({heat:v}));return `<i class="heat-lead h${i}">${'♥'.repeat(i+1)}</i>`;}, label:v=>HEAT_SHORT[heatOf({heat:v})]},
     style:{items:st.map(x=>({v:x.n,l:x.n,ic:`<i style="background:${x.g}"></i>`})), lead:v=>ico('palette'), label:v=>v&&v!=='无'?v:'风格'},
     ratio:{items:RATIOS.map(r=>({v:r,l:r,ic:rbIcon(r)})), lead:v=>rbIcon(v,16), label:v=>v||'9:16'},
     genre:{items:WZ_OPT.genre.map(v=>({v,l:v}))},
@@ -2300,6 +2311,20 @@ ${txt}
 只输出 JSON：{"issues":[{"where":"哪一场","problem":"问题","fix":"改法"}]}，没有问题就输出 {"issues":[]}。`;
 }
 const sxScriptText = s => `《${s.title}》10 集完整台词\n主角：${s.name}（${s.role.type}）\n\n`+sxScript(s).join('\n\n---\n\n');
+/* 封面页（公司标准）：原创或二创、改造清单、尺度级别 */
+function coverText(w, W, n){
+  const d=(w.gen&&w.gen.data)||{}, h=heatOf(W), two=W.mode==='novel'&&(W.novel||'').trim();
+  return [`《${d.title||w.title||''}》封面页`, `类型：${two?'二创（小说改编）':'原创'}`, `改造清单：${two?'（填写与原作相比改了哪些人物、情节与设定）':'无'}`,
+    `尺度级别：${HEAT_NAME[h]}`, `规格：${n} 集，每集约 ${wzMins(W)} 分钟，${W.ratio||'9:16'}`, `受众：${W.aud}｜${W.pair}｜${W.genre||''}`,
+    '角色年龄：所有角色均为 20 岁以上成年人', ...((d.cast||[]).length?['主要角色：'+d.cast.map(c=>`${c.name}（${c.role}）`).join('、')]:[]),
+    ...(d.logline?[`一句话梗概：${d.logline}`]:[])].join('\n');
+}
+/* 全文按场标颜色：只是给作者看的提示，不改剧本 */
+const SC_HOT=/高潮|呻吟|赤裸|裸露|插入|顶入|挺进|撞击|律动|湿透|腿间|乳|性器|做爱|射在|褪下|扯开[^。\n]{0,3}(衣|裤|裙)|进入(她|他)/g;
+const SC_WARM=/吻|唇|拥抱|抱紧|相拥|喘|耳垂|锁骨|贴近|贴上|指尖|衣扣|解开|缠绵|暧昧|心跳|呼吸|腰|怀里|床/g;
+const sxHeatOf=t=>(t.match(SC_HOT)||[]).length>=2?2:(t.match(SC_WARM)||[]).length>=3?1:0;
+function sxScenes(txt){ const out=[]; let cur=[]; String(txt||'').split('\n').forEach(l=>{ if(/^\d+-\d+\s/.test(l)&&cur.some(x=>x.trim())){ out.push(cur.join('\n')); cur=[]; } cur.push(l); }); if(cur.length) out.push(cur.join('\n')); return out; }
+const sxHLScenes=txt=>sxScenes(txt).map(sc=>`<span class="sc sc${sxHeatOf(sc)}">${sxHL(sc)}</span>`).join('\n');
 function sxHL(txt){ return esc(txt).split('\n').map(l=>/^\d+-\d+\s/.test(l)?`<b class="d">${l}</b>`:/^△|^\[画面\]|^【/.test(l)?`<span class="a">${l}</span>`:/^音乐提示|^&gt;/.test(l)?`<span class="m">${l}</span>`:/^#/.test(l)?`<b class="d">${l.replace(/^#+\s*/,'')}</b>`:/：“|：「/.test(l)||/^[一-龥A-Za-z]{1,8}(（[^）]*）)?：/.test(l)?`<span class="d">${l}</span>`:l).join('\n'); }
 
 /* ---------- 天玑 AI短剧伙伴计划 ---------- */
@@ -2681,12 +2706,14 @@ function startGen(w){
 }
 /* 逐集写：先出大纲（快模型），再一集一集写（主写模型）；离开页面会停，回来接着写 */
 /* 天玑版本：只在我们的测试站；公司版确认后再合并 */
-const TJ_VER='v1.3'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
-const TJ_LOG='# 天玑版本说明\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
+const TJ_VER='v1.4'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
+const TJ_LOG='# 天玑版本说明\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
 const YQ_PLAN='deepseek-v41-flash-uncensored', YQ_WRITE='sealion-nova-pro';
 const YQ_RULES='【底线】所有角色都是 20 岁以上的成年人，不写学生、校园或未成年暗示；不写人与动物或兽形生物的性与亲密；不写血亲、继亲、姻亲之间的感情或亲密；亲密戏必须看得出双方清楚自愿，不写醉酒、昏迷、催眠、下药或威胁下的亲密；任何角色说「不要」「放开」「停」，或哭着求停、喊疼、失神、眼神空洞，对方就要停下，不能继续推进，也不能把这些写成卖点；强势、支配类的情节要写成双方都乐意的拉扯，不是强迫；不写任何国家的领导人或真实政治人物，也不影射；不侵权：不对应真实人物，不用知名作品的角色、情节、台词或歌词，不用真实品牌；不碰时事政治。';
 /* 尺度：三档。高尺度的亲密场次改由亲密戏写得最开的模型来写 */
 const HEAT=['点到为止','正常','高尺度'];
+/* 点到为止是绿色版（推广用），另两档用粉、紫标示，让用户一眼知道写的是哪一版 */
+const HEAT_NAME={'点到为止':'点到为止（绿色版）','正常':'正常（情欲）','高尺度':'高尺度'}, HEAT_SHORT={'点到为止':'绿色版','正常':'情欲','高尺度':'高尺度'};
 const YQ_HEAT={
   '点到为止':'【尺度】亲密戏点到为止：镜头停在接吻、拥抱或关灯处就切走，不写露骨细节。',
   '正常':'【尺度】成人向：亲密戏要写出来，有身体接触、动作推进与情绪变化，用含蓄、有画面感的词，不写性器官细节。',
@@ -2801,6 +2828,7 @@ function yqLen(W){
 }
 const yqFormat=i=>`格式（只输出剧本，不要标题、说明、# 号或空行分段；场与场之间空一行）：
 ${i+1}-1 夜／地点（内）／人物甲、人物乙
+音乐提示：这场的配乐（情绪、乐器、节奏，一句）
 △ 拍得出来的动作（一行一个动作或镜头）
 人物甲（语气）：台词
 △ 字卡：次日夜（时间跳转时加）`;
@@ -3182,7 +3210,7 @@ function viewVibeScript(id, tab){
     <section class="done-hero">
       <h1>《${esc(w.title)}》</h1>
       ${w.gen&&w.gen.engine==='yq'&&w.gen.data&&w.gen.status!=='done'?(()=>{const n=s.outline.length,k=(s.written||[]).filter(Boolean).length,nx=Math.max(0,(s.written||[]).indexOf(false))+1;return w.gen.status==='error'?`<div class="gen-prog err">第 ${nx} 集没写成<button class="btn-o" id="gResume">接着写</button></div>`:`<div class="gen-prog ${w.gen.note?'busy':''}"><span class="gw-spin"></span>${w.gen.note?esc(w.gen.note):`正在写第 ${nx} / ${n} 集`}<i style="--p:${Math.round(k/n*100)}%"></i></div>`})():''}
-      <div class="stats"><span><b>${s.outline.length}</b>集</span><span><b>${wzMins(W)}</b>分钟 / 集</span><span>${esc(W.aud)}</span><span>${esc(W.pair)}</span>${W.style&&W.style!=='无'?`<span>${esc(W.style)}</span>`:''}<span>${esc(W.ratio||'9:16')}</span></div>
+      <div class="stats"><span><b>${s.outline.length}</b>集</span><span><b>${wzMins(W)}</b>分钟 / 集</span><span class="hp h${HEAT.indexOf(heatOf(W))}">${HEAT_SHORT[heatOf(W)]}</span><span>${esc(W.aud)}</span><span>${esc(W.pair)}</span>${W.style&&W.style!=='无'?`<span>${esc(W.style)}</span>`:''}<span>${esc(W.ratio||'9:16')}</span></div>
     </section>
     <div class="vt">
       <div class="vt-tabs" id="vtTabs">${TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('')}</div>
@@ -3213,7 +3241,11 @@ function viewVibeScript(id, tab){
       $('vtBody').querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{ tab='script'; draw(); document.getElementById('ep'+b.dataset.sc)?.scrollIntoView({behavior:'smooth',block:'start'}); });
     } else if(tab==='script'){
       const advOf=i=>{ const d=w.gen&&w.gen.data; if(!d||!d.eps||!d.eps[i]) return []; return (d.advice&&d.advice[i]) || yqAdvice(d.eps[i]); };
-      $('vtBody').innerHTML=`<div class="scr">${eps.map((x,i)=>`<div class="ep" id="ep${i}"><div class="h"><b>EP${String(i+1).padStart(2,'0')}</b><span>${esc(s.outline[i][0])}</span>${s.real&&s.written[i]&&w.gen.status!=='writing'?`<button class="btn-o ep-redo" data-redo="${i}">${ico('dice')}重写</button>`:''}</div>${advOf(i).length?`<div class="ep-adv"><b>修改建议</b><ul>${advOf(i).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>${s.real&&w.gen.status!=='writing'?`<button class="ui-btn ghost" data-adv="${i}">照建议改</button>`:''}</div>`:''}<pre>${sxHL(epTxt(i))}</pre></div>`).join('')}</div>`;
+      const hc=[0,0,0]; eps.forEach((_,i)=>sxScenes(epTxt(i)).forEach(sc=>hc[sxHeatOf(sc)]++));
+      $('vtBody').innerHTML=`<details class="cover"><summary>封面页 · ${HEAT_SHORT[heatOf(W)]}</summary><pre>${esc(coverText(w,W,s.outline.length))}</pre></details>
+        <div class="hl-tabs">${[['a','全部'],['0','普通'],['1','情欲'],['2','高尺度']].map(([k,l])=>`<button data-hf="${k}" class="${k==='a'?'on':''}"><i class="d${k}"></i>${l}${k==='a'?'':` ${hc[+k]}`}</button>`).join('')}</div>
+        <div class="scr" id="scr">${eps.map((x,i)=>`<div class="ep" id="ep${i}"><div class="h"><b>EP${String(i+1).padStart(2,'0')}</b><span>${esc(s.outline[i][0])}</span>${s.real&&s.written[i]&&w.gen.status!=='writing'?`<button class="btn-o ep-redo" data-redo="${i}">${ico('dice')}重写</button>`:''}</div>${advOf(i).length?`<div class="ep-adv"><b>修改建议</b><ul>${advOf(i).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>${s.real&&w.gen.status!=='writing'?`<button class="ui-btn ghost" data-adv="${i}">照建议改</button>`:''}</div>`:''}<pre>${sxHLScenes(epTxt(i))}</pre></div>`).join('')}</div>`;
+      $('vtBody').querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{ $('vtBody').querySelectorAll('[data-hf]').forEach(x=>x.classList.toggle('on',x===b)); $('scr').dataset.hf=b.dataset.hf; });
       $('vtBody').querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.adv, box=b.closest('.ep'); box.querySelector('[data-redo]')?.click(); const ta=box.querySelector('.redo-box textarea'); if(ta){ ta.value=advOf(k).map((a,n)=>`${n+1}. ${a}`).join('\n'); ta.focus(); } });
       $('vtBody').querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{
         const k=+b.dataset.redo, box=b.closest('.ep'); if(box.querySelector('.redo-box')) return;
@@ -3347,6 +3379,9 @@ function viewVibeScript(id, tab){
       {name:'资产/资产清单.json',text:JSON.stringify({characters:[s.name,s.name2,'对手'],scenes:['主要场景'],ratio:W.ratio||'9:16'},null,2)}
     ];
     if(w.listing) files.unshift({name:'上架资料.txt',text:listingText(w)});
+    files.push({name:'剧本/00-封面页.txt',text:coverText(w,W,s.outline.length)});
+    const mus=s.outline.map((_,i)=>{ const m=epTxt(i).split('\n').filter(l=>/^\d+-\d+\s|^音乐提示/.test(l)).filter((l,k,a)=>/^音乐提示/.test(l)||/^音乐提示/.test(a[k+1]||'')); return m.length?`第 ${i+1} 集\n${m.join('\n')}`:''; }).filter(Boolean);
+    if(mus.length) files.push({name:'剧本/配乐提示.txt',text:mus.join('\n\n')});
     s.outline.forEach(([title,outline],i)=>{const no=String(i+1).padStart(2,'0'),t=epTxt(i),m=epMat(t);files.push({name:`剧本/第${no}集-大纲.txt`,text:`第 ${i+1} 集：${title}\n\n${outline}`},{name:`剧本/第${no}集-剧情对话.txt`,text:t},{name:`分镜/第${no}集.json`,text:JSON.stringify({episode:i+1,title,ratio:W.ratio||'9:16',characters:m.people,scenes:m.locs,prompt:t},null,2)});});
     return {safe,blob:makeZip(files)};
   };
@@ -3907,7 +3942,8 @@ function viewAssembler(ep){
     const style = st.style==='__custom' ? st.custom : DATA.core.styles[st.style];
     let text = DATA.core.parts.join('\n');
     text = text.replace(/^\{\{OPT:([^}]+)\}\}\n?/gm,(m,n)=> st.opts[n] ? DATA.core.options[n]+(m.endsWith('\n')?'\n':'') : '');
-    return text.replace('{{STYLE}}', style) + (epTxt ? '\n\n' + epTxt : '');
+    const ep = st.opts['背景音乐'] ? epTxt : epTxt.split('\n').filter(l=>!/^音乐提示/.test(l)).join('\n');
+    return text.replace('{{STYLE}}', style) + (ep ? '\n\n' + ep : '');
   }
   let ready=false;
   function update(){
