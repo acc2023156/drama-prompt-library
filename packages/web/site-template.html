@@ -512,7 +512,16 @@ a.pill{text-decoration:none}
 .gen-prog.err{background:rgba(255,93,108,.12);color:#ffb3bb}
 .gen-prog .btn-o{height:30px;padding:0 12px}
 .vr .wait{color:var(--text-3)}
-.ep .h .ep-redo{margin-left:auto;height:30px;padding:0 12px;font-size:13px}
+.ep .h .ep-tools{margin-left:auto;display:flex;gap:6px}.ep .h .ep-tools .btn-o{height:30px;padding:0 12px;font-size:13px}
+.scr .ep pre .sc{position:relative}
+.sc-ed{position:absolute;top:0;right:0;height:24px;padding:0 9px;border-radius:12px;border:1px solid var(--line-2);background:#1b1b1f;color:var(--text-2);font-size:12px;cursor:pointer;opacity:0;transition:opacity .15s}
+.sc:hover>.sc-ed,.sc-ed:focus{opacity:1}@media (hover:none){.sc-ed{opacity:.75}}
+.sc-hand{position:absolute;top:2px;right:52px;font-style:normal;font-size:11px;color:#ffd27a}
+.sc-ta{display:block;width:100%;box-sizing:border-box;min-height:120px;margin:4px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--brand);background:#0f0f11;color:#fff;font:14px/1.85 "Noto Sans SC",var(--font);resize:vertical}
+.sc-bar{display:flex;gap:6px;justify-content:flex-end;white-space:normal}
+.ep-vers{margin:0 0 10px;border:1px solid var(--line-2);border-radius:12px;padding:6px 10px;font-size:13px;color:var(--text-2)}
+.ep-vers>div{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.ep-vers>div:first-child{border-top:0}
+.ep-vers small{color:var(--text-3);min-width:96px}.ep-vers span{flex:1}.ep-vers button{height:26px;padding:0 10px;font-size:12px}
 .ep-adv{margin:6px 0 12px;padding:10px 12px;border:1px solid rgba(245,185,74,.35);border-radius:12px;background:rgba(245,185,74,.06);font-size:13px;color:var(--text-2)}
 .ep-adv b{color:var(--amber);font-size:12px}.ep-adv ul{margin:6px 0 8px;padding-left:18px}.ep-adv li{margin:2px 0}.ep-adv .ui-btn{height:28px;font-size:12.5px}
 .redo-box{margin:6px 0 12px;padding:10px;border:1px solid var(--line-2);border-radius:12px;background:#0f0f11}
@@ -2339,6 +2348,13 @@ function coverText(w, W, n){
     '角色年龄：所有角色均为 20 岁以上成年人', ...((d.cast||[]).length?['主要角色：'+d.cast.map(c=>`${c.name}（${c.role}）`).join('、')]:[]),
     ...(d.logline?[`一句话梗概：${d.logline}`]:[])].join('\n');
 }
+/* 版本：每集留最近 5 版（整集原文＋当时的手改标记）；修改纪录留最近 200 笔，给之后的统计用 */
+function epHist(d, e, note){ const H=(d.hist=d.hist||{}), hand=Object.keys(d.hand||{}).filter(x=>x.startsWith(e+'-'));
+  (H[e]=H[e]||[]).push({at:Date.now(), note, text:d.eps[e]||'', hand}); if(H[e].length>5) H[e].shift(); }
+function epLog(d, e, k, kind){ (d.edits=d.edits||[]).push({at:Date.now(), e, k, kind}); if(d.edits.length>200) d.edits.shift(); }
+function epRestore(d, e, v){ Object.keys(d.hand||{}).filter(x=>x.startsWith(e+'-')).forEach(x=>delete d.hand[x]);
+  d.eps[e]=v.text; (v.hand||[]).forEach(x=>{ (d.hand=d.hand||{})[x]=1; }); if(d.advice) d.advice[e]=yqAdvice(v.text); }
+const tjTime=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 /* 人物关系：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。出场与同场都从场头数，不用 AI */
 const CM_KIND=[['f',/女主|女一/],['m',/男主|男一/],['tea',/绿茶|白莲|心机/],['vil',/反派|恶毒|渣|黑化|幕后/]];
 const CM_COL={f:'#e8664a',m:'#3d7fe0',sup:'#55555e',vil:'#0b0b0e',tea:'#1d4a37'}, CM_NAME={f:'女主',m:'男主',sup:'配角',vil:'反派',tea:'绿茶'};
@@ -2771,8 +2787,8 @@ function startGen(w){
 }
 /* 逐集写：先出大纲（快模型），再一集一集写（主写模型）；离开页面会停，回来接着写 */
 /* 天玑版本：只在我们的测试站；公司版确认后再合并 */
-const TJ_VER='v1.5'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
-const TJ_LOG='# 天玑版本说明\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
+const TJ_VER='v1.6'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
+const TJ_LOG='# 天玑版本说明\n\n## v1.6（2026-12-01）\n\n- 剧本可以逐场改：滑到某一场按「改这场」，直接改字后存档，不花积分。改过的场次标「已手改」。\n- 每集保留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会留一版。\n- 照意见改的时候，手改过的场次会请 AI 原样保留。\n- 手改的内容一样不能碰硬红线，碰到会提示，不能存。\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
 const YQ_PLAN='deepseek-v41-flash-uncensored', YQ_WRITE='sealion-nova-pro';
 const YQ_RULES='【底线】所有角色都是 20 岁以上的成年人，不写学生、校园或未成年暗示；不写人与动物或兽形生物的性与亲密；不写血亲、继亲、姻亲之间的感情或亲密；亲密戏必须看得出双方清楚自愿，不写醉酒、昏迷、催眠、下药或威胁下的亲密；任何角色说「不要」「放开」「停」，或哭着求停、喊疼、失神、眼神空洞，对方就要停下，不能继续推进，也不能把这些写成卖点；强势、支配类的情节要写成双方都乐意的拉扯，不是强迫；不写任何国家的领导人或真实政治人物，也不影射；不侵权：不对应真实人物，不用知名作品的角色、情节、台词或歌词，不用真实品牌；不碰时事政治。';
 /* 尺度：三档。高尺度的亲密场次改由亲密戏写得最开的模型来写 */
@@ -3323,10 +3339,42 @@ function viewVibeScript(id, tab){
     } else if(tab==='script'){
       const advOf=i=>{ const d=w.gen&&w.gen.data; if(!d||!d.eps||!d.eps[i]) return []; return (d.advice&&d.advice[i]) || yqAdvice(d.eps[i]); };
       const hc=[0,0,0]; eps.forEach((_,i)=>sxScenes(epTxt(i)).forEach(sc=>hc[sxHeatOf(sc)]++));
+      const hist=(w.gen&&w.gen.data&&w.gen.data.hist)||{}, hand=(w.gen&&w.gen.data&&w.gen.data.hand)||{};
       $('vtBody').innerHTML=`<details class="cover"><summary>封面页 · ${HEAT_SHORT[heatOf(W)]}</summary><pre>${esc(coverText(w,W,s.outline.length))}</pre></details>
         ${(()=>{ const L=(s.cast||[]).filter(c=>c&&c.name); return L.length?`<div class="cm-more cm-top">${L.map(c=>`<button data-cmj="${esc(c.name)}"><i style="background:${CM_COL[cmKinds(c.role)[0]]}"></i>${esc(c.name)}</button>`).join('')}</div>`:''; })()}
         <div class="hl-tabs">${[['a','全部'],['0','普通'],['1','情欲'],['2','高尺度']].map(([k,l])=>`<button data-hf="${k}" class="${k==='a'?'on':''}"><i class="d${k}"></i>${l}${k==='a'?'':` ${hc[+k]}`}</button>`).join('')}</div>
-        <div class="scr" id="scr">${eps.map((x,i)=>`<div class="ep" id="ep${i}"><div class="h"><b>EP${String(i+1).padStart(2,'0')}</b><span>${esc(s.outline[i][0])}</span>${s.real&&s.written[i]&&w.gen.status!=='writing'?`<button class="btn-o ep-redo" data-redo="${i}">${ico('dice')}重写</button>`:''}</div>${advOf(i).length?`<div class="ep-adv"><b>修改建议</b><ul>${advOf(i).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>${s.real&&w.gen.status!=='writing'?`<button class="ui-btn ghost" data-adv="${i}">照建议改</button>`:''}</div>`:''}<pre>${sxHLScenes(epTxt(i),i)}</pre></div>`).join('')}</div>`;
+        <div class="scr" id="scr">${eps.map((x,i)=>`<div class="ep" id="ep${i}"><div class="h"><b>EP${String(i+1).padStart(2,'0')}</b><span>${esc(s.outline[i][0])}</span>${s.real&&s.written[i]&&w.gen.status!=='writing'?`<span class="ep-tools">${(hist[i]||[]).length?`<button class="btn-o" data-undo="${i}">撤销</button><button class="btn-o" data-ver="${i}">版本 ${hist[i].length}</button>`:''}<button class="btn-o ep-redo" data-redo="${i}">${ico('dice')}重写</button></span>`:''}</div>${advOf(i).length?`<div class="ep-adv"><b>修改建议</b><ul>${advOf(i).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>${s.real&&w.gen.status!=='writing'?`<button class="ui-btn ghost" data-adv="${i}">照建议改</button>`:''}</div>`:''}<pre>${sxHLScenes(epTxt(i),i)}</pre></div>`).join('')}</div>`;
+      const canEdit=s.real&&w.gen.status!=='writing'&&!REDO_BUSY.has(w.id);
+      const fresh=()=>{ const c=(store('works')||[]).find(x=>x.id===w.id); return c&&c.gen&&c.gen.data; };
+      const reopen=id=>{ viewVibeScript(w.id,'script'); const el=document.getElementById(id); if(el) el.scrollIntoView({block:'center'}); };
+      $('vtBody').querySelectorAll('.scr .sc[id]').forEach(el=>{ const [e,k]=el.id.slice(2).split('-').map(Number); if(!s.written||!s.written[e]) return;
+        if(hand[e+'-'+k]) el.insertAdjacentHTML('afterbegin','<i class="sc-hand">已手改</i>');
+        if(!canEdit) return;
+        el.insertAdjacentHTML('afterbegin','<button class="sc-ed">改这场</button>');
+        el.querySelector('.sc-ed').onclick=()=>{
+          const raw=sxScenes(epTxt(e))[k]||'', keep=el.innerHTML;
+          el.innerHTML=`<textarea class="sc-ta" rows="${Math.min(30,raw.split('\n').length+2)}"></textarea><span class="sc-bar"><button class="ui-btn ghost" data-x>取消</button><button class="ui-btn primary" data-ok>存这场</button></span>`;
+          const ta=el.querySelector('textarea'); ta.value=raw; ta.focus();
+          const cancel=()=>{ el.innerHTML=keep; reopen(el.id); };
+          el.querySelector('[data-x]').onclick=cancel; ta.onkeydown=ev=>{ if(ev.key==='Escape') cancel(); };
+          el.querySelector('[data-ok]').onclick=()=>{
+            const t=ta.value.replace(/\s+$/,''); if(!t.trim()){ toast('这场是空的；要删整场，请用重写'); return; }
+            const r=yqRisk(t); if(r.length){ toast(r[0].fix.split('：')[0]+'，这样存不了'); return; }
+            const d=fresh(); if(!d) return; const scs=sxScenes(epTxt(e)); if(scs[k]===t){ cancel(); return; }
+            epHist(d, e, `手改 ${(raw.match(/^\d+-\d+/)||[`第 ${k+1} 场`])[0]}`); scs[k]=t; d.eps[e]=scs.join('\n');
+            (d.hand=d.hand||{})[e+'-'+k]=1; if(d.advice) d.advice[e]=yqAdvice(d.eps[e]); epLog(d, e, k, 'hand');
+            updateGen(w.id,{data:d}); toast('已存，可以撤销'); reopen(el.id); };
+        };
+      });
+      $('vtBody').querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{ const e=+b.dataset.undo, d=fresh(); const v=d&&d.hist&&d.hist[e]&&d.hist[e].pop(); if(!v) return;
+        epRestore(d, e, v); epLog(d, e, null, 'undo'); updateGen(w.id,{data:d}); toast('已撤销：'+v.note); reopen('ep'+e); });
+      $('vtBody').querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{ const e=+b.dataset.ver, box=b.closest('.ep'), old=box.querySelector('.ep-vers'); if(old){ old.remove(); return; }
+        const H=(hist[e]||[]).map((v,n)=>[v,n]).reverse();
+        box.querySelector('.h').insertAdjacentHTML('afterend',`<div class="ep-vers">${H.map(([v,n])=>`<div><small>${tjTime(v.at)}</small><span>${esc(v.note||'')}前</span><button class="btn-o" data-vs="${n}">看</button><button class="btn-o" data-vr="${n}">还原</button></div>`).join('')}</div>`);
+        box.querySelectorAll('[data-vs]').forEach(x=>x.onclick=()=>{ const v=hist[e][+x.dataset.vs]; showModal(`第 ${e+1} 集｜${tjTime(v.at)} ${v.note||''}前`, v.text, `第${e+1}集-${v.at}.txt`); });
+        box.querySelectorAll('[data-vr]').forEach(x=>x.onclick=()=>{ const d=fresh(); if(!d) return; const n=+x.dataset.vr, v=d.hist[e][n]; if(!v) return;
+          epHist(d, e, '还原到 '+tjTime(v.at)); epRestore(d, e, v); epLog(d, e, null, 'restore'); updateGen(w.id,{data:d}); toast('已还原，可以撤销'); reopen('ep'+e); });
+      });
       $('vtBody').querySelectorAll('[data-cmj]').forEach(b=>b.onclick=()=>{ cmSel=b.dataset.cmj; tab='cast'; draw(); scrollTo({top:0,behavior:'smooth'}); });
       $('vtBody').querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{ $('vtBody').querySelectorAll('[data-hf]').forEach(x=>x.classList.toggle('on',x===b)); $('scr').dataset.hf=b.dataset.hf; });
       $('vtBody').querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.adv, box=b.closest('.ep'); box.querySelector('[data-redo]')?.click(); const ta=box.querySelector('.redo-box textarea'); if(ta){ ta.value=advOf(k).map((a,n)=>`${n+1}. ${a}`).join('\n'); ta.focus(); } });
@@ -3347,13 +3395,15 @@ function viewVibeScript(id, tab){
           busy(false); fb.innerHTML=old; };
         rb.querySelector('[data-r="go"]').onclick=async()=>{
           const note=ta.value.trim();
-          if(!note){ d.eps[k]=null; updateGen(w.id,{data:d, status:'writing', err:null}); viewVibeScript(w.id,'script'); return; }
+          if(!note){ epHist(d, k, '整集重写'); epLog(d, k, null, 'ai'); d.eps[k]=null; updateGen(w.id,{data:d, status:'writing', err:null}); viewVibeScript(w.id,'script'); return; }
           if(!authGet()){ openLogin(); return; }
           busy(true,'<span class="gw-spin"></span>正在改…'); REDO_BUSY.add(w.id);
-          try{ const old=d.eps[k], mx=heatOf(Wx)==='点到为止'?5000:6000, fx=await yqChat(writer, yqNotePrompt(d, Wx, k, old, note), mx);
+          const hs=Object.keys(d.hand||{}).filter(x=>x.startsWith(k+'-')).map(x=>(sxScenes((d.eps[k]||'').replace(/^#{1,3}\s*第\s*\d+\s*集[^\n]*\n+/,'').trim())[+x.split('-')[1]]||'').match(/^\d+-\d+/)).filter(Boolean).map(m=>m[0]);
+          const note2=hs.length?`${note}\n（${hs.join('、')} 是作者亲手改过的，除非上面点名，原样保留）`:note;
+          try{ const old=d.eps[k], mx=heatOf(Wx)==='点到为止'?5000:6000, fx=await yqChat(writer, yqNotePrompt(d, Wx, k, old, note2), mx);
             if(!fx||fx.length<old.length*.5) throw new Error('改写不完整'); const fx2=yqAddCards(yqTidy(fx), d, k, Wx);
             const cur=(store('works')||[]).find(x=>x.id===w.id); if(!cur||!cur.gen||!cur.gen.data) throw new Error('作品已不在');
-            cur.gen.data.eps[k]=fx2; (cur.gen.data.advice=cur.gen.data.advice||[])[k]=yqAdvice(fx2); updateGen(w.id,{data:cur.gen.data}); toast(`第 ${k+1} 集已照意见改好`);
+            epHist(cur.gen.data, k, '照意见改'); epLog(cur.gen.data, k, null, 'ai'); cur.gen.data.eps[k]=fx2; (cur.gen.data.advice=cur.gen.data.advice||[])[k]=yqAdvice(fx2); updateGen(w.id,{data:cur.gen.data}); toast(`第 ${k+1} 集已照意见改好`);
             REDO_BUSY.delete(w.id); if(location.hash.includes(w.id)) viewVibeScript(w.id,'script'); document.getElementById('ep'+k)?.scrollIntoView({block:'start'}); return; }
           catch(err){ toast(/登录|积分/.test(err.message)?err.message:'没改成功，再试一次'); }
           REDO_BUSY.delete(w.id); busy(false,`${ico('dice')}重写`); };
