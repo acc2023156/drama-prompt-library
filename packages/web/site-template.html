@@ -3199,7 +3199,7 @@ function rmPlanPrompt(d, W, change, keep){
 }
 async function yqRemakeEpisode(d, W, i, opt){
   const R=d.remake, src=epBody(R.src[i]), writer=heatOf(W)==='高尺度'?YQ_HOT:YQ_WRITE, mx=heatOf(W)==='点到为止'?5000:6000;
-  const note=`把这一集搬到新的设定：${R.change}\n人物对照：${R.map||'人名不变'}\n时代、身份、地点、物件、称谓与用词全部换成新设定；事件骨架、场次数与顺序、钩子、亲密戏的位置与尺度不变；人名一律用新名字。`;
+  const note=`把这一集搬到新的设定：${R.change}\n人物对照：${R.map||'人名不变'}\n时代、身份、地点、物件、称谓与用词全部换成新设定；事件骨架、场次数与顺序、钩子、亲密戏的位置与尺度不变；人名一律用新名字。原设定才有的东西（例如手机、大屏、U盘、汽车，或反过来的古物）一样都不能留，换成新设定里有的；每场的「音乐提示」行保留，照新设定改写。`;
   let x=yqStripEcho(yqTidy(await yqChat(writer, yqNotePrompt(d, W, i, src, note), mx, opt)));
   if(x.length<src.length*.5){ const e=new Error('改写不完整'); e.retry=true; throw e; }
   const risk=yqRisk(x); if(risk.length){ const fx=await yqChat(writer, yqFixPrompt(d, W, i, x, risk), mx, opt); if(fx&&fx.length>x.length*.6) x=yqStripEcho(yqTidy(fx)); }
