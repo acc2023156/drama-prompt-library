@@ -49,6 +49,12 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-01 · 天玑 v2.4（鹿影镜头卡）
+
+- [新增] `packages/web/luying/`：`build_luying.py` 从 Motion Prompt（showheyohtaki/motion-prompt，MIT）的 camera、camera2、photo、artstyle 四套 meta.json 产生 96 张卡（`cards.json`），附上游 `LICENSE-motion-prompt.txt`。脚本改写 `site-template.html` 里 `LUYING:BEGIN … LUYING:END` 的 `const LUYING`（含 MIT 声明），第二个参数给 skill 参考档路径就一起产生 Markdown。
+- [新增] `viewAssembler`：「鹿影镜头卡」面板，画面／镜头两页，按组列卡；`st.lu` 存选到的卡 id，写进 `asm`／`asmW`。`assemble()` 把画面卡接在 {{STYLE}} 后（`画面：名称（意思）；…`），镜头卡另起【镜头】段落放在剧本前。
+- [新增] tianji-writing skill：`references/luying-cards.md` 与 SKILL.md「鹿影镜头卡」一节。
+
 ## 2026-12-01 · 天玑 v2.3（剧本旁的关系小窗、星光拖尾）
 
 `packages/web/site-template.html`：
