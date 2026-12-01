@@ -3165,7 +3165,7 @@ function impPrompt(d, W, I){
     +(I.before?`【改之前】\n${I.before}\n\n`:'')+`【改之后（已定，以它为准）】\n${I.after}\n\n`
     +`各集大纲：\n${(d.outline||[]).map((o,i)=>`第 ${i+1} 集 ${o.title}：${o.event||''}`).join('\n')}\n\n`
     +`其他相关场次：\n${pick.map(x=>x.sc.slice(0,1500)).join('\n\n')}\n\n`
-    +`找出因为这次修改而前后对不上的场次：人物已经知道的事、关系、称呼、时间、地点、物件、已经发生过的事件。只列真的矛盾；没有就给空的 issues。不要列 ${I.id} 本身，不要提文笔或节奏建议。\n`
+    +`找出因为这次修改而前后对不上的场次：人物已经知道的事、关系、称呼、时间、地点、物件、已经发生过的事件。只列这次修改才造成的矛盾，改之前就有的问题不要列；没有就给空的 issues。同一场的问题合成一条。不要列 ${I.id} 本身，不要提文笔或节奏建议。\n`
     +`只输出 JSON：{"issues":[{"scene":"场次号，例如 3-2","problem":"哪里对不上，一句","fix":"怎么改，一句"}]}，最多 5 条。`;
 }
 function impFixPrompt(d, W, I, x, sc){
@@ -3509,7 +3509,7 @@ function viewVibeScript(id, tab){
           I.busy='正在检查前后…'; impDraw();
           try{ const idx=impIndex(d), hd=d.hand||{};
             const r=parseJSON(await yqChat(YQ_PLAN, impPrompt(d, Wx, I), 1500));
-            I.issues=(r.issues||[]).filter(x=>x&&x.scene&&x.problem).map(x=>({...x, scene:String(x.scene).trim().match(/\d+-\d+/)?.[0]||''})).filter(x=>x.scene&&x.scene!==I.id&&idx[x.scene]).slice(0,5).map(x=>({...x, ...idx[x.scene], hand:!!hd[idx[x.scene].e+'-'+idx[x.scene].k]})); }
+            I.issues=(r.issues||[]).filter(x=>x&&x.scene&&x.problem).map(x=>({...x, scene:String(x.scene).trim().match(/\d+-\d+/)?.[0]||''})).filter(x=>x.scene&&x.scene!==I.id&&idx[x.scene]).reduce((a,x)=>{ const o=a.find(y=>y.scene===x.scene); if(o){ o.problem+='；'+x.problem; if(x.fix) o.fix=(o.fix?o.fix+'；':'')+x.fix; } else a.push({...x}); return a; },[]).slice(0,5).map(x=>({...x, ...idx[x.scene], hand:!!hd[idx[x.scene].e+'-'+idx[x.scene].k]})); }
           catch(err){ toast(/登录|积分/.test(err.message)?err.message:'没检查成功，再试一次'); }
           I.busy=null; if(location.hash.includes(w.id)) reopen(`sc${I.e}-${I.k}`); };
         const fx=box.querySelector('[data-imp="fix"]'); if(fx) fx.onclick=async()=>{
