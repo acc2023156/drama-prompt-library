@@ -959,7 +959,7 @@ a.pt-banner:hover{transform:translateY(-2px)}
 .cm line{stroke:rgba(255,255,255,.22)}.cm line.on{stroke:rgba(255,255,255,.7)}
 .cm .rl{fill:#fff;font-size:12px;text-anchor:middle;paint-order:stroke;stroke:#121214;stroke-width:4px}
 .cm-n{cursor:pointer;outline:none}.cm-n circle.k-vil{stroke:rgba(255,255,255,.4);stroke-width:1}.cm-n .hair{stroke:rgba(255,255,255,.25);stroke-width:1}
-.cm-n.on>circle:not(.hair):last-of-type{stroke:#fff;stroke-width:2.5}.cm-n:hover{opacity:.85}
+.cm-n.on>circle:not(.hair):last-of-type{stroke:#fff;stroke-width:2.5}.cm-n:hover{opacity:.85}.cm-n.dim{opacity:.3}
 .cm-n .nm{fill:#fff;font-size:14px;font-weight:600;text-anchor:middle}.cm-n .ct{fill:rgba(255,255,255,.75);font-size:11px;text-anchor:middle}
 .cm-leg{display:flex;gap:14px;flex-wrap:wrap;padding:4px 10px 8px;font-size:12px;color:var(--text-3)}
 .cm-leg i,.cm-more i,.cm-h i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
@@ -969,7 +969,7 @@ a.pt-banner:hover{transform:translateY(-2px)}
 .cm-h{display:flex;align-items:center;gap:2px;margin-bottom:6px}.cm-h b{font-size:18px;color:#fff;margin:0 8px 0 4px}.cm-h small{color:var(--text-3)}
 .cm-card p{margin:4px 0}.cm-card em{font-style:normal;color:#c9a8ff;margin-right:6px}
 .cm-sec{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.cm-sec>span{width:100%;font-size:12px;color:var(--text-3)}
-.cm-sec button small{margin-left:6px;color:var(--text-3)}.cm-sec button.foe{border-style:dashed}
+.cm-sec button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.3)}.cm-sec button small{margin-left:6px;color:var(--text-3)}.cm-sec button.foe{border-style:dashed}
 .scr .ep pre .sc.flash{outline:2px solid #fff;outline-offset:2px}
 .hl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .hl-tabs button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line-2);background:transparent;color:var(--text-2);font-size:13px;cursor:pointer}
@@ -2362,20 +2362,22 @@ function castSvg(M, sel){
   leads.forEach((c,i)=>pos[c.name]={x:leads.length>1?cx+(i?62:-62):cx, y:cy+(leads.length>1?(i?10:-10):0), r:40+10*Math.sqrt(c.app.length/mx)});
   ring.forEach((c,i)=>{ const a=-Math.PI/2+Math.PI/ring.length+i*2*Math.PI/ring.length; pos[c.name]={x:cx+Math.cos(a)*178, y:cy+Math.sin(a)*168, r:22+18*Math.sqrt(c.app.length/mx)}; });
   const on=n=>sel&&(n===sel);
+  const near=new Set(sel?M.edges.filter(x=>x.a===sel||x.b===sel).flatMap(x=>[x.a,x.b]):[]);
   const ed=M.edges.filter(x=>pos[x.a]&&pos[x.b]), mn=Math.max(1,...ed.map(x=>x.n));
   const lines=ed.map(x=>{ const A=pos[x.a], B=pos[x.b], hot=on(x.a)||on(x.b);
     return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="${hot?'on':''}" stroke-width="${(1+2.5*x.n/mn).toFixed(1)}" ${x.foe?'stroke-dasharray="5 4"':''}/>`; }).join('');
   /* 关系字放最上层，贴在对方气泡外侧，不会压到中间的主角 */
-  const labels=ed.filter(x=>x.t&&(on(x.a)||on(x.b))).map(x=>{ const S=pos[on(x.a)?x.a:x.b], O=pos[on(x.a)?x.b:x.a], d=Math.hypot(O.x-S.x,O.y-S.y)||1, k=(O.r+16)/d;
+  const labels=ed.filter(x=>x.t&&(on(x.a)||on(x.b))).map(x=>{ const S=pos[on(x.a)?x.a:x.b], O=pos[on(x.a)?x.b:x.a], d=Math.hypot(O.x-S.x,O.y-S.y)||1, k=(O.r+24)/d;
     return `<text class="rl" x="${(O.x-(O.x-S.x)*k).toFixed(1)}" y="${(O.y-(O.y-S.y)*k+4).toFixed(1)}">${esc(x.t)}</text>`; }).join('');
   const nodes=[...leads,...ring].map(c=>{ const P=pos[c.name], k=c.kinds;
-    return `<g class="cm-n${on(c.name)?' on':''}" data-cm="${esc(c.name)}" tabindex="0">${k[1]?`<circle cx="${P.x}" cy="${P.y}" r="${(P.r+4).toFixed(1)}" fill="none" stroke="${CM_COL[k[1]]}" stroke-width="5"/><circle cx="${P.x}" cy="${P.y}" r="${(P.r+7).toFixed(1)}" fill="none" class="hair"/>`:''}`
+    return `<g class="cm-n${on(c.name)?' on':''}${sel&&!near.has(c.name)?' dim':''}" data-cm="${esc(c.name)}" tabindex="0">${k[1]?`<circle cx="${P.x}" cy="${P.y}" r="${(P.r+4).toFixed(1)}" fill="none" stroke="${CM_COL[k[1]]}" stroke-width="5"/><circle cx="${P.x}" cy="${P.y}" r="${(P.r+7).toFixed(1)}" fill="none" class="hair"/>`:''}`
       +`<circle cx="${P.x}" cy="${P.y}" r="${P.r.toFixed(1)}" fill="${CM_COL[k[0]]}" class="k-${k[0]}"/>`
-      +`<text x="${P.x}" y="${P.y-3}" class="nm"${c.name.length>3&&P.r<36?' style="font-size:11px"':''}>${esc(c.name.length>5?c.name.slice(0,4)+'…':c.name)}</text><text x="${P.x}" y="${P.y+14}" class="ct">${c.app.length} 场</text></g>`; }).join('');
+      +`<text x="${P.x}" y="${P.y+5}" class="nm"${c.name.length>3&&P.r<36?' style="font-size:11px"':''}>${esc(c.name.length>5?c.name.slice(0,4)+'…':c.name)}</text></g>`; }).join('');
   return {svg:`<svg class="cm" viewBox="0 0 ${W} ${H}" role="img" aria-label="人物关系"><circle cx="${cx}" cy="${cy}" r="172" class="orb"/>${lines}${nodes}${labels}</svg>`, more:rest.slice(8)};
 }
 function castCard(M, name){
-  const c=M.list.find(x=>x.name===name); if(!c) return '';
+  const c=M.list.find(x=>x.name===name);
+  if(!c) return `<div class="cm-sec" style="margin-top:0"><span>角色</span>${M.list.map(x=>`<button data-cm="${esc(x.name)}"><i style="background:${CM_COL[x.kinds[0]]}"></i>${esc(x.name)}<small>${esc(x.role||'')}</small></button>`).join('')}</div>`;
   const rel=M.edges.filter(x=>x.a===name||x.b===name).sort((a,b)=>b.n-a.n);
   return `<div class="cm-h">${c.kinds.map(k=>`<i style="background:${CM_COL[k]}"></i>`).join('')}<b>${esc(c.name)}</b><small>${esc(c.role||'')}${c.age?' · '+c.age+' 岁':''}</small></div>`
     +(c.bio?`<p>${esc(c.bio)}</p>`:'')+[['外观',c.look],['欲望',c.want],['弱点',c.flaw],['说话',c.voice]].filter(x=>x[1]).map(([k,v])=>`<p><em>${k}</em>${esc(v)}</p>`).join('')
@@ -2770,7 +2772,7 @@ function startGen(w){
 /* 逐集写：先出大纲（快模型），再一集一集写（主写模型）；离开页面会停，回来接着写 */
 /* 天玑版本：只在我们的测试站；公司版确认后再合并 */
 const TJ_VER='v1.5'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
-const TJ_LOG='# 天玑版本说明\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
+const TJ_LOG='# 天玑版本说明\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
 const YQ_PLAN='deepseek-v41-flash-uncensored', YQ_WRITE='sealion-nova-pro';
 const YQ_RULES='【底线】所有角色都是 20 岁以上的成年人，不写学生、校园或未成年暗示；不写人与动物或兽形生物的性与亲密；不写血亲、继亲、姻亲之间的感情或亲密；亲密戏必须看得出双方清楚自愿，不写醉酒、昏迷、催眠、下药或威胁下的亲密；任何角色说「不要」「放开」「停」，或哭着求停、喊疼、失神、眼神空洞，对方就要停下，不能继续推进，也不能把这些写成卖点；强势、支配类的情节要写成双方都乐意的拉扯，不是强迫；不写任何国家的领导人或真实政治人物，也不影射；不侵权：不对应真实人物，不用知名作品的角色、情节、台词或歌词，不用真实品牌；不碰时事政治。';
 /* 尺度：三档。高尺度的亲密场次改由亲密戏写得最开的模型来写 */
@@ -2871,7 +2873,7 @@ function yqPlanPrompt(W, n, card){
   if((W.title||'').trim()) x.push(`剧名：${W.title.trim()}（照用，不要改）`);
   return `你是短剧总编剧。依下面设定，规划一部 ${n} 集的竖屏短剧，每集约 ${wzMins(W)||1} 分钟。\n${x.join('\n')}\n\n${yqRules(W)}\n${YQ_HEAT[heatOf(W)]}\n${yqAuthor(W)}${heatOf(W)==='高尺度'?'有亲密情节的集，event 要写到它如何发生；哪几集有、哪几集没有，作者有安排就照作者的。':''}\n
 只输出一个 JSON，不要任何说明：
-{"title":"剧名（没给就自己取，8 字内）","logline":"一句话梗概","cast":[{"name":"人名（不要用设定里的形容词当名字）","role":"女主/男主/反派/绿茶/配角（两面角色写两个，例如 男二/反派）","age":25,"bio":"一句话人设"}],"rels":[{"a":"人名","b":"人名","t":"关系，四字内（例如 前未婚夫、闺蜜、宿敌）","foe":false}],"episodes":[{"title":"集名（6 字内）","event":"本集发生什么，两三句","hook":"集尾钩子，一句"${(W.core||'').trim()?',"must":"作者的要求里落在这一集的具体项目，照原意写清楚（例如互动节点写成 A/B 选项、这集亲密戏到哪一步）；没有就空字串"':''}}]}
+{"title":"剧名（没给就自己取，8 字内）","logline":"一句话梗概","cast":[{"name":"人名（不要用设定里的形容词当名字）","role":"女主/男主/反派/绿茶/配角（两面角色写两个，例如 男二/反派）","age":25,"bio":"一句话人设"}],"rels":[{"a":"人名","b":"人名","t":"真实关系，四字内（例如 前未婚夫、塑料闺蜜、宿敌），不写表面关系","foe":false}],"episodes":[{"title":"集名（6 字内）","event":"本集发生什么，两三句","hook":"集尾钩子，一句"${(W.core||'').trim()?',"must":"作者的要求里落在这一集的具体项目，照原意写清楚（例如互动节点写成 A/B 选项、这集亲密戏到哪一步）；没有就空字串"':''}}]}
 cast 3 到 6 人；rels 列出主要人物之间的关系，敌对的 foe 写 true；episodes 正好 ${n} 个，前后连贯，每集都有冲突与钩子，最后一集完整收尾，不留续季钩子。${card?`
 已定的策划卡（照它排，剧名、人名、人设不要改；cast 直接沿用这些人）：
 ${cardText(card)}
@@ -3308,13 +3310,14 @@ function viewVibeScript(id, tab){
     } else if(tab==='cast'){
       const M=cmData();
       if(!M.list.length){ $('vtBody').innerHTML='<div class="empty">大纲写好后会出现人物关系。</div>'; return; }
-      if(!M.list.some(c=>c.name===cmSel)) cmSel=(M.list.find(c=>/^[fm]$/.test(c.kinds[0]))||M.list[0]).name;
+      if(!M.list.some(c=>c.name===cmSel)) cmSel=null;
       const G=castSvg(M, cmSel);
       $('vtBody').innerHTML=`<div class="cm-wrap"><div class="cm-map">${G.svg}
         <div class="cm-leg">${['f','m','sup','vil','tea'].map(k=>`<span><i style="background:${CM_COL[k]}"></i>${CM_NAME[k]}</span>`).join('')}</div>
         ${G.more.length?`<div class="cm-more">${G.more.map(c=>`<button data-cm="${esc(c.name)}"><i style="background:${CM_COL[c.kinds[0]]}"></i>${esc(c.name)} ${c.app.length}</button>`).join('')}</div>`:''}</div>
         <div class="cm-card">${castCard(M, cmSel)}</div></div>`;
-      $('vtBody').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ cmSel=b.dataset.cm; draw(); });
+      $('vtBody').querySelectorAll('[data-cm]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); cmSel=cmSel===b.dataset.cm&&b.classList.contains('cm-n')?null:b.dataset.cm; draw(); });
+      $('vtBody').querySelector('svg.cm').onclick=()=>{ if(cmSel){ cmSel=null; draw(); } };
       $('vtBody').querySelectorAll('.cm-n').forEach(b=>b.onkeydown=e=>{ if(e.key==='Enter'){ cmSel=b.dataset.cm; draw(); } });
       $('vtBody').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goScene(b.dataset.go));
     } else if(tab==='script'){
