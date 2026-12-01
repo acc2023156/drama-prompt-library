@@ -49,6 +49,13 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-01 · 天玑 v2.7（返回上一页、标签变灰）
+
+`packages/web/site-template.html`：
+- [修改] 「返回」：新增 `PG_STACK`／`pgKey`／`pgTrack`，`route()` 记录走过的页面（`#/script/v/<id>/<tab>` 视为同一页，换分页的 `replaceState` 也会更新）；`.res-back a.pill` 的点击由 document 统一处理，有上一页就回去，没有才走按钮原本的 href。`backBar` 拿掉 inline `history.back()`。「储存并返回」仍先储存。
+- [修改] 剧情标签 `tagChips`／`bindTags`：点 × 不再删除，改成放进 `W.hooksOff`（灰色、删除线、显示 +），再点一次用回；`W.hookAll` 保留原顺序；`retag` 重配后会剔除 `hooksOff`。`W.hooks` 仍只含在用的标签，下游不变。
+- [修改] 侧栏与页面标题「天玑每日更新」→「更新记录」（内容仍是 `TJ_DAILY`）。
+
 ## 2026-12-01 · 天玑 v2.6（鹿影、视频 SKILL 去掉 6.0）
 
 - [修改] `site-template.html`：「鹿影组装器」全站改名「鹿影」；组装页标题旁加「主模板原文」（#/e/6.0）、统一视觉风格旁加「画风写法」（#/e/6.5）。
