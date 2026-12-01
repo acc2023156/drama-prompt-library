@@ -981,6 +981,16 @@ a.pt-banner:hover{transform:translateY(-2px)}
 .cm-card{border:1px solid var(--line);border-radius:18px;background:#151517;padding:16px;font-size:13px;line-height:1.7;color:var(--text-2)}
 .cm-h{display:flex;align-items:center;gap:2px;margin-bottom:6px}.cm-h b{font-size:18px;color:#fff;margin:0 8px 0 4px}.cm-h small{color:var(--text-3)}
 .cm-card p{margin:4px 0}
+.cm-leg .cm-rmb{margin-left:auto;height:28px;padding:0 12px;font-size:12px}
+.rm{margin:0 0 14px;padding:14px;border-radius:16px;border:1px solid var(--line-2);background:#141417;font-size:13px;color:var(--text-2)}
+.rm textarea{display:block;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--brand);background:#0b0b0d;color:#fff;font:14px/1.6 var(--font);resize:vertical}
+.rm-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.rm-chips button{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line-2);background:transparent;color:var(--text-2);font-size:12px;cursor:pointer}
+.rm-chips label{margin-left:auto;display:flex;gap:6px;align-items:center}
+.rm-cmp{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:6px 0}
+.rm-row{display:grid;grid-template-columns:64px 1fr 1fr;gap:10px;padding:8px 10px;border-top:1px solid var(--line);line-height:1.6}.rm-row:first-child{border-top:0}
+.rm-row b{color:var(--text-3);font-weight:500}.rm-row span:last-child{color:#fff}.rm-h{position:sticky;top:0;background:#141417;font-size:12px;color:var(--text-3)}.rm-h span:last-child{color:var(--text-3)}
+@media (max-width:640px){.rm-row{grid-template-columns:1fr}.rm-h{display:none}}
+.rm-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 .cm-acts{margin-left:auto;display:flex;gap:6px}.cm-acts .btn-o{height:28px;padding:0 12px;font-size:12px}
 .cm-rn{margin:6px 0 10px;padding:10px;border-radius:12px;border:1px solid var(--line-2);background:#101012}
 .cm-rn-row{display:flex;gap:6px}.cm-rn-row input{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--brand);background:#0b0b0d;color:#fff;font-size:15px}
@@ -2845,8 +2855,8 @@ function startGen(w){
 }
 /* 逐集写：先出大纲（快模型），再一集一集写（主写模型）；离开页面会停，回来接着写 */
 /* 天玑版本：只在我们的测试站；公司版确认后再合并 */
-const TJ_VER='v1.9'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
-const TJ_LOG='# 天玑版本说明\n\n## v1.9（2026-12-01）\n\n- 改完一场后可以「检查前后」：AI 对照全剧，列出因为这次修改而对不上的场次（例如人物提前知道了秘密）。\n- 勾选要改的场次按「跟着改」，AI 只改那几场，其他不动；每场改前都留一版，可以撤销。\n- 亲手改过的场次默认不勾，要改再自己勾。之前手改过的场，点「已手改」也能叫出检查。\n\n## v1.8（2026-12-01）\n\n- 角色卡多一栏「称呼」：剧本里的叫法（例如「顾总」「阿辰」）可以并到这个角色，出场与同场会一起算。\n- 系统会从剧本找可能的称呼放在虚线框里，点一下就加入；也可以自己加，或按 × 拿掉。\n- 点称呼可以全剧改这个称呼，和改名一样先预览、可以撤销。\n\n## v1.7（2026-12-01）\n\n- 角色卡可以改名：输入新名字会先预览要改几处、在哪几集，确认后全剧一起换（剧本、大纲、人物、关系、旧版本、上架资料），不花积分。\n- 改名后可以「撤销改名」；之后又改了别的就不能撤销，请用各集的版本还原。\n- 名字里包含旧名的其他角色（例如「某某舅舅」）不会跟着改；作品卡上的设定不会改。\n\n## v1.6（2026-12-01）\n\n- 剧本可以逐场改：滑到某一场按「改这场」，直接改字后存档，不花积分。改过的场次标「已手改」。\n- 每集保留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会留一版。\n- 照意见改的时候，手改过的场次会请 AI 原样保留。\n- 手改的内容一样不能碰硬红线，碰到会提示，不能存。\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
+const TJ_VER='v2.0'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
+const TJ_LOG='# 天玑版本说明\n\n## v2.0（2026-12-01）\n\n- 人物关系页可以「改时代或题材」：写要改成什么（例如唐朝改成近未来），AI 先改大纲与人物，原本和改后逐集对照给你看。\n- 确认后另存成新作品，逐集拿原剧本照新设定改写：事件、场次、钩子、亲密戏的位置都不变。原作品不受影响。\n- 可以选保留人名，或让 AI 换成合乎新设定的名字。\n\n## v1.9（2026-12-01）\n\n- 改完一场后可以「检查前后」：AI 对照全剧，列出因为这次修改而对不上的场次（例如人物提前知道了秘密）。\n- 勾选要改的场次按「跟着改」，AI 只改那几场，其他不动；每场改前都留一版，可以撤销。\n- 亲手改过的场次默认不勾，要改再自己勾。之前手改过的场，点「已手改」也能叫出检查。\n\n## v1.8（2026-12-01）\n\n- 角色卡多一栏「称呼」：剧本里的叫法（例如「顾总」「阿辰」）可以并到这个角色，出场与同场会一起算。\n- 系统会从剧本找可能的称呼放在虚线框里，点一下就加入；也可以自己加，或按 × 拿掉。\n- 点称呼可以全剧改这个称呼，和改名一样先预览、可以撤销。\n\n## v1.7（2026-12-01）\n\n- 角色卡可以改名：输入新名字会先预览要改几处、在哪几集，确认后全剧一起换（剧本、大纲、人物、关系、旧版本、上架资料），不花积分。\n- 改名后可以「撤销改名」；之后又改了别的就不能撤销，请用各集的版本还原。\n- 名字里包含旧名的其他角色（例如「某某舅舅」）不会跟着改；作品卡上的设定不会改。\n\n## v1.6（2026-12-01）\n\n- 剧本可以逐场改：滑到某一场按「改这场」，直接改字后存档，不花积分。改过的场次标「已手改」。\n- 每集保留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会留一版。\n- 照意见改的时候，手改过的场次会请 AI 原样保留。\n- 手改的内容一样不能碰硬红线，碰到会提示，不能存。\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
 const YQ_PLAN='deepseek-v41-flash-uncensored', YQ_WRITE='sealion-nova-pro';
 const YQ_RULES='【底线】所有角色都是 20 岁以上的成年人，不写学生、校园或未成年暗示；不写人与动物或兽形生物的性与亲密；不写血亲、继亲、姻亲之间的感情或亲密；亲密戏必须看得出双方清楚自愿，不写醉酒、昏迷、催眠、下药或威胁下的亲密；任何角色说「不要」「放开」「停」，或哭着求停、喊疼、失神、眼神空洞，对方就要停下，不能继续推进，也不能把这些写成卖点；强势、支配类的情节要写成双方都乐意的拉扯，不是强迫；不写任何国家的领导人或真实政治人物，也不影射；不侵权：不对应真实人物，不用知名作品的角色、情节、台词或歌词，不用真实品牌；不碰时事政治。';
 /* 尺度：三档。高尺度的亲密场次改由亲密戏写得最开的模型来写 */
@@ -3174,6 +3184,27 @@ function impFixPrompt(d, W, I, x, sc){
     +`这场的问题：${x.problem}\n改法：${x.fix}\n\n原本这场：\n${sc}\n\n`
     +`只改需要改的地方，其余照原样；场头那一行不变，格式与原稿一样（不加 # 号或空行），长度相近。只输出改好的这一场。\n\n${yqRules(W)}\n${YQ_HEAT[heatOf(W)]}`;
 }
+/* 改时代或题材：先改大纲与人物（事件骨架、钩子、亲密戏所在集不变），作者确认后另存新作品，
+   逐集拿旧剧本照新设定改写（场次数与顺序不变），比从零写更贴原作。旧剧本暂存在 d.remake.src，写完就删 */
+const RM={};
+function rmPlanPrompt(d, W, change, keep){
+  return `你是短剧总编剧。把《${d.title||''}》搬到新的设定，先改大纲与人物。\n改法：${change}\n`
+    +`${keep?'人名保留不变；只有新设定里明显不合（例如改成外国背景）才换。':'人名换成合乎新设定的名字。'}\n\n`
+    +`原人物：\n${(d.cast||[]).map(c=>`${c.name}（${c.role}）${c.bio||''}`).join('\n')}\n`
+    +((d.rels||[]).length?`原关系：${d.rels.map(r=>`${r.a}—${r.b}：${r.t}${r.foe?'（敌对）':''}`).join('；')}\n`:'')
+    +`原各集大纲：\n${(d.outline||[]).map((o,i)=>`第 ${i+1} 集 ${o.title}：${o.event||''}｜钩子：${o.hook||''}`).join('\n')}\n\n`
+    +`要求：集数不变（正好 ${(d.outline||[]).length} 集）；每集事件的骨架、冲突、钩子，亲密戏在哪几集，都和原作一样，只把时代、身份、场景、物件、称谓换成新设定；人物的身份与人设照新设定改写；全员 20 岁以上。\n`
+    +`${yqRules(W)}\n${YQ_HEAT[heatOf(W)]}\n\n`
+    +`只输出一个 JSON，不要任何说明：\n{"title":"新剧名（8 字内）","logline":"一句话梗概","cast":[{"from":"原名","name":"新名","role":"女主/男主/反派/绿茶/配角","age":25,"bio":"一句话人设"}],"rels":[{"a":"人名","b":"人名","t":"真实关系，四字内","foe":false}],"episodes":[{"title":"集名（6 字内）","event":"本集发生什么，两三句","hook":"集尾钩子，一句"}]}`;
+}
+async function yqRemakeEpisode(d, W, i, opt){
+  const R=d.remake, src=epBody(R.src[i]), writer=heatOf(W)==='高尺度'?YQ_HOT:YQ_WRITE, mx=heatOf(W)==='点到为止'?5000:6000;
+  const note=`把这一集搬到新的设定：${R.change}\n人物对照：${R.map||'人名不变'}\n时代、身份、地点、物件、称谓与用词全部换成新设定；事件骨架、场次数与顺序、钩子、亲密戏的位置与尺度不变；人名一律用新名字。`;
+  let x=yqStripEcho(yqTidy(await yqChat(writer, yqNotePrompt(d, W, i, src, note), mx, opt)));
+  if(x.length<src.length*.5){ const e=new Error('改写不完整'); e.retry=true; throw e; }
+  const risk=yqRisk(x); if(risk.length){ const fx=await yqChat(writer, yqFixPrompt(d, W, i, x, risk), mx, opt); if(fx&&fx.length>x.length*.6) x=yqStripEcho(yqTidy(fx)); }
+  return [yqAddCards(x, d, i, W), risk.length?1:0];
+}
 function yqNotePrompt(d, W, i, txt, note){
   const {max}=yqLen(W);
   return `按修改意见改写《${d.title}》第 ${i+1} 集剧本。意见没提到的地方尽量保留原样；格式与原稿一模一样（场头「集-场 时段／地点（内外）／人物」，不加 # 号或空行）；改完全集不超过 ${Math.max(max, txt.length)} 字，加了内容就在别处精简。只输出改好的完整剧本。
@@ -3218,9 +3249,9 @@ async function yqDrive(wid){
     for(;;){
       w=cur(); if(!w||!w.gen||w.gen.status!=='writing'||!w.gen.data) break;
       const d=w.gen.data, i=d.outline.findIndex((_,k)=>!d.eps[k]);
-      if(i<0){ updateGen(wid,{status:'done'}); yqRefresh(wid); break; }
+      if(i<0){ if(d.remake&&d.remake.src){ delete d.remake.src; updateGen(wid,{data:d}); } updateGen(wid,{status:'done'}); yqRefresh(wid); break; }
       const Wx=Object.assign({},WZ_DEF,w.W);
-      const [txt, fixedN]=await yqWriteEpisode(d, Wx, i, {
+      const [txt, fixedN]=await (d.remake&&d.remake.src&&d.remake.src[i]?yqRemakeEpisode:yqWriteEpisode)(d, Wx, i, {
         save:()=>updateGen(wid,{data:d}),
         onRetry:(n,sec)=>{ updateGen(wid,{note:n?`云端忙线，${sec} 秒后第 ${n} 次重试…`:null}); yqRefresh(wid); } });
       d.eps[i]=txt; (d.fixed=d.fixed||[])[i]=fixedN; (d.advice=d.advice||[])[i]=yqAdvice(txt); yqAuto[wid]=0; updateGen(wid,{data:d, note:null}); yqRefresh(wid); continue;
@@ -3420,6 +3451,48 @@ function viewVibeScript(id, tab){
       $('vtBody').querySelectorAll('.cm-n').forEach(b=>b.onkeydown=e=>{ if(e.key==='Enter'){ cmSel=b.dataset.cm; draw(); } });
       $('vtBody').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goScene(b.dataset.go));
       const dd=w.gen&&w.gen.data, ok=s.real&&dd&&w.gen.status!=='writing'&&!REDO_BUSY.has(w.id), ch=$('vtBody').querySelector('.cm-h');
+      if(ok&&w.gen.status==='done'){
+        $('vtBody').querySelector('.cm-leg').insertAdjacentHTML('beforeend','<button class="btn-o cm-rmb" id="rmB">改时代或题材</button>');
+        const rmDraw=()=>{ const R=RM[w.id]; $('rmBox')?.remove(); if(!R) return;
+          const P=R.plan, od=dd, chips=['古代宫廷','民国','现代都市','近未来','末世','仙侠'];
+          const cmp=P?`<div class="rm-cmp"><div class="rm-row rm-h"><span></span><span>原本</span><span>改成</span></div>`
+            +`<div class="rm-row"><b>剧名</b><span>${esc(od.title||w.title)}</span><span>${esc(P.title||'')}</span></div>`
+            +(P.cast||[]).map(c=>{ const o=(od.cast||[]).find(x=>x.name===c.from)||{}; return `<div class="rm-row"><b>${esc(c.role||'')}</b><span>${esc(o.name||c.from||'')}　${esc(o.bio||'')}</span><span>${esc(c.name)}　${esc(c.bio||'')}</span></div>`; }).join('')
+            +(P.episodes||[]).map((e,i)=>{ const o=(od.outline||[])[i]||{}; return `<div class="rm-row"><b>第 ${i+1} 集</b><span>${esc(o.title||'')}：${esc(o.event||'')}</span><span>${esc(e.title||'')}：${esc(e.event||'')}</span></div>`; }).join('')+'</div>':'';
+          $('vtBody').insertAdjacentHTML('afterbegin',`<div class="rm" id="rmBox">${R.busy?`<p><span class="gw-spin"></span>${esc(R.busy)}</p>`:`
+            <textarea id="rmIn" rows="2" placeholder="例如：唐朝宫廷改成近未来都市">${esc(R.change||'')}</textarea>
+            <div class="rm-chips">${chips.map(c=>`<button data-rmc="${c}">${c}</button>`).join('')}<label><input type="checkbox" id="rmKeep" ${R.keep!==false?'checked':''}>保留人名</label></div>
+            ${cmp}<div class="rm-act"><button class="ui-btn ghost" id="rmX">取消</button><button class="ui-btn ${P?'ghost':'primary'}" id="rmGo">${ico('sparkle')}${P?'重新改大纲':'先改大纲'}</button>${P?`<button class="ui-btn primary" id="rmOk">另存新作品并开写</button>`:''}</div>`}</div>`);
+          if(R.busy) return;
+          const inp=$('rmIn'); inp.oninput=()=>{ R.change=inp.value; };
+          $('rmBox').querySelectorAll('[data-rmc]').forEach(b=>b.onclick=()=>{ R.change=inp.value=`改成${b.dataset.rmc}`; inp.focus(); });
+          $('rmKeep').onchange=e=>{ R.keep=e.target.checked; };
+          $('rmX').onclick=()=>{ delete RM[w.id]; rmDraw(); };
+          $('rmGo').onclick=async()=>{ const change=inp.value.trim(); if(!change){ toast('先写要改成什么'); inp.focus(); return; } if(!authGet()){ openLogin(); return; }
+            R.change=change; R.busy='正在改大纲与人物…'; R.plan=null; rmDraw();
+            try{ const Wx=Object.assign({},WZ_DEF,w.W), P=parseJSON(await yqChat(YQ_PLAN, rmPlanPrompt(dd, Wx, change, R.keep!==false), 8000));
+              if(!(P.episodes||[]).length||!(P.cast||[]).length) throw new Error('empty');
+              const bad=yqRisk(JSON.stringify(P)); if(bad.length) throw new Error(bad[0].fix.split('：')[0]);
+              P.episodes=P.episodes.slice(0,(dd.outline||[]).length); R.plan=P; }
+            catch(err){ toast(/登录|积分|红线/.test(err.message)?err.message:'没改成功，再试一次'); }
+            R.busy=null; if(location.hash.includes(w.id)) rmDraw(); };
+          if($('rmOk')) $('rmOk').onclick=()=>{
+            const P=R.plan, n=(dd.outline||[]).length; if((P.episodes||[]).length<n){ toast(`新大纲只有 ${P.episodes.length} 集，请重新改大纲`); return; }
+            const list=store('works')||[], src=list.find(x=>x.id===w.id); if(!src||!src.gen||!src.gen.data) return;
+            const od=src.gen.data, nw=JSON.parse(JSON.stringify(src)), id='w'+Date.now().toString(36), title=String(P.title||'').trim()||`${src.title}（新版）`;
+            const map=(P.cast||[]).filter(c=>c.from&&c.name&&c.from!==c.name).map(c=>`${c.from}→${c.name}`).join('、');
+            delete nw.listing; Object.assign(nw, {id, title, time:Date.now()});
+            nw.W={...src.W, title, pitch:P.logline||src.W.pitch, core:`【改编方向，优先照这个】${R.change}${(src.W.core||'').trim()?'\n'+src.W.core:''}`};
+            nw.gen={engine:'yq', status:'writing', req:genReq(nw.W), data:{title, logline:P.logline||'', card:null, fixed:[], eps:[],
+              outline:P.episodes.map((e,i)=>({title:e.title||`第${i+1}集`, event:e.event||'', hook:e.hook||'', must:(od.outline[i]||{}).must||'', body:[e.event, e.hook?`钩子：${e.hook}`:''].filter(Boolean).join('\n\n')})),
+              cast:P.cast.filter(c=>c&&c.name).map(c=>({name:String(c.name).trim(), role:String(c.role||'配角'), bio:`${c.age?c.age+' 岁，':''}${c.bio||''}`, look:''})),
+              rels:(Array.isArray(P.rels)?P.rels:[]).filter(r=>r&&r.a&&r.b).map(r=>({a:String(r.a).trim(), b:String(r.b).trim(), t:String(r.t||'').slice(0,8), foe:!!r.foe})),
+              remake:{from:src.id, fromTitle:src.title, change:R.change, map, at:Date.now(), src:od.eps.slice(0,n)}}};
+            list.unshift(nw); store('works', list); delete RM[w.id]; toast(`已另存《${title}》，开始逐集改写`); location.hash='#/script/v/'+id+'/script'; };
+        };
+        $('rmB').onclick=()=>{ RM[w.id]=RM[w.id]||{keep:true}; rmDraw(); $('rmBox')?.scrollIntoView({behavior:'smooth',block:'start'}); };
+        rmDraw();
+      }
       if(cmSel&&ok&&ch){
         const myAl=(M.list.find(c=>c.name===cmSel)||{}).alias||[];
         const canUndo=dd.rnUndo&&(dd.rnUndo.to===cmSel||myAl.includes(dd.rnUndo.to))&&((dd.edits||[]).slice(-1)[0]||{}).kind==='rename';
