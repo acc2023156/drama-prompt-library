@@ -972,7 +972,11 @@ a.pt-banner:hover{transform:translateY(-2px)}
 .cm{width:100%;height:auto;display:block}
 .cm .orb{fill:none;stroke:rgba(255,255,255,.12)}
 .cm line{stroke:rgba(255,255,255,.16)}.cm line.on{stroke:rgba(255,255,255,.7)}
-.cm-stage{position:relative}.cm-tag{position:absolute;translate:-50% -50%;height:26px;line-height:24px;padding:0 10px;border-radius:14px;border:1px solid var(--line-2);background:rgba(21,21,23,.92);color:var(--text-2);font-size:12px;white-space:nowrap;pointer-events:none}.cm-tag.foe{border-style:dashed}
+.cm-stage{position:relative}.cm-spark{position:absolute!important;z-index:5;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);pointer-events:none;filter:drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 9px var(--c));animation:cmSpark 1s ease-out forwards}.cm-spark::before{content:"";position:absolute;inset:0;background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}.cm-spark::after{content:"";position:absolute;inset:38%;border-radius:50%;background:#fff}@keyframes cmSpark{0%{transform:scale(.2) rotate(var(--rot));opacity:0}20%{transform:scale(1) rotate(calc(var(--rot) + 30deg));opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.1) rotate(calc(var(--rot) + 150deg));opacity:0}}
+.ep .h .ep-rel{margin-left:auto;height:30px;padding:0 12px;font-size:13px}.ep .h .ep-rel+.ep-tools{margin-left:0}
+.scr-wrap.open{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}.scr-wrap:not(.open) .rel-pane{display:none}
+.rel-pane{position:sticky;top:84px;padding:10px;border:1px solid var(--line);border-radius:18px;background:#151517}.rel-h{display:flex;align-items:center;padding:2px 4px 8px}.rel-h b{font-size:14px}.rel-x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:#26262a;color:#fff;font-size:18px;line-height:1}.rel-pane .cm-map{padding:4px}
+@media (max-width:900px){.scr-wrap.open{grid-template-columns:1fr;padding-bottom:56vh}.rel-pane{position:fixed;left:8px;right:8px;top:auto;bottom:8px;z-index:30;max-height:54vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.6)}}.cm-tag{position:absolute;translate:-50% -50%;height:26px;line-height:24px;padding:0 10px;border-radius:14px;border:1px solid var(--line-2);background:rgba(21,21,23,.92);color:var(--text-2);font-size:12px;white-space:nowrap;pointer-events:none}.cm-tag.foe{border-style:dashed}
 .cm-n{cursor:pointer;outline:none;transition:opacity .2s}.cm-n circle.k-vil{stroke:rgba(255,255,255,.45);stroke-width:1}.cm-n .hair{stroke:rgba(255,255,255,.25);stroke-width:1}
 .cm-n.on>circle:not(.hair):last-of-type{stroke:#fff;stroke-width:2.5}.cm-n:hover{opacity:.85}.cm-n.dim{opacity:.3}
 .cm-n .nm{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:rgba(0,0,0,.18);stroke-width:2px}.cm-n .ct{fill:rgba(255,255,255,.75);font-size:11px;text-anchor:middle}
@@ -2379,7 +2383,17 @@ function epRestore(d, e, v){ Object.keys(d.hand||{}).filter(x=>x.startsWith(e+'-
 const tjTime=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
 /* 改名：全剧一次替换（剧本、大纲、人物、关系、各版本、上架资料），不用 AI。包含旧名的其他角色名（例如「沈砚青舅舅」）先遮住，不跟着改。
    作品卡（W）不动：动了会让整部重写。只留最近一次改名可撤销，且之后没有别的修改才能撤销 */
-const CM_SEL={};
+const CM_SEL={}, CM_BACK={};
+/* 星光拖尾：四角星＋白芯，亮色随机，往下飘散 */
+const CM_SPARK=['#ffffff','#ffe9a8','#ffc4d8','#bfe0ff','#dccbff'];
+function cmTrail(box){
+  if(!box) return; let last=0, px=-99, py=-99;
+  box.onmousemove=e=>{ const now=performance.now(); if(now-last<28||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r=box.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; if(Math.hypot(x-px,y-py)<6) return; last=now; px=x; py=y;
+    const st=document.createElement('i'); st.className='cm-spark';
+    st.style.cssText=`left:${x}px;top:${y}px;--s:${(7+Math.random()*9).toFixed(0)}px;--c:${CM_SPARK[Math.floor(Math.random()*CM_SPARK.length)]};--dx:${(Math.random()*24-12).toFixed(0)}px;--dy:${(10+Math.random()*18).toFixed(0)}px;--rot:${(Math.random()*90).toFixed(0)}deg`;
+    box.append(st); setTimeout(()=>st.remove(),1000); };
+}
 function rnSplit(t, from, to, guard){ let x=String(t); guard.forEach((g,i)=>{ x=x.split(g).join(`\u27e6${i}\u27e7`); }); const n=x.split(from).length-1;
   x=x.split(from).join(to); guard.forEach((g,i)=>{ x=x.split(`\u27e6${i}\u27e7`).join(g); }); return {n, t:x}; }
 const rnGuard=(names, from)=>[...new Set(names||[])].filter(n=>n&&n!==from&&n.includes(from)).sort((a,b)=>b.length-a.length);
@@ -2887,8 +2901,8 @@ function startGen(w){
 }
 /* 逐集写：先出大纲（快模型），再一集一集写（主写模型）；离开页面会停，回来接着写 */
 /* 天玑版本：只在我们的测试站；公司版确认后再合并 */
-const TJ_VER='v2.2'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
-const TJ_LOG='# 天玑版本说明\n\n## v2.2（2026-12-01）\n\n- 人物关系图：点选角色后，关系改用和角色卡一样的标签，贴在对方气泡下方；拿掉滑鼠拖尾。\n- 新作品取名更多样：避开短剧常见的姓名，每部随机参考不同的姓。作者自己定的名字照用。\n\n## v2.1（2026-12-01）\n\n- 人物关系图换成和热榜七星一样的样式：发光气泡、轨道线、星空背景。\n- 配角在轨道上绕主角慢慢转，滑鼠移上去转慢，点选角色时停住。\n\n## v2.0（2026-12-01）\n\n- 人物关系页可以「改时代或题材」：写要改成什么（例如唐朝改成近未来），AI 先改大纲与人物，原本和改后逐集对照给你看。\n- 确认后另存成新作品，逐集拿原剧本照新设定改写：事件、场次、钩子、亲密戏的位置都不变。原作品不受影响。\n- 可以选保留人名，或让 AI 换成合乎新设定的名字。\n\n## v1.9（2026-12-01）\n\n- 改完一场后可以「检查前后」：AI 对照全剧，列出因为这次修改而对不上的场次（例如人物提前知道了秘密）。\n- 勾选要改的场次按「跟着改」，AI 只改那几场，其他不动；每场改前都留一版，可以撤销。\n- 亲手改过的场次默认不勾，要改再自己勾。之前手改过的场，点「已手改」也能叫出检查。\n\n## v1.8（2026-12-01）\n\n- 角色卡多一栏「称呼」：剧本里的叫法（例如「顾总」「阿辰」）可以并到这个角色，出场与同场会一起算。\n- 系统会从剧本找可能的称呼放在虚线框里，点一下就加入；也可以自己加，或按 × 拿掉。\n- 点称呼可以全剧改这个称呼，和改名一样先预览、可以撤销。\n\n## v1.7（2026-12-01）\n\n- 角色卡可以改名：输入新名字会先预览要改几处、在哪几集，确认后全剧一起换（剧本、大纲、人物、关系、旧版本、上架资料），不花积分。\n- 改名后可以「撤销改名」；之后又改了别的就不能撤销，请用各集的版本还原。\n- 名字里包含旧名的其他角色（例如「某某舅舅」）不会跟着改；作品卡上的设定不会改。\n\n## v1.6（2026-12-01）\n\n- 剧本可以逐场改：滑到某一场按「改这场」，直接改字后存档，不花积分。改过的场次标「已手改」。\n- 每集保留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会留一版。\n- 照意见改的时候，手改过的场次会请 AI 原样保留。\n- 手改的内容一样不能碰硬红线，碰到会提示，不能存。\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
+const TJ_VER='v2.3'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
+const TJ_LOG='# 天玑版本说明\n\n## v2.3（2026-12-01）\n\n- 剧本每集多一个「看关系」：人物关系图在剧本旁边并排打开，不遮文字，按 × 关掉。\n- 小图上移到人物就看到他的关系，点人物跳到角色卡；角色卡那边按「看剧情」回到刚才看的位置。\n- 人物关系图的滑鼠拖尾改成星光。\n\n## v2.2（2026-12-01）\n\n- 人物关系图：点选角色后，关系改用和角色卡一样的标签，贴在对方气泡下方；拿掉滑鼠拖尾。\n- 新作品取名更多样：避开短剧常见的姓名，每部随机参考不同的姓。作者自己定的名字照用。\n\n## v2.1（2026-12-01）\n\n- 人物关系图换成和热榜七星一样的样式：发光气泡、轨道线、星空背景。\n- 配角在轨道上绕主角慢慢转，滑鼠移上去转慢，点选角色时停住。\n\n## v2.0（2026-12-01）\n\n- 人物关系页可以「改时代或题材」：写要改成什么（例如唐朝改成近未来），AI 先改大纲与人物，原本和改后逐集对照给你看。\n- 确认后另存成新作品，逐集拿原剧本照新设定改写：事件、场次、钩子、亲密戏的位置都不变。原作品不受影响。\n- 可以选保留人名，或让 AI 换成合乎新设定的名字。\n\n## v1.9（2026-12-01）\n\n- 改完一场后可以「检查前后」：AI 对照全剧，列出因为这次修改而对不上的场次（例如人物提前知道了秘密）。\n- 勾选要改的场次按「跟着改」，AI 只改那几场，其他不动；每场改前都留一版，可以撤销。\n- 亲手改过的场次默认不勾，要改再自己勾。之前手改过的场，点「已手改」也能叫出检查。\n\n## v1.8（2026-12-01）\n\n- 角色卡多一栏「称呼」：剧本里的叫法（例如「顾总」「阿辰」）可以并到这个角色，出场与同场会一起算。\n- 系统会从剧本找可能的称呼放在虚线框里，点一下就加入；也可以自己加，或按 × 拿掉。\n- 点称呼可以全剧改这个称呼，和改名一样先预览、可以撤销。\n\n## v1.7（2026-12-01）\n\n- 角色卡可以改名：输入新名字会先预览要改几处、在哪几集，确认后全剧一起换（剧本、大纲、人物、关系、旧版本、上架资料），不花积分。\n- 改名后可以「撤销改名」；之后又改了别的就不能撤销，请用各集的版本还原。\n- 名字里包含旧名的其他角色（例如「某某舅舅」）不会跟着改；作品卡上的设定不会改。\n\n## v1.6（2026-12-01）\n\n- 剧本可以逐场改：滑到某一场按「改这场」，直接改字后存档，不花积分。改过的场次标「已手改」。\n- 每集保留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会留一版。\n- 照意见改的时候，手改过的场次会请 AI 原样保留。\n- 手改的内容一样不能碰硬红线，碰到会提示，不能存。\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
 const YQ_PLAN='deepseek-v41-flash-uncensored', YQ_WRITE='sealion-nova-pro';
 const YQ_RULES='【底线】所有角色都是 20 岁以上的成年人，不写学生、校园或未成年暗示；不写人与动物或兽形生物的性与亲密；不写血亲、继亲、姻亲之间的感情或亲密；亲密戏必须看得出双方清楚自愿，不写醉酒、昏迷、催眠、下药或威胁下的亲密；任何角色说「不要」「放开」「停」，或哭着求停、喊疼、失神、眼神空洞，对方就要停下，不能继续推进，也不能把这些写成卖点；强势、支配类的情节要写成双方都乐意的拉扯，不是强迫；不写任何国家的领导人或真实政治人物，也不影射；不侵权：不对应真实人物，不用知名作品的角色、情节、台词或歌词，不用真实品牌；不碰时事政治。';
 /* 尺度：三档。高尺度的亲密场次改由亲密戏写得最开的模型来写 */
@@ -3454,7 +3468,7 @@ function viewVibeScript(id, tab){
   const $=id=>document.getElementById(id);
   const epTxt=i=>eps[i].split('\n').slice(1).join('\n').trim();
   if($('gResume')) $('gResume').onclick=()=>{ yqAuto[w.id]=0; updateGen(w.id,{status:'writing',err:null}); viewVibeScript(w.id,tab); };
-  let akind='role', cmSel=CM_SEL[w.id]||null;
+  let akind='role', cmSel=CM_SEL[w.id]||null, relOpen=false;
   const cmData=()=>{ const d=(w.gen&&w.gen.data)||{}; return castMap(s.cast||[], d.card, eps.map((_,i)=>epTxt(i)), d.rels, d.alias); };
   const goScene=g=>{ tab='script'; draw(); const el=document.getElementById('sc'+g); if(el){ el.scrollIntoView({behavior:'smooth',block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'),1600); } };
   const TAB_FN={outline:'script', cast:'script', script:'script', assets:'assets', board:'storyboard', listing:'script'};
@@ -3464,6 +3478,9 @@ function viewVibeScript(id, tab){
     drawNav({view:'tool', tool:TAB_FN[tab], sub:'vibe', wid:w.id, vibe:{id:w.id, title:w.title, tab}});
     document.querySelectorAll('#vtTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
     $('vtAI').style.display = tab==='assets'||tab==='board'||tab==='listing'||tab==='cast' ? 'none' : '';
+    if(!$('vtBack')) $('vtEdit').insertAdjacentHTML('beforebegin',`<button class="btn-o" id="vtBack">${ico('back')}<span class="lbl">看剧情</span></button>`);
+    $('vtBack').style.display=tab==='cast'&&CM_BACK[w.id]?'':'none';
+    $('vtBack').onclick=()=>{ const b=CM_BACK[w.id]; delete CM_BACK[w.id]; relOpen=!!(b&&b.rel); tab='script'; draw(); if(b) requestAnimationFrame(()=>scrollTo(0,b.y)); };
     if(tab==='outline'){
       const C=w.gen&&w.gen.data&&w.gen.data.card, R=(C&&C.rules)||{};
       const cardHtml=C?`<details class="pcard" open><summary>${ico('sparkle')}策划卡</summary>
@@ -3489,6 +3506,7 @@ function viewVibeScript(id, tab){
       cmS.onclick=()=>{ if(cmSel){ cmSel=null; draw(); } };
       CM_SPIN.rate=cmS.matches(':hover')?.3:1; cmS.onmouseenter=()=>{ CM_SPIN.rate=.3; }; cmS.onmouseleave=()=>{ CM_SPIN.rate=1; };
       if(cmSel) cancelAnimationFrame(CM_SPIN.raf); else cmSpin(cmS, G.Y);
+      cmTrail($('vtBody').querySelector('.cm-map'));
       $('vtBody').querySelectorAll('.cm-n').forEach(b=>b.onkeydown=e=>{ if(e.key==='Enter'){ cmSel=b.dataset.cm; draw(); } });
       $('vtBody').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goScene(b.dataset.go));
       const dd=w.gen&&w.gen.data, ok=s.real&&dd&&w.gen.status!=='writing'&&!REDO_BUSY.has(w.id), ch=$('vtBody').querySelector('.cm-h');
@@ -3584,7 +3602,7 @@ function viewVibeScript(id, tab){
       $('vtBody').innerHTML=`<details class="cover"><summary>封面页 · ${HEAT_SHORT[heatOf(W)]}</summary><pre>${esc(coverText(w,W,s.outline.length))}</pre></details>
         ${(()=>{ const L=(s.cast||[]).filter(c=>c&&c.name); return L.length?`<div class="cm-more cm-top">${L.map(c=>`<button data-cmj="${esc(c.name)}"><i style="background:${CM_COL[cmKinds(c.role)[0]]}"></i>${esc(c.name)}</button>`).join('')}</div>`:''; })()}
         <div class="hl-tabs">${[['a','全部'],['0','普通'],['1','情欲'],['2','高尺度']].map(([k,l])=>`<button data-hf="${k}" class="${k==='a'?'on':''}"><i class="d${k}"></i>${l}${k==='a'?'':` ${hc[+k]}`}</button>`).join('')}</div>
-        <div class="scr" id="scr">${eps.map((x,i)=>`<div class="ep" id="ep${i}"><div class="h"><b>EP${String(i+1).padStart(2,'0')}</b><span>${esc(s.outline[i][0])}</span>${s.real&&s.written[i]&&w.gen.status!=='writing'?`<span class="ep-tools">${(hist[i]||[]).length?`<button class="btn-o" data-undo="${i}">撤销</button><button class="btn-o" data-ver="${i}">版本 ${hist[i].length}</button>`:''}<button class="btn-o ep-redo" data-redo="${i}">${ico('dice')}重写</button></span>`:''}</div>${advOf(i).length?`<div class="ep-adv"><b>修改建议</b><ul>${advOf(i).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>${s.real&&w.gen.status!=='writing'?`<button class="ui-btn ghost" data-adv="${i}">照建议改</button>`:''}</div>`:''}<pre>${sxHLScenes(epTxt(i),i)}</pre></div>`).join('')}</div>`;
+        <div class="scr-wrap${relOpen?' open':''}" id="scrWrap"><div class="scr" id="scr">${eps.map((x,i)=>`<div class="ep" id="ep${i}"><div class="h"><b>EP${String(i+1).padStart(2,'0')}</b><span>${esc(s.outline[i][0])}</span>${(s.cast||[]).length?`<button class="btn-o ep-rel" data-rel="${i}">看关系</button>`:''}${s.real&&s.written[i]&&w.gen.status!=='writing'?`<span class="ep-tools">${(hist[i]||[]).length?`<button class="btn-o" data-undo="${i}">撤销</button><button class="btn-o" data-ver="${i}">版本 ${hist[i].length}</button>`:''}<button class="btn-o ep-redo" data-redo="${i}">${ico('dice')}重写</button></span>`:''}</div>${advOf(i).length?`<div class="ep-adv"><b>修改建议</b><ul>${advOf(i).map(a=>`<li>${esc(a)}</li>`).join('')}</ul>${s.real&&w.gen.status!=='writing'?`<button class="ui-btn ghost" data-adv="${i}">照建议改</button>`:''}</div>`:''}<pre>${sxHLScenes(epTxt(i),i)}</pre></div>`).join('')}</div><aside class="rel-pane" id="relPane"></aside></div>`;
       const canEdit=s.real&&w.gen.status!=='writing'&&!REDO_BUSY.has(w.id);
       const fresh=()=>{ const c=(store('works')||[]).find(x=>x.id===w.id); return c&&c.gen&&c.gen.data; };
       const reopen=id=>{ viewVibeScript(w.id,'script'); const el=document.getElementById(id); if(el) el.scrollIntoView({block:'center'}); };
@@ -3652,7 +3670,21 @@ function viewVibeScript(id, tab){
         box.querySelectorAll('[data-vr]').forEach(x=>x.onclick=()=>{ const d=fresh(); if(!d) return; const n=+x.dataset.vr, v=d.hist[e][n]; if(!v) return;
           epHist(d, e, '还原到 '+tjTime(v.at)); epRestore(d, e, v); epLog(d, e, null, 'restore'); updateGen(w.id,{data:d}); toast('已还原，可以撤销'); reopen('ep'+e); });
       });
-      $('vtBody').querySelectorAll('[data-cmj]').forEach(b=>b.onclick=()=>{ cmSel=b.dataset.cmj; tab='cast'; draw(); scrollTo({top:0,behavior:'smooth'}); });
+      $('vtBody').querySelectorAll('[data-cmj]').forEach(b=>b.onclick=()=>{ CM_BACK[w.id]={y:scrollY, rel:relOpen}; cmSel=b.dataset.cmj; tab='cast'; draw(); scrollTo({top:0,behavior:'smooth'}); });
+      /* 看关系：剧本旁边并排的小星图；移到人物上看关系，点人物跳到角色卡，角色卡那边有「看剧情」回来 */
+      const relDraw=hv=>{ const P=$('relPane'); if(!P) return; const M=cmData(); if(!M.list.length) return;
+        const G=castSvg(M, hv||null);
+        P.innerHTML=`<div class="rel-h"><b>人物关系</b><button class="rel-x" aria-label="关闭">×</button></div><div class="cm-map">${G.svg}</div>`;
+        P.querySelector('.rel-x').onclick=()=>{ relOpen=false; $('scrWrap').classList.remove('open'); P.innerHTML=''; cancelAnimationFrame(CM_SPIN.raf); };
+        const svg=P.querySelector('svg.cm'); CM_SPIN.rate=svg.matches(':hover')?.3:1;
+        if(hv) cancelAnimationFrame(CM_SPIN.raf); else cmSpin(svg, G.Y);
+        svg.onmouseenter=()=>{ CM_SPIN.rate=.3; }; svg.onmouseleave=()=>{ CM_SPIN.rate=1; if(hv) relDraw(null); };
+        svg.onmousemove=e=>{ const g=e.target.closest('.cm-n'), n=g&&g.dataset.cm; if((n||null)!==(hv||null)) relDraw(n); };
+        P.querySelectorAll('.cm-n').forEach(g=>{ const go=()=>{ CM_BACK[w.id]={y:scrollY, rel:true}; cmSel=g.dataset.cm; tab='cast'; draw(); scrollTo({top:0,behavior:'smooth'}); };
+          g.onclick=go; g.onkeydown=e=>{ if(e.key==='Enter') go(); }; });
+        cmTrail(P.querySelector('.cm-map')); };
+      $('vtBody').querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{ relOpen=!relOpen; $('scrWrap').classList.toggle('open', relOpen); if(relOpen) relDraw(); else { $('relPane').innerHTML=''; cancelAnimationFrame(CM_SPIN.raf); } });
+      if(relOpen) relDraw();
       $('vtBody').querySelectorAll('[data-hf]').forEach(b=>b.onclick=()=>{ $('vtBody').querySelectorAll('[data-hf]').forEach(x=>x.classList.toggle('on',x===b)); $('scr').dataset.hf=b.dataset.hf; });
       $('vtBody').querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.adv, box=b.closest('.ep'); box.querySelector('[data-redo]')?.click(); const ta=box.querySelector('.redo-box textarea'); if(ta){ ta.value=advOf(k).map((a,n)=>`${n+1}. ${a}`).join('\n'); ta.focus(); } });
       $('vtBody').querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{

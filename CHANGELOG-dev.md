@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-01 · 天玑 v2.3（剧本旁的关系小窗、星光拖尾）
+
+`packages/web/site-template.html`：
+- [新增] 剧本每集标题列「看关系」（`data-rel`）：`.scr` 外包 `#scrWrap`，打开时两栏并排，右栏 `#relPane` sticky；900px 以下改成底部浮窗，剧本加底部留白。
+- [新增] `relDraw(hv)`：小窗用 `castSvg`，滑鼠移到人物（`svg.onmousemove` 找 `.cm-n`）就重画出关系标签并停转；点人物记 `CM_BACK[wid]={y,rel}` 后跳人物关系分页。
+- [新增] `#vtBack`「看剧情」：只在人物关系分页且有 `CM_BACK` 时出现，回剧本、重开小窗、捲回原位置。剧本页上方的人名标签跳过去也会记位置。
+- [新增] `cmTrail`、`.cm-spark`：四角星光拖尾（白、金、粉、蓝、紫），人物关系分页与小窗都用。
+
 ## 2026-12-01 · 天玑 v2.2（关系标签、取名多样）
 
 `packages/web/site-template.html`：
