@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-01 · 天玑 v2.5（SKILL、鹿影组装器、每日更新）
+
+`packages/web/site-template.html`：
+- [修改] 顶部导航「提示词」→「SKILL」；侧栏「全部提示词」→「全部 SKILL」。
+- [删除] `viewList` 首页的 hero（标题、圆环、`composer()` 搜索区）与「全部提示词 N 条」「组装视频提示词」那一列；首页改成标题「SKILL 卡片」接分类卡片。分类页保留搜索。`bindComposer` 找不到 `#q` 就直接 update；首页进来先清掉搜索条件。
+- [修改] 「6.0 组装器」全站改名「鹿影组装器」（侧栏、分镜首页按钮、功能搜索、组装器标题、风格页空状态）。
+- [新增] `TJ_DAILY`：「更新记录」页（`#/changelog`）改显示「天玑每日更新」，从 2026-12-01 开始；原本的 `DATA.changelog`（提示词库 CHANGELOG.md）不再显示，档案保留。
+
 ## 2026-12-01 · 天玑 v2.4（鹿影镜头卡）
 
 - [新增] `packages/web/luying/`：`build_luying.py` 从 Motion Prompt（showheyohtaki/motion-prompt，MIT）的 camera、camera2、photo、artstyle 四套 meta.json 产生 96 张卡（`cards.json`），附上游 `LICENSE-motion-prompt.txt`。脚本改写 `site-template.html` 里 `LUYING:BEGIN … LUYING:END` 的 `const LUYING`（含 MIT 声明），第二个参数给 skill 参考档路径就一起产生 Markdown。
