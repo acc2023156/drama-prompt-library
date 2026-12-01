@@ -54,7 +54,7 @@
 `packages/web/site-template.html`：
 - [修改] `castSvg`：关系字从 SVG text 改成 HTML `.cm-tag`（同 `.cm-sec button` 的标签样式），放在 `.cm-stage` 里绝对定位于对方气泡下方，太低改放上方；敌对用虚线框。
 - [删除] 人物星图的滑鼠 star-fall 拖尾（热榜七星保留）。
-- [新增] `yqNames`、`YQ_SURN`：策划卡（`yqCardPrompt` 那段）与无卡的 `yqPlanPrompt` 加【人名】段，列出要避开的熟姓熟名，并每次随机给 8 个姓当参考；有策划卡时大纲沿用卡上人名，不加。
+- [新增] `yqNames`、`YQ_SURN`：策划卡（`yqCardPrompt` 那段）与无卡的 `yqPlanPrompt` 加【人名】段，列出要避开的熟姓熟名（含舟、屿、知夏这类新熟名），并每次随机给 8 个姓当参考；有策划卡时大纲沿用卡上人名，不加。
 
 ## 2026-12-01 · 天玑 v2.1（人物星图换成热榜七星样式）
 
