@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-01 · 天玑 v2.1（人物星图换成热榜七星样式）
+
+`packages/web/site-template.html`：
+- [修改] `castSvg`：气泡改用 SVG radialGradient（`cmg-<kind>`，亮点在 35%/30%）加 drop-shadow 发光；反派用淡白光。轨道线 88/135/205，viewBox 改 640×500。
+- [新增] `cmLay`、`cmPos`：主角在中央，配角 ≤5 人在内圈（135），多的放外圈（205），内圈 60 秒、外圈 84 秒一圈。
+- [新增] `cmSpin`、`CM_SPIN`：requestAnimationFrame 更新节点 transform 与连线端点；滑鼠移入 0.3 倍速，选了角色停转，prefers-reduced-motion 不转。
+- [修改] `.cm-map`：背景与点点星空照 `.orbit-stage`；滑鼠移动有 star-fall 光点。
+
 ## 2026-12-01 · 天玑 v2.0（改时代或题材，另存新作品）
 
 - [新增] 人物关系页图例右侧「改时代或题材」（作品写完才出现）：输入改法或点快捷词、可选保留人名 → `rmPlanPrompt`（`YQ_PLAN`）改大纲、人物、关系，集数与事件骨架、钩子、亲密戏所在集不变；整份结果先跑 `yqRisk`
