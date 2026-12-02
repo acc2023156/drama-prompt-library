@@ -49,6 +49,13 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-02 · 天玑 v2.12（AI 拆镜）
+
+`packages/web/site-template.html`：
+- [新增] `lyShotPrompt`（场次剧本 + 画幅、本场秒数、切镜规则、已选手法与秒数区间 → 要求回 `{"shots":[{k,size,cam,pic,line,d}]}`）、`lyShotParse`（手法不在清单就归「动作」，字段截长度，秒数夹 0.5～30）。走 `yqChat(YQ_PLAN, …, 3000)`，扣积分；没登录先开登录。
+- [修改] `openEp` 拍摄建议：「AI 拆镜／AI 重拆」按钮、AI 标签、「看规则版」（删掉这一场的 AI 结果）。结果存 `c.shots[集][场号]`，拆好立刻写进 `asmW[wid].shots`（不等「储存修改」）。
+- [修改] `lyCfg`／`lySave` 带 `shots`；`lyPrompt` 有 AI 分镜时加【分镜】段（每镜：景别｜机位运镜｜画面｜台词｜秒数）。
+
 ## 2026-12-02 · 天玑 v2.11（拍摄建议、人物轨收起）
 
 `packages/web/site-template.html`：
