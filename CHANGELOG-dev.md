@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-02 · 天玑 v2.10（分镜面板改成页内展开、分场手法）
+
+`packages/web/site-template.html`：
+- [修改] 分镜图 `openEp`：不再用 `openVm`，改成在被点集卡那一排后面插入 `.vep-open`（`grid-column:1/-1`），一次只开一集，再点同一集收起。人物轨移到场次条上面；画幅改成播放区左下的 `.vme-r` 只显示。底部「储存修改」（`lySave`）取代复制，未储存的改动收起就丢掉。
+- [新增] `lyScenes`（切场，从 `openEp` 抽出）、`lySet`（这一场用叙事版或沉浸版）、`lyRec`（按台词数、冲突／打脸／情绪关键字推荐最多 2 种手法；沉浸版推荐多机位或主观视角 + 反应特写）、`lyPicks`（`c.picks[集][场号]`，没选过就用推荐）。
+- [修改] `paceMount(el,c,onChange,o)`：`o.fixed` 画幅只显示、`o.noRatio` 不显示画幅、`o.pick` 手法高亮（推荐标签、其他变暗、点行切换）；成人内容／背景音乐开关移到最后。
+- [修改] `lyCfg`：从作品进来时画幅一律跟 `W.ratio`；`picks` 存进 `asmW`。`lyPrompt(c,epTxt,epI)`：有场次时加【分场手法】段。
+
 ## 2026-12-02 · 天玑 v2.9（分镜面板、鹿影精简）
 
 `packages/web/site-template.html`：
