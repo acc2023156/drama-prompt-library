@@ -49,6 +49,13 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-02 · 天玑 v2.19（手机版分镜面板、顶栏、侧栏）
+
+`packages/web/site-template.html`：
+- [修正] 侧栏开合用 width 动画，过程中文字被挤成直行：`.pside>*{min-width:240px}`；手机改用 `transform` 滑入。
+- [修改] ≤900px 分镜面板：播放区 `min(240px,62vw)`；`.pc-row` 说明换到第二行；`.vme-shots li` 手法／景别／秒数一行、内容第二行，秒数不换行。
+- [修改] 手机顶栏 `.tb-seg` 只有当前分页显示文字（标签包进 `<span>`，加 `aria-label`）。
+
 ## 2026-12-02 · 天玑 v2.18（禁止游标、侧栏 PRO 标示）
 
 `packages/web/site-template.html`：
