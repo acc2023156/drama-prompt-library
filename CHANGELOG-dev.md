@@ -49,6 +49,15 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-02 · 天玑 v2.8（鹿影：导演／摄影／条款、切镜节奏）
+
+`packages/web/site-template.html`：
+- [新增] `PACE`（画幅基准 + 叙事版／沉浸版两套场景时长区间，数值集中在这里调）、`paceRatio`、`paceVal`、`paceBlock`（产生【切镜节奏】段落）、`paceStrip`（剪辑条示意）。
+- [修改] `viewAssembler`：左栏分成「导演」（切镜节奏：画幅、规则、每类时长可改、恢复默认）、「摄影」（画风、镜头卡）、「条款」（可选条款、写法规则）。`st.pace={ratio,mode,ov}` 存进 `asm`／`asmW`；从作品进来时画幅取 `W.ratio`。打开「成人内容」条款且规则是叙事时，自动改成「叙事＋沉浸」。
+- [修改] `assemble()`：在镜头卡之后、本集分镜之前加入 `paceBlock`。下载档名改为「鹿影视频提示词.txt」。
+
+`.claude/skills/tianji-writing/SKILL.md`：加「切镜节奏」一节，数值与 `PACE` 一致。
+
 ## 2026-12-01 · 天玑 v2.7（返回上一页、标签变灰）
 
 `packages/web/site-template.html`：
