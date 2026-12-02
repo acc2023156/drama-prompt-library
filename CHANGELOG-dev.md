@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-02 · 天玑 v2.14（单选手法、场次彩条、三步引导）
+
+`packages/web/site-template.html`：
+- [修改] 一场一种手法：`lyRec` 只回 1 个，`lyPicks` 回 `[k]`，面板点行直接换。`lyShots` 改成主手法＋台词（对话，主手法是冲突时用冲突）＋一般动作。`lyShotPrompt` 写「主手法」与可搭配（叙事版：对话、动作；沉浸版：其他沉浸手法）；`lyShotParse` 清单同步。
+- [修改] `paceMount`：有 `o.pick` 时不显示均镜；`o.strip` 取代示范剪辑条。面板的 `strip()` 画这一场的镜头（产出版优先，否则规则草稿），七星图式径向渐层＋光晕（`cmMix`），每镜都标秒数。
+- [修改] 面板底部：`.vme-steps`（选手法 → 产出分镜 → 储存或去生成）＋ `.vme-act`。没产出时主按钮「产出分镜」；产出后「储存修改」，储存后「去生成」变主按钮。去生成＝触发 `exportXtasy`（下载导入包并开 XTASY）。产出结果记下当时手法 `k`，换手法后视为过期、回到草稿。
+- [修改] XTASY 包 `分镜/第NN集.json` 加 `shots`（各场产出的分镜）与 `videoPrompt`（`lyPrompt`）。
+
 ## 2026-12-02 · 天玑 v2.13（台词辨识、AI 拆镜收紧）
 
 `packages/web/site-template.html`：
