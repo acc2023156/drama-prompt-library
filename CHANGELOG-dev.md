@@ -49,6 +49,12 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-02 · 天玑 v2.18（禁止游标、侧栏 PRO 标示）
+
+`packages/web/site-template.html`：
+- [修改] `.pc-row.no`、`.pc-opt.off` 游标改 `default`，不显示禁止标记。
+- [修改] 专业版侧栏「作品」列表非标准版作品加 `pro:1`，跟标准版侧栏一样显示 PRO。
+
 ## 2026-12-02 · 天玑 v2.17（配乐、不对应就不能选、历史记录）
 
 `packages/web/site-template.html`：
