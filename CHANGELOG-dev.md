@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-02 · 天玑 v2.17（配乐、不对应就不能选、历史记录）
+
+`packages/web/site-template.html`：
+- [新增] `lyFit(x,k,mode)`：叙事版里，对话要有台词、冲突／打脸／情绪停留要有对应字眼，否则不能选；`lyPicks` 忽略不对应的旧选择。`paceMount` 的 `pick.fit`、`o.optOff`（分镜面板：非亲密场的「成人内容」开关停用）。
+- [修改] `lyShotPrompt`：背景音乐开时要 `music`（一句配乐），关时把「音乐提示」行拿掉；成人内容开且是亲密场时加该条款。`lyShotParse` 回传 `music`；`lyPrompt`【分镜】每场加「配乐：」。
+- [修改] 「看草稿」→「历史记录」：`c.shots[集][场].hist` 留前 5 版，可切回草稿或任一版（切过去会套回那版的手法）。`aiOf` 只认有 `list` 的；`keepShots` 一起存 `picks`；导出跳过没有 `list` 的场。
+- [修改] 「去生成」→「去 XT 生成」。
+
 ## 2026-12-02 · 天玑 v2.16（镜头卡进分镜面板）
 
 `packages/web/site-template.html`：

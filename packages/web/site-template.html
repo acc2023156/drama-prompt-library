@@ -187,7 +187,7 @@ body.ps-off main .wrap{padding-top:56px}
 .asm{display:grid;grid-template-columns:380px 1fr;gap:18px;margin-top:8px;align-items:start}
 .lw-tabs{margin-bottom:12px}.lw-pane[hidden]{display:none}
 .pc-opts{display:flex;flex-wrap:wrap;gap:20px;margin:16px 0 2px;padding-top:14px;border-top:1px solid var(--line)}
-.pc-row.dim{opacity:.32}.pc-row.on b{color:#fff}.pc-row[data-k]{cursor:pointer;border-radius:8px}.pc-row[data-k]:hover{opacity:1;background:rgba(255,255,255,.03)}
+.pc-row.dim{opacity:.32}.pc-row.no{opacity:.12!important;cursor:not-allowed!important;background:none!important}.pc-opt.off{opacity:.35}.pc-opt.off .sw{cursor:not-allowed}.pc-row.on b{color:#fff}.pc-row[data-k]{cursor:pointer;border-radius:8px}.pc-row[data-k]:hover{opacity:1;background:rgba(255,255,255,.03)}
 .pc-row b em{font-style:normal;font-size:10px;font-weight:600;margin-left:6px;padding:1px 6px;border-radius:6px;background:var(--brand-soft);color:#c9a8ff;vertical-align:2px}
 .pc-ratio{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:var(--glass);font-size:13px;color:var(--text-2)}.pc-opt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);cursor:pointer}
 .pc-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px}.pc-top .pc-base{margin:0}
@@ -513,6 +513,7 @@ a.pill{text-decoration:none}
 .vme-ai{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--brand);color:#fff;margin-left:6px}
 .vme-rb{background:none;border:0;color:var(--text-3);font-size:12px;cursor:pointer;margin-left:auto}.vme-rb:hover{color:#fff}.vme-rb+.vme-gen{margin-left:8px}.vme-rb+.vme-rb{margin-left:12px}
 .vme-shots li.ai{align-items:start}.vme-shots li.ai .t{white-space:normal;overflow:visible;color:#e8e8ea;line-height:1.5}.vme-shots li.ai .t small{display:block;color:#c9a8ff;margin-top:2px;font-size:12px}
+.vme-mus{margin:-2px 0 10px;font-size:13px;color:#c9a8ff}.ly-pop .lu-hist button{width:100%;text-align:left;justify-content:flex-start}
 .vme-look{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.vme-look button{height:24px;padding:0 10px;border-radius:12px;border:1px solid var(--line-2);background:#232327;color:var(--text-2);font:12px var(--font);cursor:pointer}.vme-look button:hover{color:#fff;border-color:var(--brand)}.vme-look .add{border-style:dashed;color:var(--text-3)}
 .ly-pop{position:absolute;z-index:30;width:min(460px,calc(100% - 16px));max-height:320px;overflow:auto;padding:2px 12px 12px;border-radius:14px;background:#26262b;border:1px solid var(--line-2);box-shadow:0 12px 32px rgba(0,0,0,.5)}
 .vme-shots button.cam{border:0;font-family:inherit;cursor:pointer}.vme-shots button.cam:hover{background:var(--brand-soft);color:#fff}
@@ -2988,10 +2989,10 @@ function startGen(w){
 }
 /* 逐集写：先出大纲（快模型），再一集一集写（主写模型）；离开页面会停，回来接着写 */
 /* 天玑版本：只在我们的测试站；公司版确认后再合并 */
-const TJ_VER='v2.16'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
+const TJ_VER='v2.17'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
 /* 天玑每日更新：每天一段，最新的放最上面 */
-const TJ_DAILY='# 更新记录\n\n## 2026-12-02\n\n**分镜图**\n- 点一集，就在同一页这一排下面展开分镜面板，其他集往下移，一次只开一集。\n- 面板里有播放区（左下显示画幅）、人物出场轨、场次时间轴（亲密戏用紫色标出）、导演设定，以及选中那一场的地点、时段、人物、时长与预计镜数。\n- 点场次会推荐这一场的演出手法并高亮，其他变暗；可以多选、自己点选切换，按「储存修改」存起来，会写进视频提示词。\n- 新增「拍摄建议」：按这一场的台词与动作逐行拆成镜头，每镜有手法、景别、内容与秒数。\n- 人物超过 3 个先收起。\n- 一场选一种手法；彩条显示这一场的镜头与秒数。\n- 底部引导三步：选手法 → 产出分镜（AI 写出景别、机位运镜、画面、台词与秒数，扣积分）→ 储存修改或去生成（下载 XTASY 导入包并打开 XTASY）。\n- 产出分镜时 AI 会挑 1～3 张画面卡，显示在彩条上方，点一下可以换；每镜的机位运镜用镜头卡，点小标签可以换。\n\n**鹿影**\n- 分成「导演」「摄影」两块：导演管切镜节奏与成人内容、背景音乐两个开关，摄影管画风。写法规则请看 SKILL 卡片。\n- 切镜节奏按画幅给均镜时长：竖屏约 3.4 秒（2.5～4 秒），横屏约 5.4 秒。\n- 两套切镜规则：叙事版按对话、冲突、打脸、情绪停留、交代分别给每镜时长；沉浸版给多机位、主观视角、反应特写、换位过渡，镜头更长、不切碎。时长都可以自己改。\n- 每套规则都有剪辑条示意，切镜节奏会写进视频提示词。\n\n## 2026-12-01\n\n**操作**\n- 右上「返回」回到上一页，不再固定回首页。\n- 剧情标签点 × 变灰＝这次不用，再点一下用回；换尺度重配标签时，灰掉的不会回来。\n\n**人物关系**\n- 新增「人物关系」分页：人物星图，女主、男主、配角、反派、绿茶各有颜色；两面角色用第二色勾边。\n- 星图样式与热榜七星一致：发光气泡、轨道、星空背景，配角绕主角慢慢转，滑鼠拖尾是星光。\n- 点人物才显示他的关系标签；点人物看角色卡，点出场直接跳到那一场。\n- 剧本每集多「看关系」，星图在剧本旁边并排打开；从角色卡按「看剧情」回到原来那一场。\n\n**改剧本**\n- 逐场改：每场可以直接改字，每集保留最近 5 个版本，可撤销、可还原。\n- 改名与称呼：角色可以全剧改名，先预览再换，可撤销；剧本里的叫法可以并到角色。\n- 连戏检查：改完一场后检查前后矛盾，勾选要改的场次「跟着改」。\n- 改时代或题材：先改大纲与人物对照，确认后另存新作品逐集改写。\n- 新作品取名更多样，避开短剧常见的姓名。\n\n**视频提示词**\n- 6.0 组装器改名「鹿影」，加「鹿影镜头卡」96 张：画面（布光、镜头效果、色调、画风）与镜头（运镜、角度、拍法、转场）。\n- 尺度用颜色标示，剧本按场标颜色；剧本页与导出加封面页；每场有音乐提示，组装视频提示词时打开「背景音乐」才带。\n\n**网站**\n- 「提示词」改名「SKILL」，首页直接列 SKILL 卡片。\n- 视频类 SKILL 拿掉「6.0」字样，分成主模板、写法规则、画风、范例与平台；分镜页只列写法规则与范例，主模板和画风在鹿影里。\n';
-const TJ_LOG='# 天玑版本说明\n\n## v2.16（2026-12-02）\n\n- 产出分镜时，AI 按作品风格挑 1～3 张画面卡（光线、色调、画风等），显示在彩条上方，点一下可以换或拿掉。\n- 每镜的机位运镜改从镜头卡挑，点那个小标签可以换成别张。\n- 鹿影页拿掉「鹿影镜头卡」分页。\n\n## v2.15（2026-12-02）\n\n- 展开一集时，其他集变暗。\n- 拿掉集卡的「编辑」与分镜里的鹿影入口，功能都在分镜面板里。\n- 镜头列表拿掉左侧色条，改成手法前的小圆点。\n\n## v2.14（2026-12-02）\n\n- 一场一种手法：推荐的先选上，点别的就换。\n- 手法下面的彩条改成这一场的镜头，每镜都标秒数，用七星图的发光配色。\n- 底部三步引导：选手法 → 产出分镜（原 AI 拆镜）→ 储存修改或去生成。去生成会下载 XTASY 导入包并打开 XTASY，分镜与视频提示词都在包里。\n- 拿掉分镜面板里的均镜说明。\n\n## v2.13（2026-12-02）\n\n- 认得没有引号的台词（「名（动作）：台词」），对话手法推荐与规则拆镜更准。\n- AI 拆镜：亲密段要求长镜头、不切碎；每镜秒数自动夹回所选手法的区间。\n\n## v2.12（2026-12-02）\n\n- 拍摄建议加「AI 拆镜」：把这一场剧本、选好的手法与时长交给 AI，拆成分镜表（景别、机位运镜、画面、台词、秒数）。会扣积分。\n- AI 拆好的分镜马上存进作品，并写进视频提示词的【分镜】段；可以重拆，或改回规则版。\n\n## v2.11（2026-12-02）\n\n- 分镜面板加「拍摄建议」：按选中那一场的台词与动作逐行拆镜，每镜标手法、景别、内容与秒数；换手法、改秒数会马上跟着变。\n- 人物超过 3 个先收起，可以展开。\n\n## v2.10（2026-12-02）\n\n- 分镜面板不再是弹窗：点一集就在同一页这一排下面展开，其他集往下移，一次只开一集。\n- 人物轨在上、场次在下；画幅只显示在预览左下，跟着作品设定。\n- 点场次会按这一场推荐演出手法（高亮），其他变暗；可以自己点选切换。手法会写进视频提示词的【分场手法】。\n- 成人内容、背景音乐两个开关放到最后；底部改成「储存修改」。\n\n## v2.9（2026-12-02）\n\n- 分镜图：点一集直接打开分镜面板，有播放区、场次时间轴、人物出场轨、鹿影导演设定与这一场的资料，可直接复制视频提示词。\n- 鹿影只留「导演」「摄影」；成人内容、背景音乐两个开关移到导演；拿掉条款页、写法规则清单与字数统计列。\n\n## v2.8（2026-12-02）\n\n- 鹿影分成「导演」「摄影」「条款」三块。\n- 导演：切镜节奏，按画幅给均镜时长（竖屏约 3.4 秒、横屏约 5.4 秒），并按场景类型给每镜时长区间，可以自己改。\n- 两套切镜规则：叙事版（剧情段）与沉浸版（亲密段），也可以两套一起用；打开成人内容条款时自动改成两套一起。\n- 每套规则附一条剪辑条示意。\n- 切镜节奏会写进组好的视频提示词。\n\n## v2.7（2026-12-01）\n\n- 「返回」回到上一页；同一部作品里换分页不算换页。\n- 剧情标签点 × 变灰不用，再点一下用回。\n- 「天玑每日更新」改回「更新记录」。\n\n## v2.6（2026-12-01）\n\n- 「鹿影组装器」改名「鹿影」。\n- 视频类 SKILL 拿掉「6.0」：主模板、写法规则（原补丁）、画风（原画风块）、范例与平台（原参考与示例）。\n- 分镜页只列写法规则与范例与平台；主模板与画风已经在鹿影里，鹿影页可以直接打开主模板原文与画风写法。\n\n## v2.5（2026-12-01）\n\n- 「提示词」改名「SKILL」，首页拿掉标题与搜索区，直接列 SKILL 卡片；分类保留。\n- 6.0 组装器改名「鹿影」。\n- 「更新记录」改成天玑每天的更新，从 2026-12-01 开始记。\n\n## v2.4（2026-12-01）\n\n- 6.0 组装器加「鹿影镜头卡」96 张：画面（布光、镜头效果、色调、画风）48 张，镜头（运镜、角度、拍法、转场）48 张。\n- 选了画面卡会写进统一视觉风格，镜头卡另列一段，按剧情选用。每部作品各自记住。\n- 镜头卡内容改编自 Motion Prompt（Shohei Ohtaki，MIT）。\n\n## v2.3（2026-12-01）\n\n- 剧本每集多一个「看关系」：人物关系图在剧本旁边并排打开，不遮文字，按 × 关掉。\n- 小图上移到人物就看到他的关系，点人物跳到角色卡；角色卡那边按「看剧情」回到刚才看的位置。\n- 人物关系图的滑鼠拖尾改成星光。\n\n## v2.2（2026-12-01）\n\n- 人物关系图：点选角色后，关系改用和角色卡一样的标签，贴在对方气泡下方；拿掉滑鼠拖尾。\n- 新作品取名更多样：避开短剧常见的姓名，每部随机参考不同的姓。作者自己定的名字照用。\n\n## v2.1（2026-12-01）\n\n- 人物关系图换成和热榜七星一样的样式：发光气泡、轨道线、星空背景。\n- 配角在轨道上绕主角慢慢转，滑鼠移上去转慢，点选角色时停住。\n\n## v2.0（2026-12-01）\n\n- 人物关系页可以「改时代或题材」：写要改成什么（例如唐朝改成近未来），AI 先改大纲与人物，原本和改后逐集对照给你看。\n- 确认后另存成新作品，逐集拿原剧本照新设定改写：事件、场次、钩子、亲密戏的位置都不变。原作品不受影响。\n- 可以选保留人名，或让 AI 换成合乎新设定的名字。\n\n## v1.9（2026-12-01）\n\n- 改完一场后可以「检查前后」：AI 对照全剧，列出因为这次修改而对不上的场次（例如人物提前知道了秘密）。\n- 勾选要改的场次按「跟着改」，AI 只改那几场，其他不动；每场改前都留一版，可以撤销。\n- 亲手改过的场次默认不勾，要改再自己勾。之前手改过的场，点「已手改」也能叫出检查。\n\n## v1.8（2026-12-01）\n\n- 角色卡多一栏「称呼」：剧本里的叫法（例如「顾总」「阿辰」）可以并到这个角色，出场与同场会一起算。\n- 系统会从剧本找可能的称呼放在虚线框里，点一下就加入；也可以自己加，或按 × 拿掉。\n- 点称呼可以全剧改这个称呼，和改名一样先预览、可以撤销。\n\n## v1.7（2026-12-01）\n\n- 角色卡可以改名：输入新名字会先预览要改几处、在哪几集，确认后全剧一起换（剧本、大纲、人物、关系、旧版本、上架资料），不花积分。\n- 改名后可以「撤销改名」；之后又改了别的就不能撤销，请用各集的版本还原。\n- 名字里包含旧名的其他角色（例如「某某舅舅」）不会跟着改；作品卡上的设定不会改。\n\n## v1.6（2026-12-01）\n\n- 剧本可以逐场改：滑到某一场按「改这场」，直接改字后存档，不花积分。改过的场次标「已手改」。\n- 每集保留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会留一版。\n- 照意见改的时候，手改过的场次会请 AI 原样保留。\n- 手改的内容一样不能碰硬红线，碰到会提示，不能存。\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
+const TJ_DAILY='# 更新记录\n\n## 2026-12-02\n\n**分镜图**\n- 点一集，就在同一页这一排下面展开分镜面板，其他集往下移，一次只开一集。\n- 面板里有播放区（左下显示画幅）、人物出场轨、场次时间轴（亲密戏用紫色标出）、导演设定，以及选中那一场的地点、时段、人物、时长与预计镜数。\n- 点场次会推荐这一场的演出手法并高亮，其他变暗；可以多选、自己点选切换，按「储存修改」存起来，会写进视频提示词。\n- 新增「拍摄建议」：按这一场的台词与动作逐行拆成镜头，每镜有手法、景别、内容与秒数。\n- 人物超过 3 个先收起。\n- 一场选一种手法；彩条显示这一场的镜头与秒数。\n- 底部引导三步：选手法 → 产出分镜（AI 写出景别、机位运镜、画面、台词与秒数，扣积分）→ 储存修改或去生成（下载 XTASY 导入包并打开 XTASY）。\n- 产出分镜时 AI 会挑 1～3 张画面卡，显示在彩条上方，点一下可以换；每镜的机位运镜用镜头卡，点小标签可以换。\n- 背景音乐打开时，分镜多一句配乐提示。\n- 这一场没有的戏对应的手法不能选；不是亲密戏的场次，成人内容开关不能按。\n- 「历史记录」可以看草稿与前几版分镜，点了就换过去。\n- 「去生成」改叫「去 XT 生成」。\n\n**鹿影**\n- 分成「导演」「摄影」两块：导演管切镜节奏与成人内容、背景音乐两个开关，摄影管画风。写法规则请看 SKILL 卡片。\n- 切镜节奏按画幅给均镜时长：竖屏约 3.4 秒（2.5～4 秒），横屏约 5.4 秒。\n- 两套切镜规则：叙事版按对话、冲突、打脸、情绪停留、交代分别给每镜时长；沉浸版给多机位、主观视角、反应特写、换位过渡，镜头更长、不切碎。时长都可以自己改。\n- 每套规则都有剪辑条示意，切镜节奏会写进视频提示词。\n\n## 2026-12-01\n\n**操作**\n- 右上「返回」回到上一页，不再固定回首页。\n- 剧情标签点 × 变灰＝这次不用，再点一下用回；换尺度重配标签时，灰掉的不会回来。\n\n**人物关系**\n- 新增「人物关系」分页：人物星图，女主、男主、配角、反派、绿茶各有颜色；两面角色用第二色勾边。\n- 星图样式与热榜七星一致：发光气泡、轨道、星空背景，配角绕主角慢慢转，滑鼠拖尾是星光。\n- 点人物才显示他的关系标签；点人物看角色卡，点出场直接跳到那一场。\n- 剧本每集多「看关系」，星图在剧本旁边并排打开；从角色卡按「看剧情」回到原来那一场。\n\n**改剧本**\n- 逐场改：每场可以直接改字，每集保留最近 5 个版本，可撤销、可还原。\n- 改名与称呼：角色可以全剧改名，先预览再换，可撤销；剧本里的叫法可以并到角色。\n- 连戏检查：改完一场后检查前后矛盾，勾选要改的场次「跟着改」。\n- 改时代或题材：先改大纲与人物对照，确认后另存新作品逐集改写。\n- 新作品取名更多样，避开短剧常见的姓名。\n\n**视频提示词**\n- 6.0 组装器改名「鹿影」，加「鹿影镜头卡」96 张：画面（布光、镜头效果、色调、画风）与镜头（运镜、角度、拍法、转场）。\n- 尺度用颜色标示，剧本按场标颜色；剧本页与导出加封面页；每场有音乐提示，组装视频提示词时打开「背景音乐」才带。\n\n**网站**\n- 「提示词」改名「SKILL」，首页直接列 SKILL 卡片。\n- 视频类 SKILL 拿掉「6.0」字样，分成主模板、写法规则、画风、范例与平台；分镜页只列写法规则与范例，主模板和画风在鹿影里。\n';
+const TJ_LOG='# 天玑版本说明\n\n## v2.17（2026-12-02）\n\n- 背景音乐打开时，产出分镜会多一句这一场的配乐提示，也写进视频提示词。\n- 这一场没有的戏（例如没有打脸桥段、没有台词）对应的手法不能选；不是亲密戏的场次，成人内容开关不能按。\n- 「看草稿」改成「历史记录」：可以看草稿与前几版分镜，点了就换过去，现在这版会留在记录里。\n- 「去生成」改成「去 XT 生成」。\n\n## v2.16（2026-12-02）\n\n- 产出分镜时，AI 按作品风格挑 1～3 张画面卡（光线、色调、画风等），显示在彩条上方，点一下可以换或拿掉。\n- 每镜的机位运镜改从镜头卡挑，点那个小标签可以换成别张。\n- 鹿影页拿掉「鹿影镜头卡」分页。\n\n## v2.15（2026-12-02）\n\n- 展开一集时，其他集变暗。\n- 拿掉集卡的「编辑」与分镜里的鹿影入口，功能都在分镜面板里。\n- 镜头列表拿掉左侧色条，改成手法前的小圆点。\n\n## v2.14（2026-12-02）\n\n- 一场一种手法：推荐的先选上，点别的就换。\n- 手法下面的彩条改成这一场的镜头，每镜都标秒数，用七星图的发光配色。\n- 底部三步引导：选手法 → 产出分镜（原 AI 拆镜）→ 储存修改或去生成。去生成会下载 XTASY 导入包并打开 XTASY，分镜与视频提示词都在包里。\n- 拿掉分镜面板里的均镜说明。\n\n## v2.13（2026-12-02）\n\n- 认得没有引号的台词（「名（动作）：台词」），对话手法推荐与规则拆镜更准。\n- AI 拆镜：亲密段要求长镜头、不切碎；每镜秒数自动夹回所选手法的区间。\n\n## v2.12（2026-12-02）\n\n- 拍摄建议加「AI 拆镜」：把这一场剧本、选好的手法与时长交给 AI，拆成分镜表（景别、机位运镜、画面、台词、秒数）。会扣积分。\n- AI 拆好的分镜马上存进作品，并写进视频提示词的【分镜】段；可以重拆，或改回规则版。\n\n## v2.11（2026-12-02）\n\n- 分镜面板加「拍摄建议」：按选中那一场的台词与动作逐行拆镜，每镜标手法、景别、内容与秒数；换手法、改秒数会马上跟着变。\n- 人物超过 3 个先收起，可以展开。\n\n## v2.10（2026-12-02）\n\n- 分镜面板不再是弹窗：点一集就在同一页这一排下面展开，其他集往下移，一次只开一集。\n- 人物轨在上、场次在下；画幅只显示在预览左下，跟着作品设定。\n- 点场次会按这一场推荐演出手法（高亮），其他变暗；可以自己点选切换。手法会写进视频提示词的【分场手法】。\n- 成人内容、背景音乐两个开关放到最后；底部改成「储存修改」。\n\n## v2.9（2026-12-02）\n\n- 分镜图：点一集直接打开分镜面板，有播放区、场次时间轴、人物出场轨、鹿影导演设定与这一场的资料，可直接复制视频提示词。\n- 鹿影只留「导演」「摄影」；成人内容、背景音乐两个开关移到导演；拿掉条款页、写法规则清单与字数统计列。\n\n## v2.8（2026-12-02）\n\n- 鹿影分成「导演」「摄影」「条款」三块。\n- 导演：切镜节奏，按画幅给均镜时长（竖屏约 3.4 秒、横屏约 5.4 秒），并按场景类型给每镜时长区间，可以自己改。\n- 两套切镜规则：叙事版（剧情段）与沉浸版（亲密段），也可以两套一起用；打开成人内容条款时自动改成两套一起。\n- 每套规则附一条剪辑条示意。\n- 切镜节奏会写进组好的视频提示词。\n\n## v2.7（2026-12-01）\n\n- 「返回」回到上一页；同一部作品里换分页不算换页。\n- 剧情标签点 × 变灰不用，再点一下用回。\n- 「天玑每日更新」改回「更新记录」。\n\n## v2.6（2026-12-01）\n\n- 「鹿影组装器」改名「鹿影」。\n- 视频类 SKILL 拿掉「6.0」：主模板、写法规则（原补丁）、画风（原画风块）、范例与平台（原参考与示例）。\n- 分镜页只列写法规则与范例与平台；主模板与画风已经在鹿影里，鹿影页可以直接打开主模板原文与画风写法。\n\n## v2.5（2026-12-01）\n\n- 「提示词」改名「SKILL」，首页拿掉标题与搜索区，直接列 SKILL 卡片；分类保留。\n- 6.0 组装器改名「鹿影」。\n- 「更新记录」改成天玑每天的更新，从 2026-12-01 开始记。\n\n## v2.4（2026-12-01）\n\n- 6.0 组装器加「鹿影镜头卡」96 张：画面（布光、镜头效果、色调、画风）48 张，镜头（运镜、角度、拍法、转场）48 张。\n- 选了画面卡会写进统一视觉风格，镜头卡另列一段，按剧情选用。每部作品各自记住。\n- 镜头卡内容改编自 Motion Prompt（Shohei Ohtaki，MIT）。\n\n## v2.3（2026-12-01）\n\n- 剧本每集多一个「看关系」：人物关系图在剧本旁边并排打开，不遮文字，按 × 关掉。\n- 小图上移到人物就看到他的关系，点人物跳到角色卡；角色卡那边按「看剧情」回到刚才看的位置。\n- 人物关系图的滑鼠拖尾改成星光。\n\n## v2.2（2026-12-01）\n\n- 人物关系图：点选角色后，关系改用和角色卡一样的标签，贴在对方气泡下方；拿掉滑鼠拖尾。\n- 新作品取名更多样：避开短剧常见的姓名，每部随机参考不同的姓。作者自己定的名字照用。\n\n## v2.1（2026-12-01）\n\n- 人物关系图换成和热榜七星一样的样式：发光气泡、轨道线、星空背景。\n- 配角在轨道上绕主角慢慢转，滑鼠移上去转慢，点选角色时停住。\n\n## v2.0（2026-12-01）\n\n- 人物关系页可以「改时代或题材」：写要改成什么（例如唐朝改成近未来），AI 先改大纲与人物，原本和改后逐集对照给你看。\n- 确认后另存成新作品，逐集拿原剧本照新设定改写：事件、场次、钩子、亲密戏的位置都不变。原作品不受影响。\n- 可以选保留人名，或让 AI 换成合乎新设定的名字。\n\n## v1.9（2026-12-01）\n\n- 改完一场后可以「检查前后」：AI 对照全剧，列出因为这次修改而对不上的场次（例如人物提前知道了秘密）。\n- 勾选要改的场次按「跟着改」，AI 只改那几场，其他不动；每场改前都留一版，可以撤销。\n- 亲手改过的场次默认不勾，要改再自己勾。之前手改过的场，点「已手改」也能叫出检查。\n\n## v1.8（2026-12-01）\n\n- 角色卡多一栏「称呼」：剧本里的叫法（例如「顾总」「阿辰」）可以并到这个角色，出场与同场会一起算。\n- 系统会从剧本找可能的称呼放在虚线框里，点一下就加入；也可以自己加，或按 × 拿掉。\n- 点称呼可以全剧改这个称呼，和改名一样先预览、可以撤销。\n\n## v1.7（2026-12-01）\n\n- 角色卡可以改名：输入新名字会先预览要改几处、在哪几集，确认后全剧一起换（剧本、大纲、人物、关系、旧版本、上架资料），不花积分。\n- 改名后可以「撤销改名」；之后又改了别的就不能撤销，请用各集的版本还原。\n- 名字里包含旧名的其他角色（例如「某某舅舅」）不会跟着改；作品卡上的设定不会改。\n\n## v1.6（2026-12-01）\n\n- 剧本可以逐场改：滑到某一场按「改这场」，直接改字后存档，不花积分。改过的场次标「已手改」。\n- 每集保留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会留一版。\n- 照意见改的时候，手改过的场次会请 AI 原样保留。\n- 手改的内容一样不能碰硬红线，碰到会提示，不能存。\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
 const YQ_PLAN='deepseek-v41-flash-uncensored', YQ_WRITE='sealion-nova-pro';
 const YQ_RULES='【底线】所有角色都是 20 岁以上的成年人，不写学生、校园或未成年暗示；不写人与动物或兽形生物的性与亲密；不写血亲、继亲、姻亲之间的感情或亲密；亲密戏必须看得出双方清楚自愿，不写醉酒、昏迷、催眠、下药或威胁下的亲密；任何角色说「不要」「放开」「停」，或哭着求停、喊疼、失神、眼神空洞，对方就要停下，不能继续推进，也不能把这些写成卖点；强势、支配类的情节要写成双方都乐意的拉扯，不是强迫；不写任何国家的领导人或真实政治人物，也不影射；不侵权：不对应真实人物，不用知名作品的角色、情节、台词或歌词，不用真实品牌；不碰时事政治。';
 /* 尺度：三档。高尺度的亲密场次改由亲密戏写得最开的模型来写 */
@@ -3900,7 +3901,7 @@ function viewVibeScript(id, tab){
         cards[end].after(el); cards[i].classList.add('open'); grid.classList.add('has-open');
         /* 一场一种手法：推荐的先选上，点别的就换过去 */
         const pick={ get rec(){ return lyRec(scs[cur], c.pace.mode); }, get on(){ return lyPicks(c,i,scs[cur]); },
-          toggle(k){ (c.picks[i]=c.picks[i]||{})[scs[cur].no]=[k]; } };
+          fit(k){ return lyFit(scs[cur],k,c.pace.mode); }, toggle(k){ (c.picks[i]=c.picks[i]||{})[scs[cur].no]=[k]; } };
         let saved=true;
         const info=()=>{ const x=scs[cur], k=lySet(c.pace.mode,x.heat), d=x.b-x.a, on=lyPicks(c,i,x);
           const R=on.map(n=>PACE.sets[k].rows.find(r=>r.k===n)).filter(Boolean).map(r=>paceVal(c.pace,k,r)), avg=R.length?R.reduce((a,[p,q])=>a+(p+q)/2,0)/R.length:B.avg;
@@ -3916,55 +3917,63 @@ function viewVibeScript(id, tab){
         drawWho();
         let busy=null;
         /* 这一场的镜头：产出过且手法没换就用产出的，否则用规则版草稿 */
-        const aiOf=x=>{ const a=((c.shots||{})[i]||{})[x.no]; return a&&(!a.k||a.k===lyPicks(c,i,x)[0])?a:null; };
+        const aiOf=x=>{ const a=((c.shots||{})[i]||{})[x.no]; return a&&a.list&&(!a.k||a.k===lyPicks(c,i,x)[0])?a:null; };
         const shotsOf=x=>{ const a=aiOf(x); return a?a.list:lyShots(x,c,i); };
         const lookRow=()=>{ const L=lyLook(c); return `<div class="vme-look">${L.map(x=>`<button data-look="${x.id}" title="${esc(x.m)}">${esc(x.n)}</button>`).join('')}${L.length<3?`<button data-look="" class="add">${L.length?'+':'+ 画面'}</button>`:''}</div>`; };
         /* 选卡小面板：画面可多选（最多 3），镜头单选 */
         let popA=null;
         const closePop=()=>{ el.querySelectorAll('.ly-pop').forEach(p=>p.remove()); popA=null; };
-        const pop=(a, t, on, set)=>{ if(popA===a){ closePop(); return; } closePop(); popA=a;
-          const p=document.createElement('div'), G=[...new Set(LUYING.filter(x=>x.t===t).map(x=>x.g))]; p.className='ly-pop';
-          p.innerHTML=G.map(g=>`<div class="lu-g"><span>${g}</span>${LUYING.filter(x=>x.t===t&&x.g===g).map(x=>`<button data-id="${x.id}" class="${on.includes(x.id)?'on':''}" title="${esc(x.m)}">${esc(x.n)}</button>`).join('')}</div>`).join('');
+        const cardsHtml=(t,on)=>[...new Set(LUYING.filter(x=>x.t===t).map(x=>x.g))].map(g=>`<div class="lu-g"><span>${g}</span>${LUYING.filter(x=>x.t===t&&x.g===g).map(x=>`<button data-id="${x.id}" class="${on.includes(x.id)?'on':''}" title="${esc(x.m)}">${esc(x.n)}</button>`).join('')}</div>`).join('');
+        const pop=(a, html, set)=>{ if(popA===a){ closePop(); return; } closePop(); popA=a;
+          const p=document.createElement('div'); p.className='ly-pop'; p.innerHTML=html;
           el.appendChild(p); const r=a.getBoundingClientRect(), R=el.getBoundingClientRect();
           p.style.top=(r.bottom-R.top+6)+'px'; p.style.left=Math.max(8, Math.min(r.left-R.left, el.clientWidth-p.offsetWidth-8))+'px';
           p.querySelectorAll('[data-id]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); set(b.dataset.id, p); }); };
         const bindLook=()=>el.querySelectorAll('[data-look]').forEach(b=>b.onclick=e=>{ e.stopPropagation();
-          pop(b, '画面', lyLook(c).map(x=>x.id), (id, p)=>{ let L=lyLook(c).map(x=>x.id); L=L.includes(id)?L.filter(z=>z!==id):[...L,id].slice(-3);
+          pop(b, cardsHtml('画面', lyLook(c).map(x=>x.id)), (id, p)=>{ let L=lyLook(c).map(x=>x.id); L=L.includes(id)?L.filter(z=>z!==id):[...L,id].slice(-3);
             c.lu=[...(c.lu||[]).filter(z=>(LUYING.find(x=>x.id===z)||{}).t!=='画面'), ...L]; saved=false;
             p.querySelectorAll('[data-id]').forEach(q=>q.classList.toggle('on', L.includes(q.dataset.id)));
             const lr=el.querySelector('.vme-look'); if(lr){ lr.outerHTML=lookRow(); const keep=popA; bindLook(); popA=keep; } drawFoot(); }); });
-        el.addEventListener('click', e=>{ if(!e.target.closest('.ly-pop,[data-look],[data-cam]')) closePop(); });
+        el.addEventListener('click', e=>{ if(!e.target.closest('.ly-pop,[data-look],[data-cam],[data-hist]')) closePop(); });
         const strip=()=>{ const S=shotsOf(scs[cur]), tot=S.reduce((a,y)=>a+(+y.d||0),0)||1;
           return `<div class="vme-stripbox">${lookRow()}<div class="vme-strip">${S.map(y=>`<i style="--w:${+y.d||1};--c:${y.c||'#9aa4b2'};--hi:${cmMix(y.c||'#9aa4b2',.5)};--lo:${cmMix(y.c||'#9aa4b2',-.45)}" title="${esc(y.k)} ${fmtS(+y.d||0)} 秒">${fmtS(+y.d||0)}</i>`).join('')}</div><div class="pc-tlh"><span>0</span><span>${S.length} 镜 · 合计 ${fmtS(tot)} 秒</span><span>本场约 ${fmtS(scs[cur].b-scs[cur].a)} 秒</span></div></div>`; };
         const drawFoot=()=>{ const x=scs[cur], ai=aiOf(x), bz=busy===x.no, step=ai?(saved?3:3):2;
           el.querySelector('.vme-steps').innerHTML=['选手法','产出分镜','储存或去生成'].map((t,j)=>`<li class="${j+1<step?'done':j+1===step?'cur':''}"><b>${j+1}</b>${t}</li>`).join('');
           el.querySelector('.vme-act').innerHTML=ai
-            ? `<button class="${saved?'btn-o':'bigbtn'}" data-save>储存修改</button><button class="${saved?'bigbtn':'btn-o'}" data-go>${ico('sparkle')}去生成</button>`
+            ? `<button class="${saved?'btn-o':'bigbtn'}" data-save>储存修改</button><button class="${saved?'bigbtn':'btn-o'}" data-go>${ico('sparkle')}去 XT 生成</button>`
             : `<button class="bigbtn" data-make ${busy?'disabled':''}>${bz?'<span class="gw-spin"></span>产出中…':`${ico('sparkle')}产出分镜`}</button><button class="btn-o" data-save>储存修改</button>`;
           const q=a=>el.querySelector('.vme-act '+a);
           if(q('[data-make]')) q('[data-make]').onclick=()=>genShots(cur);
           q('[data-save]').onclick=()=>{ lySave(w,c); saved=true; toast('已储存'); drawFoot(); };
           if(q('[data-go]')) q('[data-go]').onclick=()=>{ if(!saved) lySave(w,c), saved=true; const b=$('exportXtasy'); if(b) b.click(); }; };
-        const drawShots=()=>{ const x=scs[cur], ai=aiOf(x), S=shotsOf(x), tot=S.reduce((a,y)=>a+(+y.d||0),0);
+        const drawShots=()=>{ const x=scs[cur], ai=aiOf(x), S=shotsOf(x), tot=S.reduce((a,y)=>a+(+y.d||0),0), E=((c.shots||{})[i]||{})[x.no], hasH=E&&(E.list||(E.hist||[]).length);
           closePop(); drawFoot(); const sb=el.querySelector('.vme-stripbox'); if(sb) sb.outerHTML=strip(); bindLook();
           el.querySelector('.vme-shots').innerHTML=`<h5>${ai?'分镜':'拍摄建议'}${ai?'<span class="vme-ai">AI</span>':''} <small>${esc(x.no)} · ${S.length} 镜 · 合计约 ${fmtS(tot)} 秒（本场约 ${fmtS(x.b-x.a)} 秒）</small>
-              ${ai?'<button class="vme-rb" data-rule>看草稿</button><button class="vme-rb" data-redo>重新产出</button>':''}</h5>`+
+              ${hasH?'<button class="vme-rb" data-hist>历史记录</button>':''}${ai?'<button class="vme-rb" data-redo>重新产出</button>':''}</h5>`+(ai&&ai.music&&c.opts['背景音乐']?`<p class="vme-mus">♪ ${esc(ai.music)}</p>`:'')+
             (S.length?`<ol>${S.map((y,j)=>`<li class="${y.ai?'ai':''}" style="--c:${y.c||'#888'}"><i>${j+1}</i><b>${esc(y.k)}</b><span class="z">${esc(y.size)}</span><span class="t">${y.ai?`<button class="cam" data-cam="${j}" title="${esc((LUYING.find(z=>z.id===y.card)||{}).m||'')}">${esc(y.cam||'机位')}</button>`:y.cam?`<span class="cam">${esc(y.cam)}</span>`:''}${esc(y.txt)}${y.line?`<small>${esc(y.line)}</small>`:''}</span><em>${fmtS(+y.d||0)} 秒</em></li>`).join('')}</ol>`:'<p class="vme-none">这一场还没有内容</p>');
           el.querySelectorAll('[data-cam]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const y=S[+b.dataset.cam];
-            pop(b, '镜头', [y.card||''], id=>{ const k=LUYING.find(z=>z.id===id); y.card=id; y.cam=k.n; saved=false; drawShots(); }); });
+            pop(b, cardsHtml('镜头', [y.card||'']), id=>{ const k=LUYING.find(z=>z.id===id); y.card=id; y.cam=k.n; saved=false; drawShots(); }); });
           const rd=el.querySelector('[data-redo]'); if(rd) rd.onclick=()=>genShots(cur);
-          const rb=el.querySelector('[data-rule]'); if(rb) rb.onclick=()=>{ if(!confirm('拿掉产出的这一场分镜，改回草稿？')) return; delete c.shots[i][x.no]; keepShots(); drawShots(); }; };
+          /* 历史记录：草稿与前几版，点了就换成那一版（现在这版收进记录，不会丢） */
+          const hb=el.querySelector('[data-hist]'); if(hb) hb.onclick=e=>{ e.stopPropagation();
+            const V=[...(E.list?[E]:[]), ...(E.hist||[])].map(v=>({at:v.at, k:v.k, list:v.list, music:v.music})), sum=L=>L.reduce((a,y)=>a+(+y.d||0),0);
+            const tm=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
+            pop(hb, `<div class="lu-g lu-hist"><span>历史记录</span><button data-id="d" class="${ai?'':'on'}">草稿</button>${V.map((v,j)=>`<button data-id="${j}" class="${ai&&j===0?'on':''}">${tm(v.at)} · ${esc(v.k||'')} · ${v.list.length} 镜 · ${fmtS(sum(v.list))} 秒</button>`).join('')}</div>`, id=>{
+              if(id==='d') c.shots[i][x.no]={hist:V.slice(0,6)};
+              else { const v=V.splice(+id,1)[0]; c.shots[i][x.no]=Object.assign(v,{hist:V.slice(0,5)}); if(v.k) (c.picks[i]=c.picks[i]||{})[x.no]=[v.k]; }
+              keepShots(); saved=false; mount(); info(); drawShots(); }); }; };
         /* AI 拆好就直接存（扣过积分，不等「储存修改」） */
-        const keepShots=()=>{ const m=store('asmW')||{}; if(m[w.id]){ m[w.id].shots=JSON.parse(JSON.stringify(c.shots)); m[w.id].lu=[...(c.lu||[])]; store('asmW',m); } else lySave(w,c); };
+        const keepShots=()=>{ const m=store('asmW')||{}; if(m[w.id]){ m[w.id].shots=JSON.parse(JSON.stringify(c.shots)); m[w.id].lu=[...(c.lu||[])]; m[w.id].picks=JSON.parse(JSON.stringify(c.picks||{})); store('asmW',m); } else lySave(w,c); };
         const genShots=async k=>{
           if(!authGet()){ openLogin(); return; } const x=scs[k]; busy=x.no; drawFoot();
           try{ const R=lyShotParse(await yqChat(YQ_PLAN, lyShotPrompt(w, w.title||'', x, c, i), 6000), x, c, i), L=R.list;
             if(!L.length) throw new Error('没产出镜头，再试一次');
             if(!lyLook(c).length&&R.look.length) c.lu=[...(c.lu||[]).filter(z=>(LUYING.find(y=>y.id===z)||{}).t!=='画面'), ...R.look];
-            (c.shots[i]=c.shots[i]||{})[x.no]={at:Date.now(), k:lyPicks(c,i,x)[0], list:L}; keepShots(); saved=false; toast(`${x.no} 产出 ${L.length} 镜`); }
+            const E=(c.shots[i]=c.shots[i]||{})[x.no]||{}, H=[...(E.list?[{at:E.at, k:E.k, list:E.list, music:E.music}]:[]), ...(E.hist||[])].slice(0,5);
+            c.shots[i][x.no]={at:Date.now(), k:lyPicks(c,i,x)[0], list:L, music:R.music, hist:H}; keepShots(); saved=false; toast(`${x.no} 产出 ${L.length} 镜`); }
           catch(e){ toast(/JSON|Unexpected/.test(e.message)?'模型回的格式不对，再试一次':(e.message||'没拆成，再试一次')); }
           busy=null; if(el.isConnected) drawShots(); };
-        const mount=()=>paceMount(el.querySelector('.vme-pc'), c, ()=>{ saved=false; info(); drawShots(); }, {noRatio:true, pick, strip});
+        const mount=()=>paceMount(el.querySelector('.vme-pc'), c, ()=>{ saved=false; info(); drawShots(); }, {noRatio:true, pick, strip, optOff:op=>op==='成人内容'&&scs[cur].heat!==2});
         el.querySelectorAll('.vme-scs [data-k]').forEach(b=>b.onclick=()=>{ cur=+b.dataset.k; mount(); info(); drawShots(); });
         el.querySelector('[data-x]').onclick=closeEp;
         mount(); info(); drawShots();
@@ -3987,7 +3996,7 @@ function viewVibeScript(id, tab){
     const mus=s.outline.map((_,i)=>{ const m=epTxt(i).split('\n').filter(l=>/^\d+-\d+\s|^音乐提示/.test(l)).filter((l,k,a)=>/^音乐提示/.test(l)||/^音乐提示/.test(a[k+1]||'')); return m.length?`第 ${i+1} 集\n${m.join('\n')}`:''; }).filter(Boolean);
     if(mus.length) files.push({name:'剧本/配乐提示.txt',text:mus.join('\n\n')});
     s.outline.forEach(([title,outline],i)=>{const no=String(i+1).padStart(2,'0'),t=epTxt(i),m=epMat(t);files.push({name:`剧本/第${no}集-大纲.txt`,text:`第 ${i+1} 集：${title}\n\n${outline}`},{name:`剧本/第${no}集-剧情对话.txt`,text:t},{name:`分镜/第${no}集.json`,text:JSON.stringify((()=>{ const C=lyCfg(w), sh=(C.shots||{})[i]||{}; return {episode:i+1,title,ratio:W.ratio||'9:16',characters:m.people,scenes:m.locs,prompt:t,
-        shots:lyScenes(t,60,i).filter(x=>sh[x.no]).map(x=>({scene:x.no,location:x.loc,technique:sh[x.no].k||'',shots:sh[x.no].list.map(y=>({technique:y.k,size:y.size,camera:y.cam,picture:y.txt,line:y.line,seconds:y.d}))})),
+        shots:lyScenes(t,60,i).filter(x=>sh[x.no]&&sh[x.no].list).map(x=>({scene:x.no,location:x.loc,technique:sh[x.no].k||'',shots:sh[x.no].list.map(y=>({technique:y.k,size:y.size,camera:y.cam,picture:y.txt,line:y.line,seconds:y.d}))})),
         videoPrompt:lyPrompt(C,t,i)}; })(),null,2)});});
     return {safe,blob:makeZip(files)};
   };
@@ -4563,7 +4572,7 @@ function lyPrompt(c, epTxt, epI){
   const scs=epI!=null&&epTxt?lyScenes(epTxt, 60, epI).filter(x=>x.real):[];
   const picks=scs.length?'\n\n【分场手法】按场次用下面的演出手法与每镜时长：'+scs.map(x=>`\n- ${x.no}${x.loc?' '+x.loc:''}：${lyPicks(c,epI,x).join('、')}`).join(''):'';
   const sh=scs.map(x=>({x, L:(((c.shots||{})[epI]||{})[x.no]||{}).list})).filter(y=>y.L&&y.L.length);
-  const shots=sh.length?'\n\n【分镜】按下面的镜头顺序生成：'+sh.map(({x,L})=>`\n${x.no}${x.loc?' '+x.loc:''}`+L.map((y,j)=>`\n${j+1}. ${y.size}｜${y.cam||'固定'}｜${y.txt}${y.line?'｜'+y.line:''}｜${fmtS(y.d)} 秒`).join('')).join(''):'';
+  const shots=sh.length?'\n\n【分镜】按下面的镜头顺序生成：'+sh.map(({x,L})=>`\n${x.no}${x.loc?' '+x.loc:''}`+(c.opts['背景音乐']&&((c.shots[epI]||{})[x.no]||{}).music?`\n配乐：${c.shots[epI][x.no].music}`:'')+L.map((y,j)=>`\n${j+1}. ${y.size}｜${y.cam||'固定'}｜${y.txt}${y.line?'｜'+y.line:''}｜${fmtS(y.d)} 秒`).join('')).join(''):'';
   return text.replace('{{STYLE}}', style2) + cams + '\n\n' + paceBlock(c.pace) + picks + shots + (ep ? '\n\n' + ep : '');
 }
 /* 一集切成场：场号、时段、地点、人物、字数、尺度；时长按字数比例分配到 sec 秒 */
@@ -4580,6 +4589,8 @@ const lySet=(mode,heat)=>{ const s=PACE.modes[mode]||['叙事']; return s.includ
 /* 台词行：「名：…」或「名（动作）：…」，引号可有可无 */
 const LY_NOTDLG=/^(出场人物|场景|字卡|音乐提示|时间|地点|人物)：/;
 const LY_DLG=/^(?!出场人物|场景|字卡|音乐提示|时间|地点|人物：)[一-龥]{1,5}(?:（[^）]*）)?：\s*\S/gm;
+/* 这一场有没有这种戏：没台词就不能选对话，没打脸桥段就不能选打脸 */
+const lyFit=(x,k,mode)=>{ if(lySet(mode,x.heat)==='沉浸') return true; const re=k==='对话'?LY_DLG:{'冲突':/摔|推|打|吼|怒|争|抢|扇|撕|砸|拽|逼|掐/,'打脸':/打脸|跪|震惊|反转|当众|愣住|真相|身份|脸色|哑口|傻眼/,'情绪停留':/泪|哭|沉默|颤|凝视|心疼|哽咽|攥紧|闭上眼|红了眼/}[k]; return !re||new RegExp(re.source,'m').test(x.txt); };
 /* 按这一场的内容推荐一种演出手法 */
 function lyRec(x, mode){
   if(lySet(mode,x.heat)==='沉浸') return /主观|视线|看向镜头|POV/i.test(x.txt)?['主观视角']:['多机位'];
@@ -4623,6 +4634,7 @@ function lyShotPrompt(w, title, x, c, i){
   const ln=r=>{ const [a,b]=paceVal(c.pace,set,r); return `- ${r.k}：每镜 ${fmtS(a)}～${fmtS(b)} 秒，${r.d}`; }, M=S.rows.find(r=>r.k===on[0]);
   const sup=set==='沉浸'?S.rows.filter(r=>r!==M):S.rows.filter(r=>r.k==='对话'&&r!==M);
   const R=`主手法（这一场以它为主）：\n${ln(M)}\n可以搭配：\n${sup.map(ln).join('\n')}`, look=lyLook(c);
+  const bgm=!!c.opts['背景音乐'], adult=!!c.opts['成人内容']&&x.heat===2, txt=bgm?x.txt:x.txt.split('\n').filter(l=>!/^音乐提示/.test(l)).join('\n');
   const LK=look.length?`画面基调（整部作品统一，已选定）：${look.map(y=>`${y.n}（${y.m}）`).join('；')}。每镜画面都要符合。`:`画面基调：从下面挑 1～3 张最符合这部作品的，名称填进 look：\n${lyCardList('画面')}`;
   return `你是竖屏短剧的分镜导演。把下面这一场拆成能直接拍、也能交给 AI 视频模型生成的分镜表。
 
@@ -4642,11 +4654,12 @@ ${set==='沉浸'?'这一场是亲密段：镜头不要切碎，不要用快切�
 1. 照剧本顺序拆镜，不新增剧情、人物、道具或台词；台词照原文，可以一句拆成正打和反打两镜。
 2. 每镜的手法只能用上面列出的名称，大部分镜头用主手法。
 3. 每镜写：景别（远景／全景／中景／近景／特写／大特写／主观等）、机位运镜（以一张镜头卡的名称开头，可再补 4 字内，如「推镜头，过肩」）、画面（人物在做什么、表情、光线与空间，写成看得见的画面，40 字内）、台词（这一镜里说的话，带人名；没有就留空）、秒数。
-4. 每镜秒数落在该手法的区间内；整场合计接近本场时长，上下不超过两成。
-5. 只输出 JSON，不要其他文字：{"look":["逆光"],"shots":[{"k":"对话","size":"近景","cam":"推镜头，过肩","pic":"…","line":"苏晚：「…」","d":3}]}
+4. 每镜秒数落在该手法的区间内；整场合计接近本场时长，上下不超过两成。${adult?`
+${String(DATA.core.options['成人内容']||'').replace(/^\d+\.\s*/,'').trim()}`:''}${bgm?'\n这一场写一句配乐提示放进 music（情绪、乐器、节奏，20 字内；剧本有「音乐提示」就照它）。':''}
+5. 只输出 JSON，不要其他文字：{"look":["…"],${bgm?'"music":"…",':''}"shots":[{"k":"对话","size":"近景","cam":"推镜头，过肩","pic":"…","line":"苏晚：「…」","d":3}]}
 
 这一场剧本：
-${x.txt}`;
+${txt}`;
 }
 function lyShotParse(raw, x, c, i){
   const set=lySet(c.pace.mode,x.heat), rows=PACE.sets[set].rows, on=lyPicks(c,i,x), ok=set==='沉浸'?rows.map(r=>r.k):[...new Set([on[0],'对话','动作'])], B=PACE.base[c.pace.ratio];
@@ -4655,9 +4668,9 @@ function lyShotParse(raw, x, c, i){
   const list=(j.shots||[]).filter(y=>y&&(y.pic||y.line)).map(y=>{ const k=ok.includes(y.k)?y.k:(set==='沉浸'?on[0]:'动作'), r=rows.find(z=>z.k===k), [a,b]=r?paceVal(c.pace,set,r):[B.lo,B.hi], cd=lyCamCard(y.cam);
     return {ai:1, k, c:(r||{c:'#9aa4b2'}).c, size:cut(y.size,8)||'中景', cam:cut(y.cam,20), card:cd?cd.id:'', txt:cut(y.pic,80), line:cut(y.line,120), d:Math.max(a,Math.min(b,+y.d||(a+b)/2))}; });
   const look=[...new Set((Array.isArray(j.look)?j.look:[]).map(n=>{ n=String(n||''); const P=LUYING.filter(z=>z.t==='画面'); return (P.find(z=>z.n===n)||P.find(z=>n.includes(z.n))||{}).id; }).filter(Boolean))].slice(0,3);
-  return {list, look};
+  return {list, look, music:cut(j.music,40)};
 }
-const lyPicks=(c,i,x)=>{ const p=((c.picks||{})[i]||{})[x.no]; const set=lySet(c.pace.mode,x.heat), ok=PACE.sets[set].rows.map(r=>r.k); const k=p&&p.find(k=>ok.includes(k)); return k?[k]:lyRec(x,c.pace.mode); };
+const lyPicks=(c,i,x)=>{ const p=((c.picks||{})[i]||{})[x.no]; const set=lySet(c.pace.mode,x.heat), ok=PACE.sets[set].rows.map(r=>r.k); const k=p&&p.find(k=>ok.includes(k)&&lyFit(x,k,c.pace.mode)); return k?[k]:lyRec(x,c.pace.mode); };
 /* 导演：切镜规则、每类时长、成人内容／背景音乐。鹿影页与分镜面板共用。
    o.fixed：画幅只显示不切换；o.noRatio：画幅不在这里显示；o.pick：这一场选用的手法（高亮，可点选切换） */
 function paceMount(el, c, onChange, o={}){
@@ -4667,14 +4680,14 @@ function paceMount(el, c, onChange, o={}){
     ${pk?'':`<div class="pc-base"><b>${fmtS(B.avg)} 秒</b><span>均镜 · ${fmtS(B.lo)}～${fmtS(B.hi)} 秒</span></div>`}</div>
     ${sets.map(k=>{ const S=PACE.sets[k];
       return `<div class="pc-set"><h5>${S.n} <small>${S.use}</small>${k===sets[0]&&ovN?'<button class="pc-reset">恢复默认</button>':''}</h5>`+
-        S.rows.map(r=>{ const [a,b]=paceVal(P,k,r), cls=pk?(pk.on.includes(r.k)?'on':'dim'):'';
+        S.rows.map(r=>{ const [a,b]=paceVal(P,k,r), cls=pk?(pk.on.includes(r.k)?'on':pk.fit&&!pk.fit(r.k)?'dim no':'dim'):'';
           return `<div class="pc-row ${cls}" style="--c:${r.c}" ${pk?`data-k="${r.k}"`:''}><i></i><b>${r.k}${pk&&pk.rec.includes(r.k)?'<em>推荐</em>':''}</b><span>${esc(r.d)}</span><label><input type="number" step="0.5" min="0.5" max="60" data-pk="${k}|${r.k}" data-pi="0" value="${fmtS(a)}">～<input type="number" step="0.5" min="0.5" max="60" data-pk="${k}|${r.k}" data-pi="1" value="${fmtS(b)}">秒</label></div>`; }).join('')+(o.strip?(k===sets[sets.length-1]?o.strip():''):paceStrip(P,k))+'</div>'; }).join('')}
-    <div class="pc-opts">${Object.keys(DATA.core.options).map(op=>`<label class="pc-opt"><span>${esc(op)}</span><button class="sw ${c.opts[op]?'on':''}" data-o="${esc(op)}" aria-label="${esc(op)}"></button></label>`).join('')}</div>`;
+    <div class="pc-opts">${Object.keys(DATA.core.options).map(op=>{ const off=o.optOff&&o.optOff(op); return `<label class="pc-opt${off?' off':''}"><span>${esc(op)}</span><button class="sw ${c.opts[op]?'on':''}" ${off?'disabled':''} data-o="${esc(op)}" aria-label="${esc(op)}"></button></label>`; }).join('')}</div>`;
   const redo=()=>{ paceMount(el, c, onChange, o); onChange(); };
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ P.ratio=b.dataset.r; redo(); });
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ P.mode=b.dataset.m; redo(); });
   el.querySelectorAll('[data-o]').forEach(b=>b.onclick=e=>{ e.preventDefault(); const op=b.dataset.o; c.opts[op]=!c.opts[op]; if(op==='成人内容'&&c.opts[op]&&P.mode==='叙事') P.mode='叙事＋沉浸'; redo(); });
-  if(pk) el.querySelectorAll('.pc-row[data-k]').forEach(row=>row.onclick=e=>{ if(e.target.closest('label')) return; pk.toggle(row.dataset.k); redo(); });
+  if(pk) el.querySelectorAll('.pc-row[data-k]').forEach(row=>row.onclick=e=>{ if(e.target.closest('label')||row.classList.contains('no')) return; pk.toggle(row.dataset.k); redo(); });
   el.querySelectorAll('input[data-pk]').forEach(inp=>inp.onchange=()=>{
     const [k,rk]=inp.dataset.pk.split('|'), row=PACE.sets[k].rows.find(x=>x.k===rk), key=`${k}|${rk}|${P.ratio}`, cur=[...paceVal(P,k,row)];
     const x=Math.max(0.5, Math.min(60, parseFloat(inp.value)||cur[+inp.dataset.pi])); cur[+inp.dataset.pi]=x; if(cur[0]>cur[1]) cur.reverse();
