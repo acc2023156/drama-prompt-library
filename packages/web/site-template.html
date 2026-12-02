@@ -186,6 +186,8 @@ body.ps-off main .wrap{padding-top:56px}
 /* ---------- assembler ---------- */
 .asm{display:grid;grid-template-columns:380px 1fr;gap:18px;margin-top:8px;align-items:start}
 .lw-tabs{margin-bottom:12px}.lw-pane[hidden]{display:none}
+.pc-opts{display:flex;flex-wrap:wrap;gap:20px;margin:14px 0 2px}.pc-opt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);cursor:pointer}
+.pc-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px}.pc-top .pc-base{margin:0}
 .pc-base{display:flex;align-items:baseline;gap:8px;margin:12px 0 4px}.pc-base b{font-size:28px;font-weight:700;color:#fff}.pc-base span{font-size:12px;color:var(--text-3)}
 .pc-set{margin-top:14px}.pc-set>h5{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--text-2);display:flex;align-items:center;gap:8px}.pc-set>h5 small{font-weight:400;color:var(--text-3)}
 .pc-row{display:grid;grid-template-columns:10px 64px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
@@ -478,7 +480,21 @@ a.pill{text-decoration:none}
 .vtile{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.16),transparent 55%),linear-gradient(160deg,var(--c),#17171a)}
 .vtile svg{width:22%;height:22%;stroke:#fff;fill:none;stroke-width:1.5;opacity:.9}
 .vep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:18px}
-.vep{display:flex;gap:20px;padding:16px;border-radius:22px;background:#1b1b1e;border:1px solid var(--line)}
+.vep{display:flex;gap:20px;padding:16px;border-radius:22px;background:#1b1b1e;border:1px solid var(--line);cursor:pointer;transition:border-color .15s}.vep:hover{border-color:var(--line-2)}
+.vm-ep{width:min(960px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:20px;background:#1b1b1e;border:1px solid var(--line-2);overflow:hidden}
+.vm-ep .vm-player{height:300px}
+.vme-t{position:absolute;right:12px;bottom:12px;padding:3px 9px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font:600 13px Inter,var(--font);font-style:normal}
+.vme-rul{display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);margin:14px 0 6px}
+.vme-scs{position:relative;height:28px;border-radius:7px;background:#2a2a2e;margin-bottom:6px}
+.vme-scs button{position:absolute;top:0;bottom:0;border-radius:6px;border:1px solid #1b1b1e;background:#3a3a40;color:var(--text-2);font:500 11px Inter,var(--font);overflow:hidden;white-space:nowrap;cursor:pointer}
+.vme-scs button.h1{background:rgba(255,95,162,.35)}.vme-scs button.h2{background:rgba(155,92,255,.5)}
+.vme-scs button.on{box-shadow:inset 0 0 0 2px #fff;color:#fff;z-index:1}
+.vme-trk{margin-top:10px}.vme-trk>span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}.vme-trk>span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.vme-trk>div{position:relative;height:6px;border-radius:3px;background:#2a2a2e;margin-top:5px}.vme-trk i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--c)}
+.vme-grid{display:grid;grid-template-columns:1fr 260px;gap:24px;margin-top:20px;align-items:start}
+.vme-info{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0;font-size:14px}.vme-info dt{color:var(--text-3)}.vme-info dd{margin:0;color:#fff}.vme-info small{color:var(--text-3);margin-left:4px}
+.vme-foot{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:12px 22px 16px;border-top:1px solid var(--line)}.vme-foot .btn-o{display:inline-flex;align-items:center;gap:6px}.vme-foot .bigbtn{width:auto;flex:none;height:44px;padding:0 22px;margin:0}
+@media(max-width:760px){.vme-grid{grid-template-columns:1fr}.vm-ep .vm-player{height:220px}}
 .login-row{display:flex;gap:8px;width:100%;max-width:360px;margin:10px auto 0}
 .login-row input{flex:1;min-width:0;height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--line-2);background:#141416;color:#fff;font-size:15px;letter-spacing:.5px}
 .login-row .bigbtn{width:auto;padding:0 20px;height:42px}
@@ -2945,10 +2961,10 @@ function startGen(w){
 }
 /* 逐集写：先出大纲（快模型），再一集一集写（主写模型）；离开页面会停，回来接着写 */
 /* 天玑版本：只在我们的测试站；公司版确认后再合并 */
-const TJ_VER='v2.8'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
+const TJ_VER='v2.9'; (document.getElementById('tjVer')||{}).textContent=TJ_VER;
 /* 天玑每日更新：每天一段，最新的放最上面 */
-const TJ_DAILY='# 更新记录\n\n## 2026-12-02\n\n**鹿影**\n- 分成「导演」「摄影」「条款」三块：导演管切镜节奏，摄影管画风与镜头卡，条款是可选条款与写法规则。\n- 切镜节奏按画幅给均镜时长：竖屏约 3.4 秒（2.5～4 秒），横屏约 5.4 秒。\n- 两套切镜规则：叙事版按对话、冲突、打脸、情绪停留、交代分别给每镜时长；沉浸版给多机位、主观视角、反应特写、换位过渡，镜头更长、不切碎。时长都可以自己改。\n- 每套规则都有剪辑条示意，切镜节奏会写进视频提示词。\n\n## 2026-12-01\n\n**操作**\n- 右上「返回」回到上一页，不再固定回首页。\n- 剧情标签点 × 变灰＝这次不用，再点一下用回；换尺度重配标签时，灰掉的不会回来。\n\n**人物关系**\n- 新增「人物关系」分页：人物星图，女主、男主、配角、反派、绿茶各有颜色；两面角色用第二色勾边。\n- 星图样式与热榜七星一致：发光气泡、轨道、星空背景，配角绕主角慢慢转，滑鼠拖尾是星光。\n- 点人物才显示他的关系标签；点人物看角色卡，点出场直接跳到那一场。\n- 剧本每集多「看关系」，星图在剧本旁边并排打开；从角色卡按「看剧情」回到原来那一场。\n\n**改剧本**\n- 逐场改：每场可以直接改字，每集保留最近 5 个版本，可撤销、可还原。\n- 改名与称呼：角色可以全剧改名，先预览再换，可撤销；剧本里的叫法可以并到角色。\n- 连戏检查：改完一场后检查前后矛盾，勾选要改的场次「跟着改」。\n- 改时代或题材：先改大纲与人物对照，确认后另存新作品逐集改写。\n- 新作品取名更多样，避开短剧常见的姓名。\n\n**视频提示词**\n- 6.0 组装器改名「鹿影」，加「鹿影镜头卡」96 张：画面（布光、镜头效果、色调、画风）与镜头（运镜、角度、拍法、转场）。\n- 尺度用颜色标示，剧本按场标颜色；剧本页与导出加封面页；每场有音乐提示，组装视频提示词时打开「背景音乐」才带。\n\n**网站**\n- 「提示词」改名「SKILL」，首页直接列 SKILL 卡片。\n- 视频类 SKILL 拿掉「6.0」字样，分成主模板、写法规则、画风、范例与平台；分镜页只列写法规则与范例，主模板和画风在鹿影里。\n';
-const TJ_LOG='# 天玑版本说明\n\n## v2.8（2026-12-02）\n\n- 鹿影分成「导演」「摄影」「条款」三块。\n- 导演：切镜节奏，按画幅给均镜时长（竖屏约 3.4 秒、横屏约 5.4 秒），并按场景类型给每镜时长区间，可以自己改。\n- 两套切镜规则：叙事版（剧情段）与沉浸版（亲密段），也可以两套一起用；打开成人内容条款时自动改成两套一起。\n- 每套规则附一条剪辑条示意。\n- 切镜节奏会写进组好的视频提示词。\n\n## v2.7（2026-12-01）\n\n- 「返回」回到上一页；同一部作品里换分页不算换页。\n- 剧情标签点 × 变灰不用，再点一下用回。\n- 「天玑每日更新」改回「更新记录」。\n\n## v2.6（2026-12-01）\n\n- 「鹿影组装器」改名「鹿影」。\n- 视频类 SKILL 拿掉「6.0」：主模板、写法规则（原补丁）、画风（原画风块）、范例与平台（原参考与示例）。\n- 分镜页只列写法规则与范例与平台；主模板与画风已经在鹿影里，鹿影页可以直接打开主模板原文与画风写法。\n\n## v2.5（2026-12-01）\n\n- 「提示词」改名「SKILL」，首页拿掉标题与搜索区，直接列 SKILL 卡片；分类保留。\n- 6.0 组装器改名「鹿影」。\n- 「更新记录」改成天玑每天的更新，从 2026-12-01 开始记。\n\n## v2.4（2026-12-01）\n\n- 6.0 组装器加「鹿影镜头卡」96 张：画面（布光、镜头效果、色调、画风）48 张，镜头（运镜、角度、拍法、转场）48 张。\n- 选了画面卡会写进统一视觉风格，镜头卡另列一段，按剧情选用。每部作品各自记住。\n- 镜头卡内容改编自 Motion Prompt（Shohei Ohtaki，MIT）。\n\n## v2.3（2026-12-01）\n\n- 剧本每集多一个「看关系」：人物关系图在剧本旁边并排打开，不遮文字，按 × 关掉。\n- 小图上移到人物就看到他的关系，点人物跳到角色卡；角色卡那边按「看剧情」回到刚才看的位置。\n- 人物关系图的滑鼠拖尾改成星光。\n\n## v2.2（2026-12-01）\n\n- 人物关系图：点选角色后，关系改用和角色卡一样的标签，贴在对方气泡下方；拿掉滑鼠拖尾。\n- 新作品取名更多样：避开短剧常见的姓名，每部随机参考不同的姓。作者自己定的名字照用。\n\n## v2.1（2026-12-01）\n\n- 人物关系图换成和热榜七星一样的样式：发光气泡、轨道线、星空背景。\n- 配角在轨道上绕主角慢慢转，滑鼠移上去转慢，点选角色时停住。\n\n## v2.0（2026-12-01）\n\n- 人物关系页可以「改时代或题材」：写要改成什么（例如唐朝改成近未来），AI 先改大纲与人物，原本和改后逐集对照给你看。\n- 确认后另存成新作品，逐集拿原剧本照新设定改写：事件、场次、钩子、亲密戏的位置都不变。原作品不受影响。\n- 可以选保留人名，或让 AI 换成合乎新设定的名字。\n\n## v1.9（2026-12-01）\n\n- 改完一场后可以「检查前后」：AI 对照全剧，列出因为这次修改而对不上的场次（例如人物提前知道了秘密）。\n- 勾选要改的场次按「跟着改」，AI 只改那几场，其他不动；每场改前都留一版，可以撤销。\n- 亲手改过的场次默认不勾，要改再自己勾。之前手改过的场，点「已手改」也能叫出检查。\n\n## v1.8（2026-12-01）\n\n- 角色卡多一栏「称呼」：剧本里的叫法（例如「顾总」「阿辰」）可以并到这个角色，出场与同场会一起算。\n- 系统会从剧本找可能的称呼放在虚线框里，点一下就加入；也可以自己加，或按 × 拿掉。\n- 点称呼可以全剧改这个称呼，和改名一样先预览、可以撤销。\n\n## v1.7（2026-12-01）\n\n- 角色卡可以改名：输入新名字会先预览要改几处、在哪几集，确认后全剧一起换（剧本、大纲、人物、关系、旧版本、上架资料），不花积分。\n- 改名后可以「撤销改名」；之后又改了别的就不能撤销，请用各集的版本还原。\n- 名字里包含旧名的其他角色（例如「某某舅舅」）不会跟着改；作品卡上的设定不会改。\n\n## v1.6（2026-12-01）\n\n- 剧本可以逐场改：滑到某一场按「改这场」，直接改字后存档，不花积分。改过的场次标「已手改」。\n- 每集保留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会留一版。\n- 照意见改的时候，手改过的场次会请 AI 原样保留。\n- 手改的内容一样不能碰硬红线，碰到会提示，不能存。\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
+const TJ_DAILY='# 更新记录\n\n## 2026-12-02\n\n**分镜图**\n- 点一集直接打开分镜面板：播放区、场次时间轴（亲密戏用紫色标出）、人物出场轨、导演设定，以及选中那一场的地点、时段、人物、时长与预计镜数。\n- 面板里改的导演设定跟着作品存，可以直接复制这一集的视频提示词。\n\n**鹿影**\n- 分成「导演」「摄影」两块：导演管切镜节奏与成人内容、背景音乐两个开关，摄影管画风与镜头卡。写法规则请看 SKILL 卡片。\n- 切镜节奏按画幅给均镜时长：竖屏约 3.4 秒（2.5～4 秒），横屏约 5.4 秒。\n- 两套切镜规则：叙事版按对话、冲突、打脸、情绪停留、交代分别给每镜时长；沉浸版给多机位、主观视角、反应特写、换位过渡，镜头更长、不切碎。时长都可以自己改。\n- 每套规则都有剪辑条示意，切镜节奏会写进视频提示词。\n\n## 2026-12-01\n\n**操作**\n- 右上「返回」回到上一页，不再固定回首页。\n- 剧情标签点 × 变灰＝这次不用，再点一下用回；换尺度重配标签时，灰掉的不会回来。\n\n**人物关系**\n- 新增「人物关系」分页：人物星图，女主、男主、配角、反派、绿茶各有颜色；两面角色用第二色勾边。\n- 星图样式与热榜七星一致：发光气泡、轨道、星空背景，配角绕主角慢慢转，滑鼠拖尾是星光。\n- 点人物才显示他的关系标签；点人物看角色卡，点出场直接跳到那一场。\n- 剧本每集多「看关系」，星图在剧本旁边并排打开；从角色卡按「看剧情」回到原来那一场。\n\n**改剧本**\n- 逐场改：每场可以直接改字，每集保留最近 5 个版本，可撤销、可还原。\n- 改名与称呼：角色可以全剧改名，先预览再换，可撤销；剧本里的叫法可以并到角色。\n- 连戏检查：改完一场后检查前后矛盾，勾选要改的场次「跟着改」。\n- 改时代或题材：先改大纲与人物对照，确认后另存新作品逐集改写。\n- 新作品取名更多样，避开短剧常见的姓名。\n\n**视频提示词**\n- 6.0 组装器改名「鹿影」，加「鹿影镜头卡」96 张：画面（布光、镜头效果、色调、画风）与镜头（运镜、角度、拍法、转场）。\n- 尺度用颜色标示，剧本按场标颜色；剧本页与导出加封面页；每场有音乐提示，组装视频提示词时打开「背景音乐」才带。\n\n**网站**\n- 「提示词」改名「SKILL」，首页直接列 SKILL 卡片。\n- 视频类 SKILL 拿掉「6.0」字样，分成主模板、写法规则、画风、范例与平台；分镜页只列写法规则与范例，主模板和画风在鹿影里。\n';
+const TJ_LOG='# 天玑版本说明\n\n## v2.9（2026-12-02）\n\n- 分镜图：点一集直接打开分镜面板，有播放区、场次时间轴、人物出场轨、鹿影导演设定与这一场的资料，可直接复制视频提示词。\n- 鹿影只留「导演」「摄影」；成人内容、背景音乐两个开关移到导演；拿掉条款页、写法规则清单与字数统计列。\n\n## v2.8（2026-12-02）\n\n- 鹿影分成「导演」「摄影」「条款」三块。\n- 导演：切镜节奏，按画幅给均镜时长（竖屏约 3.4 秒、横屏约 5.4 秒），并按场景类型给每镜时长区间，可以自己改。\n- 两套切镜规则：叙事版（剧情段）与沉浸版（亲密段），也可以两套一起用；打开成人内容条款时自动改成两套一起。\n- 每套规则附一条剪辑条示意。\n- 切镜节奏会写进组好的视频提示词。\n\n## v2.7（2026-12-01）\n\n- 「返回」回到上一页；同一部作品里换分页不算换页。\n- 剧情标签点 × 变灰不用，再点一下用回。\n- 「天玑每日更新」改回「更新记录」。\n\n## v2.6（2026-12-01）\n\n- 「鹿影组装器」改名「鹿影」。\n- 视频类 SKILL 拿掉「6.0」：主模板、写法规则（原补丁）、画风（原画风块）、范例与平台（原参考与示例）。\n- 分镜页只列写法规则与范例与平台；主模板与画风已经在鹿影里，鹿影页可以直接打开主模板原文与画风写法。\n\n## v2.5（2026-12-01）\n\n- 「提示词」改名「SKILL」，首页拿掉标题与搜索区，直接列 SKILL 卡片；分类保留。\n- 6.0 组装器改名「鹿影」。\n- 「更新记录」改成天玑每天的更新，从 2026-12-01 开始记。\n\n## v2.4（2026-12-01）\n\n- 6.0 组装器加「鹿影镜头卡」96 张：画面（布光、镜头效果、色调、画风）48 张，镜头（运镜、角度、拍法、转场）48 张。\n- 选了画面卡会写进统一视觉风格，镜头卡另列一段，按剧情选用。每部作品各自记住。\n- 镜头卡内容改编自 Motion Prompt（Shohei Ohtaki，MIT）。\n\n## v2.3（2026-12-01）\n\n- 剧本每集多一个「看关系」：人物关系图在剧本旁边并排打开，不遮文字，按 × 关掉。\n- 小图上移到人物就看到他的关系，点人物跳到角色卡；角色卡那边按「看剧情」回到刚才看的位置。\n- 人物关系图的滑鼠拖尾改成星光。\n\n## v2.2（2026-12-01）\n\n- 人物关系图：点选角色后，关系改用和角色卡一样的标签，贴在对方气泡下方；拿掉滑鼠拖尾。\n- 新作品取名更多样：避开短剧常见的姓名，每部随机参考不同的姓。作者自己定的名字照用。\n\n## v2.1（2026-12-01）\n\n- 人物关系图换成和热榜七星一样的样式：发光气泡、轨道线、星空背景。\n- 配角在轨道上绕主角慢慢转，滑鼠移上去转慢，点选角色时停住。\n\n## v2.0（2026-12-01）\n\n- 人物关系页可以「改时代或题材」：写要改成什么（例如唐朝改成近未来），AI 先改大纲与人物，原本和改后逐集对照给你看。\n- 确认后另存成新作品，逐集拿原剧本照新设定改写：事件、场次、钩子、亲密戏的位置都不变。原作品不受影响。\n- 可以选保留人名，或让 AI 换成合乎新设定的名字。\n\n## v1.9（2026-12-01）\n\n- 改完一场后可以「检查前后」：AI 对照全剧，列出因为这次修改而对不上的场次（例如人物提前知道了秘密）。\n- 勾选要改的场次按「跟着改」，AI 只改那几场，其他不动；每场改前都留一版，可以撤销。\n- 亲手改过的场次默认不勾，要改再自己勾。之前手改过的场，点「已手改」也能叫出检查。\n\n## v1.8（2026-12-01）\n\n- 角色卡多一栏「称呼」：剧本里的叫法（例如「顾总」「阿辰」）可以并到这个角色，出场与同场会一起算。\n- 系统会从剧本找可能的称呼放在虚线框里，点一下就加入；也可以自己加，或按 × 拿掉。\n- 点称呼可以全剧改这个称呼，和改名一样先预览、可以撤销。\n\n## v1.7（2026-12-01）\n\n- 角色卡可以改名：输入新名字会先预览要改几处、在哪几集，确认后全剧一起换（剧本、大纲、人物、关系、旧版本、上架资料），不花积分。\n- 改名后可以「撤销改名」；之后又改了别的就不能撤销，请用各集的版本还原。\n- 名字里包含旧名的其他角色（例如「某某舅舅」）不会跟着改；作品卡上的设定不会改。\n\n## v1.6（2026-12-01）\n\n- 剧本可以逐场改：滑到某一场按「改这场」，直接改字后存档，不花积分。改过的场次标「已手改」。\n- 每集保留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会留一版。\n- 照意见改的时候，手改过的场次会请 AI 原样保留。\n- 手改的内容一样不能碰硬红线，碰到会提示，不能存。\n\n## v1.5（2026-12-01）\n\n- 作品页新增「人物关系」：主角在中央，配角与反派环绕，气泡大小是出场场数，连线是同场与关系，虚线是敌对。\n- 角色配色：女主珊瑚、男主蓝、配角灰、反派墨黑、绿茶墨绿；两面角色用第二色勾边。\n- 全图只显示角色名；点一个角色才亮出他的连线与关系，再点一次或点空白处收起。\n- 点角色看角色卡：人设、关系、出场列表；点出场就跳到剧本那一场。剧本页上方也能点人名回到角色卡。\n\n## v1.4（2026-12-01）\n\n- 尺度用颜色标示：点到为止是绿色版，正常是粉色（情欲），高尺度是紫色。\n- 剧本全文按场标颜色：普通白、情欲粉、高尺度紫，上方可切换只看某一种。\n- 剧本页与导出加封面页：原创或二创、改造清单、尺度级别。\n- 剧本每场写一行音乐提示，导出时另附一份配乐提示；组装视频提示词时默认不带，打开「背景音乐」才带。\n\n## v1.3（2026-11-30）\n\n**作品与资产**\n- 在已开写的作品卡上改了故事，会另存成一部新作品，原本那部不受影响。\n- 修改作品的故事设定后，不再沿用旧的人名与写作结果。\n- 资产库只带入刚选的作品资料，不会带进其他作品的人名与档案。\n- 作品页的资产分页优先使用你填的主角、对手与场景设定。\n\n**PRO 新增作品**\n- 第 5 步的提示改为「可以生成资产库」，与按钮一致。\n- 关闭续季时，提示词会要求最后一集完整收尾、不留钩子。\n- 策划提示词多交两项：固定设定表，以及每条补充设定落在第几集。\n\n**规格**\n- 暂时限 20 集以内、每集 5 分钟以内，长剧连续写作比较不会断线。\n- 写作断线会等 1 分钟自动接着写，最多 3 次；云端 2 分钟没回应也会自动重试。\n\n**底线**\n- 硬红线各档都不写：血亲、未成年、人与动物或兽形生物的性与亲密、国家领导人与真实政治人物、侵权（知名作品的角色与情节、真实品牌）。每集写完会快查，写到了就自动改。\n- 其余只给修改建议、不自动改：例如亲密戏读起来不自愿、出现继亲或姻亲关系。建议列在每集上方，按「照建议改」会带进重写框，由你决定要不要改。\n- 「正常」「高尺度」可以写没有血缘的继亲、姻亲（含继兄妹），要故事本身需要，片名与简介不点明。\n\n**视频提示词**\n- 背景音乐默认不写，组装器里打开「背景音乐」才加，每部作品各自记住。\n- 台词按镜头时长限字：每秒不超过 4 字，超过就拆镜或删字。\n\n## v1.2（2026-11-26）\n\n**写作**\n- 篇幅照业界口径：每分钟约 400 字（原本按 800 字算，5 分钟一集会写成两倍长），并设上限；场数约每分钟一场。\n- 独家点子写了「每集 X–Y 字」「不超过 N 场」就照它；写完超过上限会再精简一次。\n- 独家点子会带进每一个写作步骤（策划、分场、逐场写稿、自检）；跟系统默认冲突时以作者写的为准，底线除外。\n- 片名有填就照用，不会自己改；最后一集完整收尾，不留续季钩子。\n- 亲密戏的分集安排，作者有写就照作者的。\n- 大纲会把作者要求落到具体哪一集；每集写完再对一次，没做到的补上（例如互动节点写成 A/B 选项）。\n- 人名字卡由系统补在角色第一次出场的那一场；独家点子写「每集」就每集补。\n\n**改稿**\n- 「重写」可以写修改意见，AI 只改那些地方；也可以先按「AI 挑问题」，让平台审这一集、把问题列进去再改。留空就整集重写。\n- 标准版「人物即剧本」的「完整台词」也一样：每集都有「重写」，可以带意见改。顶部的「重写」仍是整部换一版。\n\n**底线**\n- 「正常」档：没有血缘的继亲、姻亲关系，故事需要时可以写（全员成年、双方自愿，片名与简介不点明）。血亲仍不写。\n- 「高尺度」档：照公司标签体系 v3 口径。未成年、非自愿三档都一律不写。\n\n**修正**\n- 停在「分镜图」分页时，写作不会再因页面出错而中断。\n\n## v1.1（2026-11-26）\n\n- 作品卡的爽点改成自动标签：依题材与尺度配好 3～5 个，可以拿掉；切换尺度会重配。\n- 标签带进写作提示词、上架资料与导出的 project.json。\n- 热词入口拿掉，热词改在后台用于标签排序与上架资料。\n\n## v1.0\n\n- 与公司版相同的起点。\n';
 const YQ_PLAN='deepseek-v41-flash-uncensored', YQ_WRITE='sealion-nova-pro';
 const YQ_RULES='【底线】所有角色都是 20 岁以上的成年人，不写学生、校园或未成年暗示；不写人与动物或兽形生物的性与亲密；不写血亲、继亲、姻亲之间的感情或亲密；亲密戏必须看得出双方清楚自愿，不写醉酒、昏迷、催眠、下药或威胁下的亲密；任何角色说「不要」「放开」「停」，或哭着求停、喊疼、失神、眼神空洞，对方就要停下，不能继续推进，也不能把这些写成卖点；强势、支配类的情节要写成双方都乐意的拉扯，不是强迫；不写任何国家的领导人或真实政治人物，也不影射；不侵权：不对应真实人物，不用知名作品的角色、情节、台词或歌词，不用真实品牌；不碰时事政治。';
 /* 尺度：三档。高尺度的亲密场次改由亲密戏写得最开的模型来写 */
@@ -3825,35 +3841,49 @@ function viewVibeScript(id, tab){
     } else {
       const sec=Math.round((wzMins(W)||1)*60), dur=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
       $('vtBody').innerHTML=`<div class="vep-grid">${s.outline.map(([h],i)=>{ const t=epTxt(i), M=epMat(t), sc=M.locs.length, ro=Math.max(1,M.people.length);
-        return `<div class="vep"><button class="vep-th" data-vid="${i}" style="--c:${SX_COLORS[i%10]}">${ico('play')}<em class="dur">${dur}</em></button>
+        return `<div class="vep"><button class="vep-th" style="--c:${SX_COLORS[i%10]}">${ico('play')}<em class="dur">${dur}</em></button>
           <div class="vep-b"><div class="vep-tags"><span>待生成</span><span>${esc(W.ratio||'9:16')}</span></div>
             <h3>第 ${i+1} 集：${esc(h)}</h3>
             <div class="vep-meta"><span>角色 ${ro}</span><span>场景 ${sc}</span><span>分镜视频 0/${sc}</span></div>
-            <div class="vep-act"><button class="vep-play" data-pv="${i}" title="预览">${ico('play')}</button><button class="btn-o" data-sb="${i}">编辑</button></div></div></div>`; }).join('')}</div>`;
+            <div class="vep-act"><span class="vep-play">${ico('play')}</span><button class="btn-o" data-sb="${i}">编辑</button></div></div></div>`; }).join('')}</div>`;
       const ar=(W.ratio||'9:16').replace(':','/');
       const gen=(i)=>{ closeVm(); location.hash=`#/assembler?ep=${w.id}.${i}`; };
       const vidUrl=i=>(w.videos||[])[i];
-      const empty=i=>`<div class="vm-empty"><span>${ico('play')}</span><p>这一集还没有视频</p><button class="bigbtn vm-gen" data-gen="${i}">${ico('sparkle')}去生成</button></div>`;
-      const openVid=i=>{
-        const u=vidUrl(i);
-        const m=openVm(`<div class="vm-vid" style="--ar:${ar};--c:${SX_COLORS[i%10]}">${u?`<video src="${esc(u)}" controls autoplay playsinline></video>`:empty(i)+`<div class="vm-bar"><span>00:00</span><span class="mute">${dur}</span><i></i></div>`}
-          <button class="vm-x" data-close>${ico('x')}</button></div>`);
-        m.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>gen(i,b));
-      };
-      const openSeg=i=>{
-        const t=epTxt(i), M=epMat(t), u=vidUrl(i);
-        const mats=[...M.people.map(n=>({n,ic:n===s.name&&s.g==='female'||n===s.name2&&s.leads[1].startsWith('女')?'female':'user'})), ...M.locs.map(n=>({n,ic:'mount'}))];
-        const m=openVm(`<div class="vm-seg">
+      const mmss=x=>{ x=Math.round(x); return `${Math.floor(x/60)}:${String(x%60).padStart(2,'0')}`; };
+      /* 点一集：播放区 + 场次时间轴 + 人物轨 + 鹿影导演设定 + 这一场的资料 */
+      const openEp=i=>{
+        const t=epTxt(i), u=vidUrl(i), c=lyCfg(w);
+        const scs=sxScenes(t).map(sc=>{ const h=sc.split('\n').find(l=>/^\d+-\d+\s/.test(l))||'', P=h.split('／'), no=h.split(/\s/)[0]||'';
+          const ppl=(P[2]||'').split(/[、，,]/).map(x=>x.replace(/[（(].*$/,'').trim()).filter(x=>x&&x.length<=5);
+          return {no, dn:(P[0]||'').replace(no,'').trim(), loc:(P[1]||'').replace(/[（(].*$/,'').trim(), ppl:ppl.length?ppl:epMat(sc).people, len:Math.max(1,sc.replace(/\s/g,'').length), heat:sxHeatOf(sc)}; }).filter(x=>x.no);
+        if(!scs.length) scs.push({no:`${i+1}-1`, dn:'', loc:(epMat(t).locs[0]||''), ppl:epMat(t).people, len:1, heat:sxHeatOf(t)});
+        const tot=scs.reduce((a,x)=>a+x.len,0); let acc=0; scs.forEach(x=>{ x.a=acc/tot*sec; acc+=x.len; x.b=acc/tot*sec; });
+        const who=[...new Set(scs.flatMap(x=>x.ppl))].map(n=>({n, at:scs.filter(x=>x.ppl.includes(n))})).sort((a,b)=>b.at.length-a.at.length).slice(0,6);
+        const pos=x=>`left:${x.a/sec*100}%;width:${(x.b-x.a)/sec*100}%`;
+        let cur=0;
+        const m=openVm(`<div class="vm-ep">
           <div class="vm-h"><b>第 ${i+1} 集：${esc(s.outline[i][0])}</b><button class="vm-x in" data-close>${ico('x')}</button></div>
           <div class="vm-scroll">
-            <div class="vm-player">${u?`<video src="${esc(u)}" controls playsinline></video>`:`<span class="vm-pf" style="--ar:${ar};--c:${SX_COLORS[i%10]}">${ico('play')}<button class="btn-o" data-gen="${i}">去生成</button></span>`}<em class="dur">${sec}s</em></div>
-            <div class="vm-mats">${mats.map((x,k)=>`<span class="vm-mat" title="${esc(x.n)}"><i style="--c:${SX_COLORS[(k+i)%10]}">${ico(x.ic)}</i><small>${esc(x.n)}</small></span>`).join('')}</div>
-            <pre class="vm-txt">${sxHL(t)}</pre>
-          </div></div>`);
-        m.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>gen(i,b));
+            <div class="vm-player">${u?`<video src="${esc(u)}" controls playsinline></video>`:`<span class="vm-pf" style="--ar:${ar};--c:${SX_COLORS[i%10]}">${ico('play')}<button class="btn-o" data-gen>去生成</button></span>`}<em class="vme-t">0:00 / ${mmss(sec)}</em></div>
+            <div class="vme-rul"><span>0:00</span><span>${mmss(sec/2)}</span><span>${mmss(sec)}</span></div>
+            <div class="vme-scs">${scs.map((x,k)=>`<button data-k="${k}" style="${pos(x)}" class="h${x.heat}" title="${esc(x.no+' '+x.loc)}">${esc(x.no)}</button>`).join('')}</div>
+            ${who.map((p,k)=>`<div class="vme-trk" style="--c:${SX_COLORS[(k+i)%10]}"><span>${esc(p.n)}</span><div>${p.at.map(x=>`<i style="${pos(x)}"></i>`).join('')}</div></div>`).join('')}
+            <div class="vme-grid"><div class="vme-pc" id="vmePc"></div><dl class="vme-info" id="vmeInfo"></dl></div>
+          </div>
+          <div class="vme-foot"><button class="btn-o" data-gen>${ico('wand')}在鹿影里打开</button><button class="bigbtn" id="vmeCp">${ico('copy')}复制视频提示词</button></div>
+        </div>`);
+        const info=()=>{ const x=scs[cur], sets=PACE.modes[c.pace.mode]||['叙事'], im=sets.includes('沉浸')&&(sets.length===1||x.heat===2), k=im?'沉浸':'叙事';
+          const R=PACE.sets[k].rows.map(r=>paceVal(c.pace,k,r)), avg=im?R.reduce((a,[p,q])=>a+(p+q)/2,0)/R.length:PACE.base[c.pace.ratio].avg, d=x.b-x.a;
+          m.querySelectorAll('.vme-scs button').forEach((b,j)=>b.classList.toggle('on',j===cur));
+          m.querySelector('#vmeInfo').innerHTML=`<dt>场</dt><dd>${esc(x.no)} ${esc(x.loc||'')}</dd><dt>时段</dt><dd>${esc(x.dn||'—')}</dd><dt>人物</dt><dd>${esc(x.ppl.join('、')||'—')}</dd>`+
+            `<dt>时长</dt><dd>${mmss(x.a)}–${mmss(x.b)} <small>约 ${fmtS(d)} 秒</small></dd><dt>切镜</dt><dd>${PACE.sets[k].n} <small>约 ${Math.max(1,Math.round(d/avg))} 镜</small></dd>`; };
+        paceMount(m.querySelector('#vmePc'), c, ()=>{ lySave(w,c); info(); });
+        m.querySelectorAll('.vme-scs [data-k]').forEach(b=>b.onclick=()=>{ cur=+b.dataset.k; info(); });
+        m.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>gen(i));
+        m.querySelector('#vmeCp').onclick=e=>copyText(lyPrompt(c,t), e.currentTarget);
+        info();
       };
-      $('vtBody').querySelectorAll('[data-vid]').forEach(b=>b.onclick=()=>openVid(+b.dataset.vid));
-      $('vtBody').querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>openSeg(+b.dataset.pv));
+      $('vtBody').querySelectorAll('.vep').forEach((el,i)=>el.onclick=e=>{ if(!e.target.closest('[data-sb]')) openEp(i); });
       $('vtBody').querySelectorAll('[data-sb]').forEach(b=>b.onclick=()=>gen(+b.dataset.sb));
     }
   }
@@ -4369,7 +4399,6 @@ function viewDoc(title, md){
 }
 
 /* ---------- 6.0 assembler ---------- */
-const OPT_INFO = {'背景音乐':'默认关闭，需要配乐的项目再打开。', '成人内容':'6.0【一】第 7 条：成人镜头的详细描写要求。只用于成人线项目，全年龄线不要打开（和第七章合规红线冲突）。'};
 /* 分镜默认画风：依作品的题材与故事关键字 */
 function asmGenreStyle(w){
   const W=Object.assign({},WZ_DEF,w.W), t=`${W.genre} ${W.pitch||''} ${W.core||''}`;
@@ -4416,34 +4445,67 @@ function paceStrip(P,k){
   const S=PACE.sets[k], out=S.demo.map(n=>{ const r=S.rows.find(x=>x.k===n), [a,b]=paceVal(P,k,r); return [r,(a+b)/2]; }), seg=out.reduce((t,[,d])=>t+d,0);
   return `<div class="pc-tl">${out.map(([r,d])=>`<i style="--w:${d};--c:${r.c}" title="${esc(r.k)} ${fmtS(d)} 秒">${d/seg>=.07?fmtS(d):''}</i>`).join('')}</div><div class="pc-tlh"><span>0</span><span>${out.length} 镜 · 均 ${fmtS(seg/out.length)} 秒</span><span>${fmtS(seg)} 秒</span></div>`;
 }
+/* 鹿影的设定：每部作品一份（asmW），没有作品时用 asm */
+const LY_PACE0=()=>({ratio:'9:16', mode:'叙事', ov:{}});
+function lyCfg(ew){
+  const styles=Object.keys(DATA.core.styles), saved=store('asm')||{};
+  const c={style:saved.style&&(saved.style==='__custom'||styles.includes(saved.style))?saved.style:styles[0],
+    custom:saved.custom||'', opts:{}, lu:saved.lu||[], pace:Object.assign(LY_PACE0(), saved.pace||{})};
+  if(!ew) return c;
+  const mine=(store('asmW')||{})[ew.id];
+  if(mine) return Object.assign(c, {style:mine.style, custom:mine.custom||'', opts:mine.opts||{}, lu:mine.lu||[], pace:Object.assign(LY_PACE0(), mine.pace||{})});
+  c.pace=Object.assign(LY_PACE0(), {ratio:paceRatio((vibeData(ew).s.W||{}).ratio)});
+  const g=asmGenreStyle(ew); if(g==='末日废土写实'&&styles.includes(g)) c.style=g; else { c.style='__custom'; c.custom=g; }
+  return c;
+}
+function lySave(ew, c){
+  if(ew){ const m=store('asmW')||{}; m[ew.id]={style:c.style, custom:c.custom, opts:c.opts, lu:c.lu, pace:c.pace}; store('asmW',m); }
+  else store('asm', Object.assign({}, store('asm')||{}, {style:c.style, custom:c.custom, lu:c.lu, pace:c.pace}));
+}
+function lyPrompt(c, epTxt){
+  const style = c.style==='__custom' ? c.custom : DATA.core.styles[c.style];
+  let text = DATA.core.parts.join('\n');
+  text = text.replace(/^\{\{OPT:([^}]+)\}\}\n?/gm,(m,n)=> c.opts[n] ? DATA.core.options[n]+(m.endsWith('\n')?'\n':'') : '');
+  const ep = c.opts['背景音乐'] ? (epTxt||'') : (epTxt||'').split('\n').filter(l=>!/^音乐提示/.test(l)).join('\n');
+  const LU=c.lu.map(id=>LUYING.find(x=>x.id===id)).filter(Boolean), pic=LU.filter(x=>x.t==='画面'), cam=LU.filter(x=>x.t==='镜头');
+  const line=L=>L.map(x=>`${x.n}（${x.m}）`).join('；')+'。';
+  const style2=style+(pic.length?`\n画面：${line(pic)}`:'');
+  const cams=cam.length?`\n\n【镜头】按剧情选用这些运镜、角度与转场：${line(cam)}`:'';
+  return text.replace('{{STYLE}}', style2) + cams + '\n\n' + paceBlock(c.pace) + (ep ? '\n\n' + ep : '');
+}
+/* 导演：画幅、切镜规则、成人内容／背景音乐、每类时长。鹿影页与分镜弹窗共用 */
+function paceMount(el, c, onChange){
+  const P=c.pace, B=PACE.base[P.ratio], sets=PACE.modes[P.mode]||['叙事'], ovN=Object.keys(P.ov).length;
+  el.innerHTML=`<div class="pc-top"><span class="seg">${Object.entries(PACE.base).map(([k,b])=>`<button data-r="${k}" class="${k===P.ratio?'on':''}">${b.n} ${k}</button>`).join('')}</span>
+    <div class="pc-base"><b>${fmtS(B.avg)} 秒</b><span>均镜 · ${fmtS(B.lo)}～${fmtS(B.hi)} 秒</span></div></div>
+    <span class="seg">${Object.keys(PACE.modes).map(m=>`<button data-m="${m}" class="${m===P.mode?'on':''}">${m}</button>`).join('')}</span>
+    <div class="pc-opts">${Object.keys(DATA.core.options).map(o=>`<label class="pc-opt"><span>${esc(o)}</span><button class="sw ${c.opts[o]?'on':''}" data-o="${esc(o)}" aria-label="${esc(o)}"></button></label>`).join('')}</div>
+    ${sets.map(k=>{ const S=PACE.sets[k];
+      return `<div class="pc-set"><h5>${S.n} <small>${S.use}</small>${k===sets[0]&&ovN?'<button class="pc-reset">恢复默认</button>':''}</h5>`+
+        S.rows.map(r=>{ const [a,b]=paceVal(P,k,r); return `<div class="pc-row" style="--c:${r.c}"><i></i><b>${r.k}</b><span>${esc(r.d)}</span><label><input type="number" step="0.5" min="0.5" max="60" data-pk="${k}|${r.k}" data-pi="0" value="${fmtS(a)}">～<input type="number" step="0.5" min="0.5" max="60" data-pk="${k}|${r.k}" data-pi="1" value="${fmtS(b)}">秒</label></div>`; }).join('')+paceStrip(P,k)+'</div>'; }).join('')}`;
+  const redo=()=>{ paceMount(el, c, onChange); onChange(); };
+  el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ P.ratio=b.dataset.r; redo(); });
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ P.mode=b.dataset.m; redo(); });
+  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=e=>{ e.preventDefault(); const o=b.dataset.o; c.opts[o]=!c.opts[o]; if(o==='成人内容'&&c.opts[o]&&P.mode==='叙事') P.mode='叙事＋沉浸'; redo(); });
+  el.querySelectorAll('input[data-pk]').forEach(inp=>inp.onchange=()=>{
+    const [k,rk]=inp.dataset.pk.split('|'), row=PACE.sets[k].rows.find(x=>x.k===rk), key=`${k}|${rk}|${P.ratio}`, cur=[...paceVal(P,k,row)];
+    const x=Math.max(0.5, Math.min(60, parseFloat(inp.value)||cur[+inp.dataset.pi])); cur[+inp.dataset.pi]=x; if(cur[0]>cur[1]) cur.reverse();
+    if(cur[0]===row.v[P.ratio][0]&&cur[1]===row.v[P.ratio][1]) delete P.ov[key]; else P.ov[key]=cur; redo(); });
+  const rs=el.querySelector('.pc-reset'); if(rs) rs.onclick=()=>{ P.ov={}; redo(); };
+}
 function viewAssembler(ep){
-  const styles=Object.keys(DATA.core.styles);
-  const saved=store('asm')||{};
-  const st={style:saved.style&&(saved.style==='__custom'||styles.includes(saved.style))?saved.style:styles[0],
-            custom:saved.custom||'', opts:{}, lu:saved.lu||[], luT:'画面', pane:saved.pane||'导演',
-            pace:Object.assign({ratio:'9:16', mode:'叙事', ov:{}}, saved.pace||{})};
-  const SEC='一二三四五六七';
-  const patches={}; ENTRIES.forEach(e=>(e.patches||[]).forEach(s=>(patches[s]=patches[s]||[]).push(e)));
-  const v=document.getElementById('view');
-  let epTxt='', head=`<h2>鹿影</h2><span class="meta">分镜表 → 每集 4~6 段长视频提示词 · <a href="#/e/6.0">主模板原文</a></span>`;
+  const styles=Object.keys(DATA.core.styles), saved=store('asm')||{};
   const ew = ep && (store('works')||[]).find(x=>x.id===ep.wid);
-  if(ew){ const mine=(store('asmW')||{})[ew.id];
-    if(mine){ st.style=mine.style; st.custom=mine.custom||''; st.opts=mine.opts||{}; st.lu=mine.lu||[]; if(mine.pace) st.pace=Object.assign({ov:{}}, mine.pace); }
-    else { st.pace.ratio=paceRatio((vibeData(ew).s.W||{}).ratio); const g=asmGenreStyle(ew); if(g==='末日废土写实'&&styles.includes(g)) st.style=g; else { st.style='__custom'; st.custom=g; } } }
+  const st=Object.assign(lyCfg(ew), {luT:'画面', pane:saved.pane==='摄影'?'摄影':'导演'});
+  const v=document.getElementById('view'), $$=id=>document.getElementById(id);
+  let epTxt='', head=`<h2>鹿影</h2><span class="meta">分镜表 → 每集 4~6 段长视频提示词 · <a href="#/e/6.0">主模板原文</a></span>`;
   if(ew){ const {s:sx, eps}=vibeData(ew), i=Math.min(ep.i, eps.length-1);
-    epTxt=eps[i]; head=`<h2>第 ${i+1} 集：${esc(sx.outline[i][0])}</h2><span class="meta">《${esc(ew.title)}》· 分镜图编辑</span>`; }
+    epTxt=eps[i]; head=`<h2>第 ${i+1} 集：${esc(sx.outline[i][0])}</h2><span class="meta">《${esc(ew.title)}》</span>`; }
   v.innerHTML=`${backBar(ew?`#/script/v/${ew.id}/board`:null)}<div class="sec-head" style="margin-top:56px">${head}</div>
   <div class="asm">
     <div>
-      <span class="seg lw-tabs" id="lwTab">${['导演','摄影','条款'].map(t=>`<button data-p="${t}">${t}</button>`).join('')}</span>
-      <div class="lw-pane" data-p="导演">
-      <div class="panel"><h4>切镜节奏</h4>
-        <span class="seg" id="pcRatio">${Object.entries(PACE.base).map(([k,b])=>`<button data-r="${k}">${b.n} ${k}</button>`).join('')}</span>
-        <div class="pc-base"><b id="pcAvg"></b><span id="pcAvgT"></span></div>
-        <span class="seg" id="pcMode">${Object.keys(PACE.modes).map(m=>`<button data-m="${m}">${m}</button>`).join('')}</span>
-        <div id="pcSets"></div>
-      </div>
-      </div>
+      <span class="seg lw-tabs" id="lwTab">${['导演','摄影'].map(t=>`<button data-p="${t}">${t}</button>`).join('')}</span>
+      <div class="lw-pane" data-p="导演"><div class="panel" id="pcBox"></div></div>
       <div class="lw-pane" data-p="摄影">
       <div class="panel"><h4>统一视觉风格 <a href="#/e/6.5" style="font-weight:400;font-size:12px;color:var(--text-3)">画风写法</a></h4>
         <span class="seg" id="sty">${styles.map(s=>`<button data-v="${esc(s)}">${esc(s)}</button>`).join('')}<button data-v="__custom">自定义</button></span>
@@ -4454,79 +4516,40 @@ function viewAssembler(ep){
         <div id="luBox"></div>
       </div>
       </div>
-      <div class="lw-pane" data-p="条款">
-      <div class="panel"><h4>可选条款</h4>
-        ${Object.keys(DATA.core.options).map(o=>`<div class="toggle"><div class="t"><b>${esc(o)}</b><span>${esc(OPT_INFO[o]||'')}</span></div><button class="sw" data-o="${esc(o)}" aria-label="${esc(o)}"></button></div>`).join('')}
-        <div class="warn" id="optWarn" style="display:none">已打开成人内容条款，请确认这是成人线项目。</div>
-      </div>
-      <div class="panel"><h4>可补进各部分的条目</h4><div class="plist">
-        ${[...SEC].filter(s=>patches[s]).map(s=>patches[s].sort((a,b)=>cmpId(a.id,b.id)).map(e=>`<a href="#/e/${e.id}"><span class="s">【${s}】</span><span>${e.id} ${esc(e.title)}</span></a>`).join('')).join('')}
-      </div></div>
-      </div>
     </div>
     <div>
       <div class="code" style="margin:0">
-        <div class="bar"><span id="stat"></span><span class="sp"></span>
+        <div class="bar"><span class="sp"></span>
           <button class="btn-dark" id="dl" style="height:30px">${ico('dl')}下载 .txt</button>
           <button class="copy" id="cpAll">${ico('copy')}复制全部</button></div>
         <pre id="out" style="max-height:calc(100vh - 220px)"></pre>
       </div>
     </div>
   </div>`;
-  const out=document.getElementById('out'), ta=document.getElementById('customStyle');
-  function assemble(){
-    const style = st.style==='__custom' ? st.custom : DATA.core.styles[st.style];
-    let text = DATA.core.parts.join('\n');
-    text = text.replace(/^\{\{OPT:([^}]+)\}\}\n?/gm,(m,n)=> st.opts[n] ? DATA.core.options[n]+(m.endsWith('\n')?'\n':'') : '');
-    const ep = st.opts['背景音乐'] ? epTxt : epTxt.split('\n').filter(l=>!/^音乐提示/.test(l)).join('\n');
-    const LU=st.lu.map(id=>LUYING.find(c=>c.id===id)).filter(Boolean), pic=LU.filter(c=>c.t==='画面'), cam=LU.filter(c=>c.t==='镜头');
-    const line=L=>L.map(c=>`${c.n}（${c.m}）`).join('；')+'。';
-    const style2=style+(pic.length?`\n画面：${line(pic)}`:'');
-    const cams=cam.length?`\n\n【镜头】按剧情选用这些运镜、角度与转场：${line(cam)}`:'';
-    return text.replace('{{STYLE}}', style2) + cams + '\n\n' + paceBlock(st.pace) + (ep ? '\n\n' + ep : '');
-  }
+  const out=$$('out'), ta=$$('customStyle');
   let ready=false;
+  const keep=()=>lySave(ew, st);
   function update(){
     document.querySelectorAll('#lwTab button').forEach(b=>b.classList.toggle('on',b.dataset.p===st.pane));
     document.querySelectorAll('.lw-pane').forEach(p=>p.hidden=p.dataset.p!==st.pane);
-    const P=st.pace, B=PACE.base[P.ratio];
-    document.querySelectorAll('#pcRatio button').forEach(b=>b.classList.toggle('on',b.dataset.r===P.ratio));
-    document.querySelectorAll('#pcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===P.mode));
-    document.getElementById('pcAvg').textContent=fmtS(B.avg)+' 秒';
-    document.getElementById('pcAvgT').textContent=`均镜 · ${fmtS(B.lo)}～${fmtS(B.hi)} 秒`;
-    const sets=PACE.modes[P.mode]||['叙事'], ovN=Object.keys(P.ov).length;
-    document.getElementById('pcSets').innerHTML=sets.map(k=>{ const S=PACE.sets[k];
-      return `<div class="pc-set"><h5>${S.n} <small>${S.use}</small>${k===sets[0]&&ovN?'<button class="pc-reset" id="pcReset">恢复默认</button>':''}</h5>`+
-        S.rows.map(r=>{ const [a,b]=paceVal(P,k,r); return `<div class="pc-row" style="--c:${r.c}"><i></i><b>${r.k}</b><span>${esc(r.d)}</span><label><input type="number" step="0.5" min="0.5" max="60" data-pk="${k}|${r.k}" data-pi="0" value="${fmtS(a)}">～<input type="number" step="0.5" min="0.5" max="60" data-pk="${k}|${r.k}" data-pi="1" value="${fmtS(b)}">秒</label></div>`; }).join('')+paceStrip(P,k)+'</div>'; }).join('');
-    document.querySelectorAll('#pcSets input[data-pk]').forEach(inp=>inp.onchange=()=>{
-      const [k,rk]=inp.dataset.pk.split('|'), row=PACE.sets[k].rows.find(x=>x.k===rk), key=`${k}|${rk}|${P.ratio}`, cur=[...paceVal(P,k,row)];
-      const x=Math.max(0.5, Math.min(60, parseFloat(inp.value)||cur[+inp.dataset.pi])); cur[+inp.dataset.pi]=x; if(cur[0]>cur[1]) cur.reverse();
-      if(cur[0]===row.v[P.ratio][0]&&cur[1]===row.v[P.ratio][1]) delete P.ov[key]; else P.ov[key]=cur; update(); });
-    const rs=document.getElementById('pcReset'); if(rs) rs.onclick=()=>{ P.ov={}; update(); };
     document.querySelectorAll('#sty button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.style));
     ta.style.display = st.style==='__custom'?'block':'none';
-    document.querySelectorAll('.sw[data-o]').forEach(b=>b.classList.toggle('on',!!st.opts[b.dataset.o]));
     document.querySelectorAll('#luT button').forEach(b=>{ const n=st.lu.filter(id=>(LUYING.find(c=>c.id===id)||{}).t===b.dataset.t).length; b.classList.toggle('on',b.dataset.t===st.luT); b.innerHTML=b.dataset.t+(n?`<i>${n}</i>`:''); });
     const LG=[...new Set(LUYING.filter(c=>c.t===st.luT).map(c=>c.g))];
-    document.getElementById('luBox').innerHTML=LG.map(g=>`<div class="lu-g"><span>${g}</span>${LUYING.filter(c=>c.t===st.luT&&c.g===g).map(c=>`<button data-lu="${c.id}" class="${st.lu.includes(c.id)?'on':''}" title="${esc(c.m+'\n'+c.a)}">${esc(c.n)}</button>`).join('')}</div>`).join('');
+    $$('luBox').innerHTML=LG.map(g=>`<div class="lu-g"><span>${g}</span>${LUYING.filter(c=>c.t===st.luT&&c.g===g).map(c=>`<button data-lu="${c.id}" class="${st.lu.includes(c.id)?'on':''}" title="${esc(c.m+'\n'+c.a)}">${esc(c.n)}</button>`).join('')}</div>`).join('');
     document.querySelectorAll('#luBox [data-lu]').forEach(b=>b.onclick=()=>{ const id=b.dataset.lu; st.lu=st.lu.includes(id)?st.lu.filter(x=>x!==id):[...st.lu,id]; update(); });
-    document.getElementById('optWarn').style.display = st.opts['成人内容']?'block':'none';
-    const t=assemble(); out.textContent=t;
-    document.getElementById('stat').textContent=`${t.length} 字 · 风格：${st.style==='__custom'?'自定义':st.style} · 可选条款：${Object.keys(st.opts).filter(k=>st.opts[k]).join('、')||'无'}${st.lu.length?` · 镜头卡 ${st.lu.length}`:''} · ${P.mode}`;
-    const keep=()=>{ if(ew){ const m=store('asmW')||{}; m[ew.id]={style:st.style,custom:st.custom,opts:st.opts,lu:st.lu,pace:st.pace}; store('asmW',m); } store('asm',Object.assign({}, ew?(store('asm')||{}):{style:st.style,custom:st.custom,lu:st.lu}, {pane:st.pane, pace:ew?(store('asm')||{}).pace:st.pace})); };
+    out.textContent=lyPrompt(st, epTxt);
     if(!ew) keep();
     if(ready) backDirty(()=>{ keep(); toast('已储存'); });
   }
+  paceMount($$('pcBox'), st, update);
   document.querySelectorAll('#sty button').forEach(b=>b.onclick=()=>{st.style=b.dataset.v;update()});
   document.querySelectorAll('#luT button').forEach(b=>b.onclick=()=>{st.luT=b.dataset.t;update()});
-  document.querySelectorAll('#lwTab button').forEach(b=>b.onclick=()=>{st.pane=b.dataset.p;update()});
-  document.querySelectorAll('#pcRatio button').forEach(b=>b.onclick=()=>{st.pace.ratio=b.dataset.r;update()});
-  document.querySelectorAll('#pcMode button').forEach(b=>b.onclick=()=>{st.pace.mode=b.dataset.m;update()});
+  document.querySelectorAll('#lwTab button').forEach(b=>b.onclick=()=>{ st.pane=b.dataset.p; store('asm', Object.assign({}, store('asm')||{}, {pane:st.pane})); update(); });
   ta.oninput=()=>{st.custom=ta.value;update()};
-  document.querySelectorAll('.sw[data-o]').forEach(b=>b.onclick=()=>{st.opts[b.dataset.o]=!st.opts[b.dataset.o]; if(b.dataset.o==='成人内容'&&st.opts[b.dataset.o]&&st.pace.mode==='叙事') st.pace.mode='叙事＋沉浸'; update()});
-  document.getElementById('cpAll').onclick=e=>copyText(assemble(),e.currentTarget);
-  document.getElementById('dl').onclick=()=>{
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(["\uFEFF"+assemble()],{type:'text/plain;charset=utf-8'}));
+  $$('cpAll').onclick=e=>copyText(lyPrompt(st, epTxt),e.currentTarget);
+  $$('dl').onclick=()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(["﻿"+lyPrompt(st, epTxt)],{type:'text/plain;charset=utf-8'}));
     a.download='鹿影视频提示词.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   };
   update(); ready=true;

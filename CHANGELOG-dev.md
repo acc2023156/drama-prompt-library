@@ -49,6 +49,13 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-02 · 天玑 v2.9（分镜面板、鹿影精简）
+
+`packages/web/site-template.html`：
+- [新增] `lyCfg`／`lySave`／`lyPrompt`：鹿影设定与组装抽成共用函数（原 `viewAssembler` 内的 `assemble`）。`paceMount(el,c,onChange)`：导演区（画幅、规则、成人内容／背景音乐开关、时长表、剪辑条），鹿影页与分镜面板共用。
+- [新增] 分镜图分页 `openEp`：点整张集卡打开 `.vm-ep` 面板——播放区、场次时间轴（`sxScenes` 切场，时长按字数比例分配，`sxHeatOf`=2 标紫）、人物出场轨（场头第三栏，没有就 `epMat`）、导演设定（存进 `asmW`）、选中场次的资料与预计镜数、复制视频提示词。取代原 `openVid`／`openSeg`。
+- [修改] `viewAssembler`：只剩「导演」「摄影」；拿掉「条款」页、「可补进各部分的条目」清单、输出栏的字数／风格／条款统计；删 `OPT_INFO`。
+
 ## 2026-12-02 · 天玑 v2.8（鹿影：导演／摄影／条款、切镜节奏）
 
 `packages/web/site-template.html`：
