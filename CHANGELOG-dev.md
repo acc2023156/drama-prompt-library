@@ -49,6 +49,15 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-02 · 天玑 v2.16（镜头卡进分镜面板）
+
+`packages/web/site-template.html`：
+- [新增] `lyCardList`、`lyLook`、`lyCamCard`。
+- [修改] `lyShotPrompt` 带画面卡（已选就照用，没选就请 AI 挑 1～3 张回 `look`）与镜头卡清单，`cam` 以卡名开头。`lyShotParse` 改回 `{list, look}`，每镜加 `card`。`max_tokens` 3000 → 6000。
+- [修改] `openEp`：彩条上方 `.vme-look` 画面卡标签，AI 镜头的 `.cam` 改成按钮；点了开 `.ly-pop` 选卡。`keepShots` 一起存 `lu`。
+- [修改] `lyPrompt` 不再输出全域【镜头】段，镜头卡已在【分镜】每一镜。
+- [删除] 鹿影页「鹿影镜头卡」面板（`luT`／`luBox`）。
+
 ## 2026-12-02 · 天玑 v2.15（分镜减法）
 
 `packages/web/site-template.html`：
