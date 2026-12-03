@@ -83,6 +83,10 @@ section > .wrap > h2 { font-family: var(--display); font-size: clamp(26px, 4.5vw
 .vcard { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .vcard video { width: 100%; aspect-ratio: 9 / 16; border-radius: 10px; background: #000; }
 .vcard figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 4px 2px; font-size: 15px; min-width: 0; }
+.vcard.wide { max-width: 860px; margin-bottom: 32px; }
+.vcard.wide video { aspect-ratio: 16 / 9; }
+.c-route .num { background: var(--panel-2); border: 1px solid var(--violet); color: var(--fg); }
+.step-body .shot img { aspect-ratio: 16 / 9; }
 .vmeta { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* route chooser */
@@ -315,10 +319,104 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
       </article>
       <article class="tool">
         <div class="tool-body">
-          <h3>分镜 <span class="status">开发中</span></h3>
-          <p>之后可以把剧本拆成分镜表，再组装成每集 4～6 段的视频提示词。正式上线前，先用提示词库里「视频生成」分类和「6.0 组装器」。</p>
+          <h3>分镜</h3>
+          <p>作品页的「分镜图」：点一集就地展开分镜面板，选手法、产出分镜表，储存后写进视频提示词，或直接去 XT 生成。<a href="#storyboard">看怎么用</a></p>
         </div>
       </article>
+    </div>
+  </div>
+</section>
+
+<section id="storyboard" class="c-route">
+  <div class="wrap">
+    <div class="eyebrow">剧本写好之后</div>
+    <h2>分镜图：把一场戏拆成镜头</h2>
+    <p class="intro">在作品页点「分镜图」，点一集，就在同一页展开分镜面板。</p>
+    <figure class="vcard wide">
+      <video src="video/tianji-storyboard.mp4" poster="video/tianji-storyboard.jpg" controls playsinline preload="metadata" width="1280" height="720"></video>
+      <figcaption>分镜图流程<span class="vmeta">0:37</span></figcaption>
+    </figure>
+    <div class="steps">
+      <div class="step">
+        <div class="step-head"><span class="num">1</span><h3>点一集，再选一场</h3></div>
+        <div class="step-body">
+          <p>播放区下面是人物出场轨与场次时间轴，亲密戏用紫色标出。选中的那一场，右边列出地点、时段、人物与时长。</p>
+          <a class="shot" href="img/sb-panel.jpg" target="_blank" rel="noopener"><img src="img/sb-panel.jpg" alt="分镜面板：播放区、人物出场轨、场次时间轴" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">2</span><h3>选演出手法</h3></div>
+        <div class="step-body">
+          <p>推荐的手法已经选好，点别的就换。叙事版有对话、冲突、打脸、情绪停留、交代；沉浸版用在亲密段。这场没有的戏对应的手法不能选。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">3</span><h3>按「产出分镜」</h3></div>
+        <div class="step-body">
+          <p>AI 写出每一镜的景别、运镜、画面、台词与秒数，会扣积分。</p><p>彩条上方是 AI 挑的 1～3 张画面卡（光影、色调），每镜的运镜是一张镜头卡，点一下都可以换。</p>
+          <a class="shot" href="img/sb-shots.jpg" target="_blank" rel="noopener"><img src="img/sb-shots.jpg" alt="分镜表：每镜的手法、景别、运镜、画面、台词与秒数" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">4</span><h3>背景音乐与成人内容</h3></div>
+        <div class="step-body">
+          <p>打开「背景音乐」，每场多一句配乐提示。「成人内容」只有亲密戏的场次能打开。</p>
+          <a class="shot" href="img/sb-music.jpg" target="_blank" rel="noopener"><img src="img/sb-music.jpg" alt="打开背景音乐后，分镜上方多一句配乐提示" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">5</span><h3>储存，或去 XT 生成</h3></div>
+        <div class="step-body">
+          <p>「储存修改」会写进视频提示词；「去 XT 生成」下载导入包并打开 XTASY。重新产出前的版本都在「历史记录」，点了就换回去。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="edit" class="c-route">
+  <div class="wrap">
+    <div class="eyebrow">改剧本</div>
+    <h2>改名、改设定、逐场改</h2>
+    <p class="intro">这些修改都不用重写整部，也不花积分。</p>
+    <figure class="vcard wide">
+      <video src="video/tianji-edit.mp4" poster="video/tianji-edit.jpg" controls playsinline preload="metadata" width="1280" height="720"></video>
+      <figcaption>改名与逐场改<span class="vmeta">0:39</span></figcaption>
+    </figure>
+    <div class="steps">
+      <div class="step">
+        <div class="step-head"><span class="num">1</span><h3>角色改名</h3></div>
+        <div class="step-body">
+          <p>在「人物关系」点人物打开角色卡，按「改名」。输入新名字会先预览要改几处、在哪几集，确认后全剧一起换。改错了按「撤销改名」。</p>
+          <a class="shot" href="img/ed-rename.jpg" target="_blank" rel="noopener"><img src="img/ed-rename.jpg" alt="角色卡改名后，出现撤销改名" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">2</span><h3>称呼并到角色</h3></div>
+        <div class="step-body">
+          <p>剧本里的叫法（例如「星图」「顾总」）可以并到同一个角色：点虚线框里的建议，或按「+ 加称呼」自己输入。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">3</span><h3>逐场改</h3></div>
+        <div class="step-body">
+          <p>在「剧情对话」滑到那一场，按「改这场」直接改字，按「存这场」。改过的场标「已手改」，存完可以「检查前后」找出对不上的场次。</p>
+          <a class="shot" href="img/ed-scene.jpg" target="_blank" rel="noopener"><img src="img/ed-scene.jpg" alt="改这场：直接在文字框里改" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">4</span><h3>版本与撤销</h3></div>
+        <div class="step-body">
+          <p>每集留最近 5 个版本：「撤销」回到上一版，「版本」可以看旧版或还原。手改、照意见改、整集重写前都会先留一版。</p>
+          <a class="shot" href="img/ed-ver.jpg" target="_blank" rel="noopener"><img src="img/ed-ver.jpg" alt="版本列表：每一版都可以看或还原" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">5</span><h3>改设定</h3></div>
+        <div class="step-body">
+          <p>「编辑作品」改尺度：标签、剧名、人物与关系都保留，只按新尺度重写。要换时代或题材，在「人物关系」按「改时代或题材」，确认后另存成新作品。</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>

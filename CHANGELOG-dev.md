@@ -49,6 +49,12 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-03 · 天玑 v2.22（指南影片、年龄误判）
+
+- [新增] 上手指南 `#storyboard`、`#edit` 两段：影片 `guide/video/tianji-storyboard.mp4`、`tianji-edit.mp4`（1280×720，H.264），六张截图 `guide/img/sb-*.jpg`、`ed-*.jpg`；「从剧本走到成片」的分镜卡拿掉「开发中」，连到 `#storyboard` — `packages/web/guide/index.html`
+- [修正] `YQ_RISK` 未成年年龄：前面紧接数字或中文数字就不算（「三十二岁」原本会命中「十二岁」，手改存不了）— `packages/web/site-template.html`
+- 影片用本机 Chrome 无头模式录：DevTools 协议送真实滑鼠事件、画游标与字幕，`Page.startScreencast` 收帧，再在 Chrome 里用 MediaRecorder 编成 mp4；示范资料是测试员的三集作品。
+
 ## 2026-12-03 · 天玑 v2.21（测试报告第 2–6、8、9 点）
 
 `packages/web/site-template.html`：
