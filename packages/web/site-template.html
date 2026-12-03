@@ -2466,7 +2466,7 @@ function sxCheckPrompt(s, i, txt){
 剧本：
 ${txt}
 
-只输出 JSON：{"issues":[{"where":"哪一场","problem":"问题","fix":"改法"}]}，没有问题就输出 {"issues":[]}。`;
+只输出 JSON：{"issues":[{"where":"哪一场",${YQ_ISS_LINE}"problem":"问题","fix":"改法"}]}，没有问题就输出 {"issues":[]}。`;
 }
 const sxScriptText = s => `《${s.title}》10 集完整台词\n主角：${s.name}（${s.role.type}）\n\n`+sxScript(s).join('\n\n---\n\n');
 /* 封面页（公司标准）：原创或二创、改造清单、尺度级别 */
@@ -3063,7 +3063,11 @@ async function yqLogUpdate(d, i, opt){
 }
 const yqEnd=(d,i)=>i===d.outline.length-1?'这是最后一集：主线完整收束，不留第二季的悬念、新角色或新委托。':'';
 /* 审稿：角色的谎话、反话、试探是戏，不是矛盾 */
-const YQ_LIE='角色在戏里故意撒谎、说反话、演戏、下套试探、隐瞒，是人物的手段，不算前后矛盾；只查剧情里真正发生的事（动作、字卡、已发生的事件）对不上的地方。拿不准就不要列。';
+const YQ_LIE='人物对别人说的话跟事实不符，默认是他在撒谎、隐瞒、说反话、下套试探或演戏（人物的手段），不算前后矛盾，也不要求交代；只查剧情里真正发生的事（动作、字卡、已发生的事件）对不上的地方。拿不准就不要列。';
+/* 模型还是常把台词里的谎话报成矛盾：要它照抄出问题的那一行，那一行是人物台词、问题又是「对不上」这类，就拿掉 */
+const YQ_ISS_LINE='"line":"出问题的那一行，照原文抄",';
+const yqIsTalk=l=>/^[\u4e00-\u9fa5A-Za-z·]{1,8}(（[^）\n]{0,16}）)?[:：]/.test(String(l||'').trim());
+const yqLieFilter=iss=>(iss||[]).filter(x=>x&&x.problem&&!(yqIsTalk(x.line)&&/对不上|矛盾|不符|不一致|前后|前文|场记本|未交代|没交代/.test(String(x.problem).replace(/[“「‘"『][^”」’"』]*[”」’"』]/g,''))));
 /* 思考深度：轻度＝现在的快写；中度＝加可拍性规则、带更长前文；重度＝先写策划卡，再写，每集写完自检、有问题就修 */
 const DEPTH=['轻度','中度','重度'];
 const DEPTH_TIME={'轻度':'约 3 分钟','中度':'约 5 分钟','重度':'约 12 分钟'};
@@ -3279,7 +3283,7 @@ async function yqWriteEpisode(d, W, i, hooks){
   const writer=heatOf(W)==='高尺度'?YQ_HOT:YQ_WRITE, mx=heatOf(W)==='点到为止'?3000:4000;
   const check=async txt=>{ const risk=yqRisk(txt); if(depthOf(W)!=='重度' && !risk.length) return [txt,0];
     try{ let iss=risk;
-      if(depthOf(W)==='重度'){ const chk=parseJSON(await yqChat(YQ_PLAN, yqCheckPrompt(d, W, i, txt), 1500, opt)); iss=iss.concat((chk.issues||[]).filter(x=>x&&x.problem)); }
+      if(depthOf(W)==='重度'){ const chk=parseJSON(await yqChat(YQ_PLAN, yqCheckPrompt(d, W, i, txt), 1500, opt)); iss=iss.concat(yqLieFilter(chk.issues)); }
       if(iss.length){ const [fx,n]=await yqPatch(d, W, i, txt, iss, writer, opt); if(n) return [fx, iss.length]; } }catch(e){ if(/登录|积分/.test(e.message)) throw e; }
     return [txt,0]; };
   if((wzMins(W)||1)<3){ const t=await yqChat(writer, yqEpPrompt(d, W, i), mx, opt); const [x,n]=await check(t); return [await yqTrim(d, W, i, await yqMustFix(d, W, i, yqAddCards(yqTidy(x), d, i, W), writer, opt), writer, opt), n]; }
@@ -3348,11 +3352,12 @@ ${yqAuthor(W)?'另查：作者的要求逐条对照，跟本集有关的（例�
 剧本：
 ${txt}
 
-只输出 JSON：{"issues":[{"where":"场几","problem":"问题","fix":"改法"}]}，没有问题就输出 {"issues":[]}。`;
+只输出 JSON：{"issues":[{"where":"场几",${YQ_ISS_LINE}"problem":"问题","fix":"改法"}]}，没有问题就输出 {"issues":[]}。`;
 }
 /* 局部修：模型只交「原行 → 改后」，逐条替换（原行要在剧本里刚好出现一次）；一条都没换成，退回只改出问题的那几场；都不行就留原稿 */
 function yqPatchPrompt(d, W, i, txt, issues){
   return `按审稿意见修《${d.title}》第 ${i+1} 集剧本：只改出问题的那一两行（台词或动作），其他一字不动。
+意见如果只是人物对别人说的话跟事实不符（撒谎、隐瞒、试探），那是戏，跳过不改。
 每处修改给「原行」与「改后」：原行从剧本里一字不差整行复制；改后是替换它的内容，要删就写空字串，要多加一行就用换行接在后面。不要改场头。
 审稿意见：
 ${issues.map((x,k)=>`${k+1}. ${x.where||''}：${x.problem||''} → ${x.fix||''}`).join('\n')}
@@ -3925,7 +3930,7 @@ function viewVibeScript(id, tab){
         rb.querySelector('[data-r="x"]').onclick=()=>rb.remove();
         rb.querySelector('[data-r="find"]').onclick=async e=>{
           if(!authGet()){ openLogin(); return; } const fb=e.currentTarget, old=fb.innerHTML; busy(true); fb.innerHTML='<span class="gw-spin"></span>正在挑…';
-          try{ const iss=(parseJSON(await yqChat(YQ_PLAN, yqCheckPrompt(d, Wx, k, d.eps[k]), 1500)).issues||[]).filter(x=>x&&x.problem);
+          try{ const iss=yqLieFilter(parseJSON(await yqChat(YQ_PLAN, yqCheckPrompt(d, Wx, k, d.eps[k]), 1500)).issues);
             ta.value=iss.length?iss.map((x,n)=>`${n+1}. ${x.where||''}：${x.problem}${x.fix?' → '+x.fix:''}`).join('\n'):''; if(!iss.length) toast('没挑到要改的问题'); }
           catch(err){ toast(/登录|积分/.test(err.message)?err.message:'没挑成功，再试一次'); }
           busy(false); fb.innerHTML=old; };
@@ -4230,7 +4235,7 @@ function viewScriptResult(id, fresh){
     rb.querySelector('[data-r="x"]').onclick=()=>rb.remove();
     rb.querySelector('[data-r="find"]').onclick=async e=>{
       if(!authGet()){ openLogin(); return; } const fb=e.currentTarget, old=fb.innerHTML; busy(true); fb.innerHTML='<span class="gw-spin"></span>正在挑…';
-      try{ const iss=(parseJSON(await yqChat(YQ_PLAN, sxCheckPrompt(s, k, body()), 1500)).issues||[]).filter(x=>x&&x.problem);
+      try{ const iss=yqLieFilter(parseJSON(await yqChat(YQ_PLAN, sxCheckPrompt(s, k, body()), 1500)).issues);
         ta.value=iss.map((x,n)=>`${n+1}. ${x.where||''}：${x.problem}${x.fix?' → '+x.fix:''}`).join('\n'); if(!iss.length) toast('没挑到要改的问题'); }
       catch(err){ toast(/登录|积分/.test(err.message)?err.message:'没挑成功，再试一次'); }
       busy(false); fb.innerHTML=old; };

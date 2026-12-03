@@ -52,7 +52,7 @@
 ## 2026-12-03 · 天玑 v2.23（场记本、审稿认得撒谎、局部修正）
 
 - [新增] 场记本：`yqLogUpdate`（`YQ_PLAN`，每集一次，6 集以上、最后一集不跑）把物件、谁知道什么、能力与代价、规则、已发生事件存进 `d.logs[i]`；`yqLogText` 经 `yqMust` 带进写作、分场、批次写、审稿、照意见改、局部修 — `packages/web/site-template.html`
-- [修改] 审稿：`YQ_LIE` 加进 `yqCheckPrompt`、`sxCheckPrompt`、`impPrompt`，角色故意撒谎、反话、试探不算矛盾；每条一句
+- [修改] 审稿：`YQ_LIE` 加进 `yqCheckPrompt`、`sxCheckPrompt`、`impPrompt`，角色故意撒谎、反话、试探不算矛盾；每条一句。真模型测试发现光靠提示词仍会把台词里的谎话报成矛盾，所以审稿多要一个 `line`（照抄出问题的那一行），`yqLieFilter` 把「那一行是人物台词、问题又是对不上／前文未交代」的拿掉（问题里引号内的字不算）；`yqPatchPrompt` 也写明只是人物嘴上的谎话就跳过
 - [修改] 自动修正：`yqWriteEpisode` 的自检修正与 `yqRemakeEpisode` 的红线修正改走 `yqPatch`：先要「原行→改后」JSON 逐行替换（`yqApplyEdits`，原行须唯一、不改场头），失败退回 `yqNoteScenePrompt` 只换出问题的场，再失败留原稿；`yqFixPrompt` 不再使用
 
 ## 2026-12-03 · 天玑 v2.22（指南影片、年龄误判）
