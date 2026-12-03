@@ -49,6 +49,10 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-03 · 天玑 v2.25（字数只算剧情）
+
+- [修改] `yqWc`：字数不算场头、音乐提示、人名字卡、【】注记与空白；`yqTrim` 的判断与提示、作品表字数栏改用它；`yqEpPrompt`、`yqBatchPrompt`、`yqNotePrompt` 的字数要求加注 `YQ_WC_NOTE` — `packages/web/site-template.html`
+
 ## 2026-12-03 · 天玑 v2.24（剧本配色、字数）
 
 - [新增] 剧本按用途上色：`sxHL(txt, col)` 分出场头、人名（`talkCols` 按 `cmKinds` 取 `TALK_COL`，同人物星图）、语气、台词、△ 动作、字卡、音乐提示、互动节点、【】注记；`HL_KEY` 图例放在氛围写作与标准版剧本页 — `packages/web/site-template.html`
