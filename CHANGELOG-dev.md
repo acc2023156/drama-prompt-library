@@ -51,9 +51,10 @@
 
 ## 2026-12-03 · 天玑 v2.22（指南影片、年龄误判）
 
-- [新增] 上手指南 `#storyboard`、`#edit` 两段：影片 `guide/video/tianji-storyboard.mp4`、`tianji-edit.mp4`（1280×720，H.264），六张截图 `guide/img/sb-*.jpg`、`ed-*.jpg`；「从剧本走到成片」的分镜卡拿掉「开发中」，连到 `#storyboard` — `packages/web/guide/index.html`
+- [新增] 上手指南 `#storyboard`、`#edit` 两段图文；影片 `guide/video/tianji-storyboard.mp4`、`tianji-edit.mp4`（720×1280 直屏、30fps、H.264，片头卡、编号横幅、配乐与前两段同款）放进首屏 `.videos`，四段排 2×2，六张截图 `guide/img/sb-*.jpg`、`ed-*.jpg`；「从剧本走到成片」的分镜卡拿掉「开发中」，连到 `#storyboard` — `packages/web/guide/index.html`
+- [修正] 手机版人物关系：`.cm-wrap` 在 ≤820px 改成 `minmax(0,1fr)`，不再被内容撑宽（改名列、改时代按钮超出屏幕）— `packages/web/site-template.html`
 - [修正] `YQ_RISK` 未成年年龄：前面紧接数字或中文数字就不算（「三十二岁」原本会命中「十二岁」，手改存不了）— `packages/web/site-template.html`
-- 影片用本机 Chrome 无头模式录：DevTools 协议送真实滑鼠事件、画游标与字幕，`Page.startScreencast` 收帧，再在 Chrome 里用 MediaRecorder 编成 mp4；示范资料是测试员的三集作品。
+- 影片用本机 Chrome 无头模式录：DevTools 协议送真实滑鼠事件、画游标与字幕，`Page.startScreencast` 收帧（360×640、2 倍像素），ffmpeg 编码并接上配乐；示范资料是测试员的三集作品。
 
 ## 2026-12-03 · 天玑 v2.21（测试报告第 2–6、8、9 点）
 

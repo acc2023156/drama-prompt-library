@@ -83,8 +83,6 @@ section > .wrap > h2 { font-family: var(--display); font-size: clamp(26px, 4.5vw
 .vcard { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .vcard video { width: 100%; aspect-ratio: 9 / 16; border-radius: 10px; background: #000; }
 .vcard figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 4px 2px; font-size: 15px; min-width: 0; }
-.vcard.wide { max-width: 860px; margin-bottom: 32px; }
-.vcard.wide video { aspect-ratio: 16 / 9; }
 .c-route .num { background: var(--panel-2); border: 1px solid var(--violet); color: var(--fg); }
 .step-body .shot img { aspect-ratio: 16 / 9; }
 .vmeta { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -183,6 +181,14 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
     <figure class="vcard">
       <video src="video/tianji-vibe-writing.mp4" poster="video/tianji-vibe-writing.jpg" controls playsinline preload="metadata" width="720" height="1280"></video>
       <figcaption><b>氛围写作完整流程</b><span class="vmeta">50 秒</span></figcaption>
+    </figure>
+    <figure class="vcard">
+      <video src="video/tianji-storyboard.mp4" poster="video/tianji-storyboard.jpg" controls playsinline preload="metadata" width="720" height="1280"></video>
+      <figcaption><b>分镜图流程</b><span class="vmeta">50 秒</span></figcaption>
+    </figure>
+    <figure class="vcard">
+      <video src="video/tianji-edit.mp4" poster="video/tianji-edit.jpg" controls playsinline preload="metadata" width="720" height="1280"></video>
+      <figcaption><b>改名与逐场改</b><span class="vmeta">52 秒</span></figcaption>
     </figure>
   </div>
   <div class="cta-row">
@@ -332,10 +338,6 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
     <div class="eyebrow">剧本写好之后</div>
     <h2>分镜图：把一场戏拆成镜头</h2>
     <p class="intro">在作品页点「分镜图」，点一集，就在同一页展开分镜面板。</p>
-    <figure class="vcard wide">
-      <video src="video/tianji-storyboard.mp4" poster="video/tianji-storyboard.jpg" controls playsinline preload="metadata" width="1280" height="720"></video>
-      <figcaption>分镜图流程<span class="vmeta">0:37</span></figcaption>
-    </figure>
     <div class="steps">
       <div class="step">
         <div class="step-head"><span class="num">1</span><h3>点一集，再选一场</h3></div>
@@ -379,10 +381,6 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
     <div class="eyebrow">改剧本</div>
     <h2>改名、改设定、逐场改</h2>
     <p class="intro">这些修改都不用重写整部，也不花积分。</p>
-    <figure class="vcard wide">
-      <video src="video/tianji-edit.mp4" poster="video/tianji-edit.jpg" controls playsinline preload="metadata" width="1280" height="720"></video>
-      <figcaption>改名与逐场改<span class="vmeta">0:39</span></figcaption>
-    </figure>
     <div class="steps">
       <div class="step">
         <div class="step-head"><span class="num">1</span><h3>角色改名</h3></div>
