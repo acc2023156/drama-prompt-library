@@ -49,6 +49,12 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-03 · 天玑 v2.23（场记本、审稿认得撒谎、局部修正）
+
+- [新增] 场记本：`yqLogUpdate`（`YQ_PLAN`，每集一次，6 集以上、最后一集不跑）把物件、谁知道什么、能力与代价、规则、已发生事件存进 `d.logs[i]`；`yqLogText` 经 `yqMust` 带进写作、分场、批次写、审稿、照意见改、局部修 — `packages/web/site-template.html`
+- [修改] 审稿：`YQ_LIE` 加进 `yqCheckPrompt`、`sxCheckPrompt`、`impPrompt`，角色故意撒谎、反话、试探不算矛盾；每条一句
+- [修改] 自动修正：`yqWriteEpisode` 的自检修正与 `yqRemakeEpisode` 的红线修正改走 `yqPatch`：先要「原行→改后」JSON 逐行替换（`yqApplyEdits`，原行须唯一、不改场头），失败退回 `yqNoteScenePrompt` 只换出问题的场，再失败留原稿；`yqFixPrompt` 不再使用
+
 ## 2026-12-03 · 天玑 v2.22（指南影片、年龄误判）
 
 - [新增] 上手指南 `#storyboard`、`#edit` 两段图文；影片 `guide/video/tianji-storyboard.mp4`、`tianji-edit.mp4`（720×1280 直屏、30fps、H.264，片头卡、编号横幅、配乐与前两段同款）放进首屏 `.videos`，四段排 2×2，六张截图 `guide/img/sb-*.jpg`、`ed-*.jpg`；「从剧本走到成片」的分镜卡拿掉「开发中」，连到 `#storyboard` — `packages/web/guide/index.html`
