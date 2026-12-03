@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-03 · 天玑 v2.29（参考开阳融合版补 6 项，不加模型调用）
+
+- [新增] 人物原声 `yqVoice`：第 3 集起从前几集抽主角（女主、男主、反派，最多 4 人）真正说出口的台词各一两句，排除 OS／心声，接在 `yqMust` 后 — `packages/web/site-template.html`
+- [新增] 在场与知情 `YQ_SEE`：加进 `yqEpPrompt`、`yqBatchPrompt`；`yqSeeAdvice` 抓「电话里看见对方表情、手上东西」的台词，并入 `yqAdvice` 只给建议
+- [新增] 亲密戏换地点 `yqLovePlaces`／`yqLoveLock`：从近三集场头找亲密戏用过的地点，加进分场、写稿提示，附戒备松动缓冲拍（点到为止不加）
+- [新增] `yqTri`：台词行前误加的 △（人名是角色才拿）；`yqLoop`：同一行或 2–4 行接连重复只留一份（每行 8 字以上），在 `yqDedupe` 开头跑
+- [修改] 改前集的检查前后：`impScan` 比对改前改后变了的句子，取少见的两字词找其他场次（命中 2 个以上，最多 8 场）当 `impPrompt` 的参考场；扫不到就不打模型，直接「前后对得上」
+
 ## 2026-12-03 · 天玑 v2.28（首集奖励）
 
 - [新增] 后台 `POST /me/bonus`（`cloudflare-worker` 分支 `packages/worker/src/account.js`，`FIRST_EP_BONUS=50`）：一般帐号、`used_total>0` 才给；先 `INSERT … WHERE NOT EXISTS` 写 ledger「首集奖励」，写进去了才加点，所以只给一次。每日补点取较大值，奖励不会被补点盖掉
