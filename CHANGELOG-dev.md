@@ -49,6 +49,11 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-03 · 天玑 v2.28（首集奖励）
+
+- [新增] 后台 `POST /me/bonus`（`cloudflare-worker` 分支 `packages/worker/src/account.js`，`FIRST_EP_BONUS=50`）：一般帐号、`used_total>0` 才给；先 `INSERT … WHERE NOT EXISTS` 写 ledger「首集奖励」，写进去了才加点，所以只给一次。每日补点取较大值，奖励不会被补点盖掉
+- [新增] 网页 `yqFirstBonus`：`yqDrive` 写完第 1 集就领一次，成功跳「第一集写好了，送你 50 点」并更新帐号面板 — `packages/web/site-template.html`
+
 ## 2026-12-03 · 天玑 v2.27（没点数先提示）
 
 - [修改] `yqDrive` 开头：本机积分是 0 就先 `refreshMe()`，还是 0 就把作品设成 `err:'积分不足'`，不打模型；`genFail` 对积分不足写「积分用完，明天 0 点补满再写」；帐号面板「写一集 1 点」改「写一集约 5 点」（后台仍是每次调用 1 点，改成按集扣等迁到 XT 再做） — `packages/web/site-template.html`
