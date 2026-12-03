@@ -62,7 +62,7 @@ export default {
 
     const url = new URL(req.url), p = url.pathname;
     if (p === '/') return json({ ok: true }, 200, h);
-    if (p === '/auth/login' || p === '/me' || p.startsWith('/works') || p.startsWith('/admin/')) {
+    if (p === '/auth/login' || p === '/me' || p === '/me/bonus' || p.startsWith('/works') || p.startsWith('/admin/')) {
       if (origin && !ALLOW.includes(origin)) return json({ error: 'origin not allowed' }, 403, h);
       const r = await handleAccount(req, env, p, h, json); if (r) return r;
     }
