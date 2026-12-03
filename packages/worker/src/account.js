@@ -1,7 +1,8 @@
 /* 天玑帐号：手机号登录（不验证）、作品上云、每日积分、管理后台 */
 export const FREE_DAILY = 40;     // 免费用户每天补到
 export const MEMBER_DAILY = 200;  // 会员每天补到
-export const NEW_BONUS = 50;      // 新号首日
+export const NEW_BONUS = 50;
+export const FIRST_EP_BONUS = 50; // 第一次写完一集，每个帐号一次      // 新号首日
 const TOKEN_DAYS = 30;
 
 const enc = new TextEncoder();
@@ -87,9 +88,20 @@ export async function handleAccount(req, env, p, h, json) {
   }
 
   const uid = await readToken(env, req);
-  if (p === '/me' || p.startsWith('/works')) {
+  if (p === '/me' || p === '/me/bonus' || p.startsWith('/works')) {
     if (!uid) return json({ error: 'login required' }, 401, h);
     await ensureSchema(env);
+    /* 首集奖励：写过（used_total>0）的一般帐号领一次；先原子写入记录，写进去了才加点，重复请求不会多给 */
+    if (p === '/me/bonus' && req.method === 'POST') {
+      let u = await getUser(env, uid); if (!u) return json({ error: 'login required' }, 401, h);
+      u = await refill(env, u);
+      if (u.role === 'tester' || !(u.used_total > 0)) return json({ ok: false, user: pub(u) }, 200, h);
+      const r = await env.DB.prepare("INSERT INTO ledger(uid,delta,reason,at,day) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM ledger WHERE uid=? AND reason='首集奖励')")
+        .bind(uid, FIRST_EP_BONUS, '首集奖励', Date.now(), bjDay(), uid).run();
+      if (!r.meta.changes) return json({ ok: false, user: pub(u) }, 200, h);
+      await env.DB.prepare('UPDATE users SET points=points+? WHERE uid=?').bind(FIRST_EP_BONUS, uid).run();
+      return json({ ok: true, bonus: FIRST_EP_BONUS, user: pub(await getUser(env, uid)) }, 200, h);
+    }
     if (p === '/me') { const u = await getUser(env, uid); return u ? json({ user: pub(await refill(env, u)) }, 200, h) : json({ error: 'login required' }, 401, h); }
     if (p === '/works' && req.method === 'GET') {
       const r = await env.DB.prepare('SELECT id, data, updated FROM works WHERE uid=? ORDER BY updated DESC').bind(uid).all();
