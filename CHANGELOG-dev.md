@@ -49,6 +49,17 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-03 · 天玑 v2.21（测试报告第 2–6、8、9 点）
+
+`packages/web/site-template.html`：
+- [新增] 大纲亲密戏排法 `YQ_LOVE`：正常至少三分之一的集、第一场不晚于第 2 集；高尺度每集都有。大纲 JSON 多 `love`，存进 `outline[i].love`，经 `yqMust` 带进分场、写稿、审稿、改写；模型没排到就由 `yqDrive` 补（作者独家点子写了亲密戏安排就不补）。
+- [修改] 换尺度不再重新随机标签：`bindWcard` 的 `keepTags` 只拿掉新尺度词表没有的，剩不到 2 个才 `retag`。
+- [修改] 只换尺度（`genReq` 里 logline、audience、setting、episodes、chars_per_episode、theme、characters 都没变）：`viewVibeScript` 把旧的剧名、cast、rels、策划卡存进 `gen.keep`，`yqPlanPrompt(W,n,card,K)` 要求照用，`yqDrive` 产出后再覆盖一次。
+- [新增] `yqClean`（拿掉「剧本：」「成人戏：」等标注行与前缀）、`yqDedupe`（字的两两组合相似度 ≥0.7 视为重复：跟上一集最后一场或同集前面的场次重复就删，场号重排）；`yqDrive` 每集写完套用。
+- [修改] 带意见重写改用 `yqNoteRewrite`／`yqNoteScenePrompt`：模型只回涉及的场次，按场号换回，其他场原文不动；改后短于原场一半的不换；意见原句不进剧本。一场都没换成才算失败。
+- [修正] 同一部作品同时重写多集：`REDO_Q` 排队一次一集，`REDO_N` 计数，全部跑完才重画页面（原本先完成的那集会重画页面，打断另一集）。
+- [修正] 分镜历史记录：`lyPicks` 接受当前 AI 版本的手法，即使 `lyFit` 不符，旧版也能切回显示。
+
 ## 2026-12-02 · 天玑 v2.20（剧情对话标题、改这场、顶栏）
 
 `packages/web/site-template.html`：
