@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-07 · 天玑 v2.35（导出分镜与资产清单）
+
+外部评分报告（《请先敲门》12-07）指出导出包 E2–E20 分镜为空、资产清单是模板人名。`packages/web/site-template.html`：
+
+- [修正] 导出 `分镜/第NN集.json` 的 `shots`：每个真实场次都输出；没有 AI 分镜的场次改用规则拆镜 `lyShots`，加 `draft:true`；场次时长按作品每集分钟数（原本固定 60 秒） — `exportFiles`
+- [修正] 导出 `资产/资产清单.json`：人物与场景取自全剧正文 `epMat`，按出场集数排序；原本用开局随机名 `s.name`／`s.name2` 加「对手」 — `exportFiles`
+- [新增] 版本说明 v2.35 — `TJ_VER`、`TJ_LOG`、`TJ_DAILY`
+
 ## 2026-12-04 · 天玑 v2.34（高尺度第 1 集就写到性爱）
 
 `packages/web/site-template.html`：
