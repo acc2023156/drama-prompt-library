@@ -82,6 +82,15 @@ section > .wrap > h2 { font-family: var(--display); font-size: clamp(26px, 4.5vw
 .videos { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); gap: 16px; }
 .vcard { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .vcard video { width: 100%; aspect-ratio: 9 / 16; border-radius: 10px; background: #000; }
+@media (min-width: 900px) { .videos { grid-template-columns: repeat(3, minmax(0, 280px)); } }
+.spec-w { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px; }
+.spec { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 520px; }
+.spec th, .spec td { padding: 11px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.spec tr:last-child td { border-bottom: 0; }
+.spec thead th { color: var(--muted); font-weight: 600; font-size: 13px; }
+.spec td:first-child { color: var(--muted); white-space: nowrap; }
+.spec code { font-size: 12px; color: var(--muted); }
+.route.c .tag { background: var(--panel-2); border: 1px solid var(--violet); color: var(--fg); }
 .vcard figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 4px 2px; font-size: 15px; min-width: 0; }
 .c-route .num { background: var(--panel-2); border: 1px solid var(--violet); color: var(--fg); }
 .step-body .shot img { aspect-ratio: 16 / 9; }
@@ -172,7 +181,7 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
 <header class="wrap hero">
   <h1>人物即剧本<br><em>选一个主角，<span style="white-space:nowrap">一键出 10 集</span></em></h1>
   <p class="lead">天玑把热点新闻和爆款人设变成短剧剧本。挑一个话题或一个主角，确认几项设定，就能拿到一季完结的竖屏短剧剧本。</p>
-  <div class="facts"><span>10～80 集</span><span>每集 1～10 分钟</span><span>9:16 竖屏</span><span>男频 / 女频</span><span>90 条精选提示词</span></div>
+  <div class="facts"><span>10 或 20 集</span><span>每集 1～5 分钟</span><span>精品剧单集 10～15 分钟</span><span>9:16 竖屏</span><span>男频 / 女频</span><span>90 条精选提示词</span></div>
   <div class="videos" id="videos">
     <figure class="vcard">
       <video src="video/tianji-intro.mp4" poster="video/tianji-intro.jpg" controls playsinline preload="metadata" width="720" height="1280"></video>
@@ -181,6 +190,10 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
     <figure class="vcard">
       <video src="video/tianji-vibe-writing.mp4" poster="video/tianji-vibe-writing.jpg" controls playsinline preload="metadata" width="720" height="1280"></video>
       <figcaption><b>氛围写作完整流程</b><span class="vmeta">50 秒</span></figcaption>
+    </figure>
+    <figure class="vcard">
+      <video src="video/tianji-premium.mp4" poster="video/tianji-premium.jpg" controls playsinline preload="metadata" width="720" height="1280"></video>
+      <figcaption><b>精品剧：长篇小说改编</b><span class="vmeta">28 秒</span></figcaption>
     </figure>
     <figure class="vcard">
       <video src="video/tianji-storyboard.mp4" poster="video/tianji-storyboard.jpg" controls playsinline preload="metadata" width="720" height="1280"></video>
@@ -200,9 +213,9 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
 
 <section id="routes">
   <div class="wrap">
-    <div class="eyebrow">两条起点</div>
+    <div class="eyebrow">三条起点</div>
     <h2>你手上有什么，就从哪里开始</h2>
-    <p class="intro">首页有两个入口。还没想好写什么，就从热点出发；已经知道想写哪种爽剧，就从主角出发。</p>
+    <p class="intro">还没想好写什么，就从热点出发；已经知道想写哪种爽剧，就从主角出发；手上有一部小说，就用「精品剧」改编。</p>
     <div class="routes">
       <a class="route a" href="#route-a">
         <span class="tag">路线 A</span>
@@ -213,6 +226,11 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
         <span class="tag">路线 B</span>
         <h3>从主角出发</h3>
         <p>在角色库里选一个验证过的爆款人设，名字和剧名会自动填好，一键产出剧本。</p>
+      </a>
+      <a class="route c" href="#premium">
+        <span class="tag">路线 C</span>
+        <h3>从小说出发</h3>
+        <p>把小说全文放进「精品剧」，最多 200 万字，单集 10～15 分钟，长篇自动分季。</p>
       </a>
     </div>
   </div>
@@ -419,6 +437,77 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
   </div>
 </section>
 
+<section id="premium" class="c-route">
+  <div class="wrap">
+    <div class="eyebrow">精品剧</div>
+    <h2>长篇小说改编：单集 10～15 分钟</h2>
+    <p class="intro">小说最多 200 万字。天玑先读完全书、切段整理节拍，再写策划卡、按原著顺序切集，每集的钩子落在原著的悬念处。超过 40 万字的长篇先排全剧季纲，一季一部作品。</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-head"><span class="num">1</span><h3>选「精品剧」，放入小说</h3></div>
+        <div class="step-body">
+          <p>剧本页的对话框选「精品剧」分页，上传 txt、Word、PDF、md，或直接贴上全文，2,000～2,000,000 字。全文只存在这台电脑的浏览器里，不上传云端；要换电脑接着写，得在那台电脑重新放入。「汇入小说」放进超过 40 万字的小说，也会自动转到这里。</p>
+          <a class="shot" href="img/pr-loaded.jpg" target="_blank" rel="noopener"><img src="img/pr-loaded.jpg" alt="精品剧分页：已放入小说 916,902 字" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">2</span><h3>确认作品卡</h3></div>
+        <div class="step-body">
+          <p>按送出后出作品卡，设定先猜好、可以改：每季 10 或 20 集，单集 10、12 或 15 分钟，预设重度思考（每集写完自动审稿修正）。卡片上方显示小说字数与预计扣多少点，例如 91 万字、10 集 × 10 分钟约 176 点。一句话故事选填，留空由 AI 读完原文自己提炼。</p>
+          <a class="shot" href="img/pr-card.jpg" target="_blank" rel="noopener"><img src="img/pr-card.jpg" alt="精品剧作品卡：显示字数、分季与预计扣点" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">3</span><h3>选写作模型（可不改）</h3></div>
+        <div class="step-body">
+          <p>作品卡最后的「写作」可以换写各集剧本的模型，每部作品各自记住，中途换也不会重来。想比较，就用同一部小说开两部，一部默认、一部 V4。</p>
+          <a class="shot" href="img/pr-writer.jpg" target="_blank" rel="noopener"><img src="img/pr-writer.jpg" alt="写作模型下拉：默认、V4.1、V4-0731" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">4</span><h3>按「开写」，先读完全书</h3></div>
+        <div class="step-body">
+          <p>长篇每 4 万字读一批（每批 1 点），画面显示读到第几批。中途没写成，卡片会写出原因，按「再写一次」从停下的那一批接着读，已读的不重扣。读完排季纲、策划卡与大纲，接着逐集写。</p>
+          <a class="shot" href="img/pr-reading.jpg" target="_blank" rel="noopener"><img src="img/pr-reading.jpg" alt="开写后：读小说第 6/24 批" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-head"><span class="num">5</span><h3>长篇分季</h3></div>
+        <div class="step-body">
+          <p>超过 40 万字的小说按原著段落切成 2～8 季，每季停在大悬念上。作品页「各集大纲」上方有全剧季纲，这一部改编第 1 季；按「改编第 N 季」另开下一季，沿用读好的节拍与上一季的人物，不用重读。</p>
+          <a class="shot" href="img/pr-seasons.jpg" target="_blank" rel="noopener"><img src="img/pr-seasons.jpg" alt="全剧季纲：共 4 季，可改编第 N 季（示意）" width="1280" height="720" loading="lazy"></a>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin:44px 0 14px;font-size:20px">规格一览</h3>
+    <div class="spec-w"><table class="spec">
+      <thead><tr><th></th><th>氛围写作</th><th>汇入小说</th><th>精品剧</th></tr></thead>
+      <tbody>
+        <tr><td>原文</td><td>一句话故事</td><td>2,000～400,000 字</td><td>2,000～2,000,000 字</td></tr>
+        <tr><td>集数</td><td>10 或 20 集</td><td>10 或 20 集</td><td>每季 10 或 20 集</td></tr>
+        <tr><td>单集长度</td><td>1、2、3、5 分钟</td><td>1、2、3、5 分钟</td><td>10、12、15 分钟</td></tr>
+        <tr><td>每集字数</td><td>每分钟约 400 字</td><td>每分钟约 400 字</td><td>约 4,000、4,800、6,000 字</td></tr>
+        <tr><td>每集场数</td><td>3～6 场</td><td>3～6 场</td><td>13、16、20 场</td></tr>
+        <tr><td>思考强度</td><td>轻、中、重可选</td><td>轻、中、重可选</td><td>预设重度</td></tr>
+        <tr><td>分季</td><td>—</td><td>—</td><td>超过 40 万字，2～8 季</td></tr>
+      </tbody>
+    </table></div>
+    <p class="intro" style="margin:10px 0 0;font-size:14px">字数只算剧情：场头、音乐提示、人名字卡不算。独家点子写了「每集 X 字」「不超过 N 场」就照它。</p>
+
+    <h3 style="margin:36px 0 14px;font-size:20px">用到的模型</h3>
+    <div class="spec-w"><table class="spec">
+      <thead><tr><th>步骤</th><th>模型</th></tr></thead>
+      <tbody>
+        <tr><td>读小说、季纲、策划卡、大纲、分场、审稿</td><td>V4.1 <code>deepseek-v41-flash-uncensored</code>（固定）</td></tr>
+        <tr><td>写各集剧本：默认</td><td>点到为止、正常：<code>sealion-nova-pro</code><br>高尺度：<code>gemma4-31b-heretic</code></td></tr>
+        <tr><td>写各集剧本：可改选</td><td>V4.1 <code>deepseek-v41-flash-uncensored</code><br>V4-0731 <code>deepseek-v4-flash-0731-abliterated</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="intro" style="margin:10px 0 0;font-size:14px">「写作」是测试开关，所有作品卡都有，不限精品剧。</p>
+  </div>
+</section>
+
 <section id="faq">
   <div class="wrap">
     <div class="eyebrow">常见问题</div>
@@ -434,7 +523,7 @@ details p { margin-top: 8px; color: var(--fg-2); font-size: 15px; }
       </details>
       <details>
         <summary>一集多长？能改集数吗？</summary>
-        <p>默认 10 集、每集 1 分钟、9:16 竖屏。在氛围写作的设定栏可以改成 10～80 集、每集 1～10 分钟，画幅也能换。</p>
+        <p>默认 10 集、每集 1 分钟、9:16 竖屏。作品卡可以改成 10 或 20 集、每集 1、2、3、5 分钟，画幅也能换。要单集 10～15 分钟的长集，用「精品剧」。</p>
       </details>
       <details>
         <summary>标着 PRO 的是什么？</summary>
