@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-08 · 天玑 v2.40（精品剧长篇读到一半失败的修正）
+
+用户回报：《十景缎》（约 92 万字）设 10 集，多次显示「这次没写成」。`packages/web/site-template.html`：
+- [修正] `genFail` 的「再写一次」：还没出大纲时原本 `updateGen(id,null)` 整个重来（重读全书约 23 批、重扣点）；改成有 `gen.novel/card/seasons` 就设回 `status:'outline'`，`yqDrive` 从 `novel.done` 接着读。
+- [修正] `yqReadStream`：`delta.reasoning_content`／`reasoning` 也重置闲置计时；第一个字前等 240 秒（原 100 秒），长篇一批 40,000 字的提示词不再被当成断线。
+- [新增] `genFailWhy`：失败卡显示原因（原始错误讯息前 120 字）与小说已读批数。
+- [修改] `TJ_VER` v2.40，`TJ_LOG`、`TJ_DAILY` 各加一条。
+
 ## 2026-12-08 · 天玑 v2.39（精品剧分页：长篇分季、单集 10–15 分钟）
 
 需求：40 万–200 万字的小说、单集 10–15 分钟的精品剧，放进新分页；用《十景缎》（约 92.7 万字）测试。`packages/web/site-template.html`：
