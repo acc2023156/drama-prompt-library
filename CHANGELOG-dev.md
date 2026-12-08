@@ -49,6 +49,13 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-08 · 天玑 v2.42（写作模型测试开关）
+
+`packages/web/site-template.html`：
+- [新增] `YQ_WRITERS`、`writerOf(W)`：作品设定 `W.writer` 为空走原规则（高尺度 `YQ_HOT`，其余 `YQ_WRITE`），可选 `deepseek-v41-flash-uncensored`、`deepseek-v4-flash-0731-abliterated`。逐集写稿、改写、整集重写、上架资料原本的 `heatOf(..)==='高尺度'?YQ_HOT:YQ_WRITE` 一律改用 `writerOf`。
+- [新增] 作品卡 `wcardOpts.writer` 下拉（「写作：默认／V4.1／V4-0731」）。不进 `genReq`，中途换模型不会让作品重来。
+- [修改] `TJ_VER` v2.42，`TJ_LOG`、`TJ_DAILY` 各加一条。
+
 ## 2026-12-08 · 天玑 v2.41（读小说节拍 JSON 容错）
 
 v2.40 上线后失败卡显示原因：「Expected ':' after property name in JSON at position 107」，两次都停在读小说批次。模型把 `钩子：…` 写成 sum 后面另一个没有键的字串。`packages/web/site-template.html`：
