@@ -49,6 +49,14 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-08 · 天玑 v2.41（读小说节拍 JSON 容错）
+
+v2.40 上线后失败卡显示原因：「Expected ':' after property name in JSON at position 107」，两次都停在读小说批次。模型把 `钩子：…` 写成 sum 后面另一个没有键的字串。`packages/web/site-template.html`：
+- [修改] `parseJSON`：解析失败时用 `jsonFix` 把「值后面多出的无键字串」并进前一个值再解析；正常 JSON 不受影响。
+- [新增] `novelSumParse`：节拍整份坏掉时用正则逐段抽 `n`/`sum` 与人物；`yqDrive` 读小说一批解析不了先重问一次，仍失败才报错（讯息带批次）。
+- [修改] `novelSumPrompt`：写明钩子放在 sum 字串里、对白引号用「」。
+- [修改] `TJ_VER` v2.41，`TJ_LOG`、`TJ_DAILY` 各加一条。
+
 ## 2026-12-08 · 天玑 v2.40（精品剧长篇读到一半失败的修正）
 
 用户回报：《十景缎》（约 92 万字）设 10 集，多次显示「这次没写成」。`packages/web/site-template.html`：
