@@ -49,6 +49,18 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-08 · 天玑 v2.39（精品剧分页：长篇分季、单集 10–15 分钟）
+
+需求：40 万–200 万字的小说、单集 10–15 分钟的精品剧，放进新分页；用《十景缎》（约 92.7 万字）测试。`packages/web/site-template.html`：
+
+- [新增] 剧本页对话框第四个分页「精品剧」（`CTABS` 的 `premium`）：贴上或选文件，全文存 IndexedDB `tianji-novels`（`nvPut` / `nvGet` / `nvHash`），对话框只存 `premRef`；作品卡 `W.mode='novel'`、`W.premium=true`、`W.novelRef`、预设 10 分钟与重度思考
+- [新增] 单集 10–15 分钟：`wzMins` 精品剧上限 15，`PREM_MINS` 为作品卡选项；`yqSceneCount` 精品剧 13–20 场；`yqSrc` 原著摘录上限加倍；`premEst` 预估扣点显示在作品卡（《十景缎》10 集 × 15 分钟约 237 点，实测 246 次调用）
+- [新增] 长篇分季（超过 40 万字，`isLong`）：切段约 320 段（`nvSegSize`）、每批读 4 万字（`NV_BATCH_LONG`）；读完排全剧季纲 `novelSeasonPrompt` / `novelFixSeasons`，存 `gen.seasons`；`novelBrief` / `NV_RULE` / `yqPlanPrompt` / `yqEnd` 只给本季段落，附季纲与前几季人物，不是最后一季结尾留下一季钩子
+- [新增] 作品页「全剧季纲」面板与 `nvSeasonWork`：另开下一季作品，沿用 `gen.novel`、`gen.seasons` 与上一季人物（`prevCast`），不重读
+- [修改] 「汇入小说」维持 2,000–400,000 字，超过就转存并切到「精品剧」；`hasRef` 的作品不显示旧表单的「编辑」
+- [修正] 作品卡来源列、精品剧放入框的图示补上线条样式（原本显示成黑块）
+- [新增] 版本说明 v2.39 — `TJ_VER`、`TJ_LOG`、`TJ_DAILY`
+
 ## 2026-12-08 · 天玑 v2.38（上传剧本、汇入小说也有作品卡）
 
 用户回报：剧本页对话框只有「氛围写作」有作品卡设定，「上传剧本」「汇入小说」送出后直接跳新增作品页。`packages/web/site-template.html`：
