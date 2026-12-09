@@ -173,6 +173,37 @@ export default {
           send = JSON.stringify(b); }
         const base = gp ? (env.GPTPROTO_BASE || 'https://gptproto.com/v1').replace(/\/v1$/, '') : own ? env.QWEN_BASE : env.YQ_BASE;
         const key = gp ? env.GPTPROTO_KEY : own ? env.QWEN_KEY : env.YQ_KEY;
+        // 结构模型长输出可能超过 90 秒才开始回：先回网页一个串流，每 15 秒送保活注解，最多等 220 秒；上游回了再接上
+        let wantStream = false; try { wantStream = !!JSON.parse(send || '{}').stream; } catch {}
+        if (gp && wantStream && req.method === 'POST') {
+          clearTimeout(timer);
+          const { readable, writable } = new TransformStream();
+          const w = writable.getWriter(), enc = new TextEncoder(), ac2 = new AbortController();
+          const t2 = setTimeout(() => ac2.abort('timeout'), 220000);
+          req.signal.addEventListener('abort', () => ac2.abort('client'), { once: true });
+          const run = async () => {
+            let ok = false, st = 502;
+            const ping = setInterval(() => { w.write(enc.encode(': ping\n\n')).catch(() => {}); }, 15000);
+            try {
+              const up = await fetch(base + sub, { method: 'POST', body: send, signal: ac2.signal,
+                headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } });
+              clearInterval(ping); clearTimeout(t2); st = up.status;
+              if (up.status === 200 && /event-stream/.test(up.headers.get('Content-Type') || '')) {
+                w.releaseLock(); await up.body.pipeTo(writable); ok = true;
+              } else {
+                const tx = await up.text().catch(() => '');
+                await w.write(enc.encode('data: ' + JSON.stringify({ error: { message: tx.slice(0, 200) || ('HTTP ' + up.status) } }) + '\n\n')); await w.close();
+              }
+            } catch (e) {
+              clearInterval(ping); st = ac2.signal.aborted ? 504 : 502;
+              try { await w.write(enc.encode('data: {"error":{"message":"upstream timeout"}}\n\n')); await w.close(); } catch {}
+            }
+            clearTimeout(t2);
+            await settle(ok, ok ? 200 : st);
+          };
+          ctx.waitUntil(run());
+          return new Response(readable, { status: 200, headers: { ...h, 'Cache-Control': 'no-store', 'Content-Type': 'text/event-stream; charset=utf-8', ...(left === null ? {} : { 'X-Points': String(left) }) } });
+        }
         r = await fetch(base + sub, { method: req.method, body: send, signal: ac.signal,
           headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } });
         status = r.status;
