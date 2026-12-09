@@ -49,6 +49,15 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · 天玑 v2.46（规划模型换内容组自研模型）
+
+`packages/web/site-template.html`：
+- [修改] `YQ_PLAN` 改成 `yinye-v4`（原 `deepseek-v41-flash-uncensored`）；新增 `YQ_JUDGE` 保留原模型给测试台盲评 `benchJudge`
+- [新增] `yqTok`：`yinye-` 模型的 `max_tokens` 多加 4000 给思考（实测审稿 1500 时思考占 921，答案被切）— `yqOnce`
+- [修改] `YQ_WRITERS` 的 V4.1 换成内容组自研模型；写作开关的选项不显示 `yinye-` 模型名
+- [新增] 测试台 `BENCH_VARS` E 组「写作改内容组自研模型」
+- 后台（`cloudflare-worker` 分支）：`/yq/v1/chat/completions` 遇到 `yinye-` 模型改送 `QWEN_BASE`（用 `QWEN_KEY`），计点、退点、记录照旧
+
 ## 2026-12-09 · 天玑 v2.45（测试台文字）
 
 - [修改] `viewBench` 说明与确认框改「使用账号的积分」；`BENCH_CASES` gl 名称拿掉「（星落同题）」。`TJ_VER` v2.45，`TJ_LOG` 加一条。
