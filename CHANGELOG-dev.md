@@ -49,6 +49,12 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · 天玑 v2.48（测试台确认改两段式）
+
+`packages/web/site-template.html`：
+- [修正] 测试台 `confirm()` 在内建浏览器自动回答取消，清不掉作品：改成 `benchTwice` 两段式按钮（5 秒内再按一次）— `bGo`、`bClear`、`data-del`
+- [修改] `bClear` 连同不显示的旧组作品一起删；待确认时自动重画暂停
+
 ## 2026-12-09 · 天玑 v2.47（本周只比两版自研模型）
 
 `packages/web/site-template.html`：
