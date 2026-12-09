@@ -49,6 +49,11 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · 天玑 v2.53（结构模型改 Claude Sonnet 5.5）
+
+- [修改] `YQ_GP` 由 `gp:gpt-6.2-sol` 改为 `gp:claude-sonnet-5-5`：GPT 6.2 Sol 在高尺度策划被内容过滤挡掉 3/6；Sonnet 5.5 实测策划 41 秒、一本 30 万字小说改 20 集结构成本约 2.8 美元（Gemini 4 Carbon 约 4 美元） — `packages/web/site-template.html`
+- [修改] `benchPrune`：旧的双模型作品 `W.planner` 跟着改成现行 `YQ_GP`
+
 ## 2026-12-09 · 天玑 v2.52（测试台进度与速度视觉化）
 
 - [新增] `yqOnce` 包一层记录每次调用（模型、耗时、成败、字数、作品）到 `pl.apiLog`（最近 400 笔），进行中的放 `yqLive`；原本的改名 `yqOnce0`。`opts.wid` 从 `yqDrive`、`yqWriteEpisode`、`yqLogUpdate`、`benchJudge` 传入 — `packages/web/site-template.html`
