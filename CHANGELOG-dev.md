@@ -49,6 +49,10 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · 天玑 v2.49（测试台删除连云端）
+
+- [修正] 测试台删作品只删本机，云端同步又拉回来：新增 `benchDel`（本机＋`DELETE /works/:id`），`bClear`、`data-del`、`benchPrune` 都改用它 — `packages/web/site-template.html`
+
 ## 2026-12-09 · 天玑 v2.48（测试台确认改两段式）
 
 `packages/web/site-template.html`：
