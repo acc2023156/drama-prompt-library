@@ -165,9 +165,16 @@ export default {
       req.signal.addEventListener('abort', () => { ac.abort('client'); if (rd) rd.cancel('client gone').catch(() => {}); ctx.waitUntil(settle(false, 499)); }, { once: true });
       try {
         // 内容组自研模型（yinye-*、qwen38-*）在另一个上游；计点、退点、记录照旧
-        const own = /^(yinye|qwen38)-/.test(model);
-        r = await fetch((own ? env.QWEN_BASE : env.YQ_BASE) + sub, { method: req.method, body: bodyText, signal: ac.signal,
-          headers: { 'Authorization': 'Bearer ' + (own ? env.QWEN_KEY : env.YQ_KEY), 'Content-Type': 'application/json' } });
+        // 双模型：结构类步骤用 gp:<模型名>，转给 GPTProto（OpenAI 格式）；gpt-* 要用 max_completion_tokens
+        const own = /^(yinye|qwen38)-/.test(model), gp = model.startsWith('gp:');
+        let send = bodyText;
+        if (gp) { const b = JSON.parse(bodyText); b.model = model.slice(3);
+          if (/^(gpt-|o\d)/.test(b.model) && b.max_tokens) { b.max_completion_tokens = b.max_tokens; delete b.max_tokens; delete b.temperature; }
+          send = JSON.stringify(b); }
+        const base = gp ? (env.GPTPROTO_BASE || 'https://gptproto.com/v1').replace(/\/v1$/, '') : own ? env.QWEN_BASE : env.YQ_BASE;
+        const key = gp ? env.GPTPROTO_KEY : own ? env.QWEN_KEY : env.YQ_KEY;
+        r = await fetch(base + sub, { method: req.method, body: send, signal: ac.signal,
+          headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } });
         status = r.status;
       } catch (e) { status = ac.signal.aborted ? 504 : 502; }
       clearTimeout(timer);
