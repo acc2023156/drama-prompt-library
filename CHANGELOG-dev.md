@@ -49,6 +49,13 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · 天玑 v2.47（本周只比两版自研模型）
+
+`packages/web/site-template.html`：
+- [修改] `YQ_WRITE`、`YQ_HOT` 都改 `yinye-v4`；`YQ_WRITERS` 只留 `yinye-v4`（自研模型新版）与 `qwen38-adult`（自研模型旧版），写作开关不再有「默认」
+- [修改] `BENCH_VARS` 只留 1 新版、2 旧版；新增 `benchOld`、`benchPrune`：旧组没写完的作品删掉并停掉，写完的保留但 `benchWorks` 不列
+- 后台：`/yq` 的 `qwen38-` 模型也送 `QWEN_BASE`
+
 ## 2026-12-09 · 天玑 v2.46（规划模型换内容组自研模型）
 
 `packages/web/site-template.html`：
