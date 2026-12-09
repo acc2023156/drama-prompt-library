@@ -49,6 +49,12 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · 天玑 v2.52（测试台进度与速度视觉化）
+
+- [新增] `yqOnce` 包一层记录每次调用（模型、耗时、成败、字数、作品）到 `pl.apiLog`（最近 400 笔），进行中的放 `yqLive`；原本的改名 `yqOnce0`。`opts.wid` 从 `yqDrive`、`yqWriteEpisode`、`yqLogUpdate`、`benchJudge` 传入 — `packages/web/site-template.html`
+- [新增] `benchStage`（每集一格＋卡在哪个模型、等多久）、`benchOverview`（作品／集数／在写／卡住／失败／每集平均／预计还要＋堆叠进度条）、`benchSpeed`（各模型平均与九成耗时、每秒字数、失败、正在等、最近失败）
+- [修改] 测试台每 8 秒排程、每 32 秒重画；新增 `.bp-*`、`.sp-row` 样式
+
 ## 2026-12-09 · 天玑 v2.51（双模型：结构交给 GPTProto）
 
 - [新增] 双模型：`YQ_PLAN` 改为 `YQ_GP`（`gp:gpt-6.2-sol`，Worker 转给 GPTProto）；写稿仍是 `writerOf` 的自研模型。新增 `YQ_SELF`、`isGP`、`planOf(W)`（作品的 `W.planner` 优先） — `packages/web/site-template.html`
