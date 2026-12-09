@@ -133,18 +133,18 @@ export default {
       if (!trusted && !ALLOW.includes(origin)) return json({ error: 'origin not allowed' }, 403, h);
       let left = null, chargedUid = null;
       if (!trusted) {
-        const ip = req.headers.get('CF-Connecting-IP') || '?', day = new Date().toISOString().slice(0, 10), k = day + ip;
-        const n = (YQ_COUNT.get(k) || 0) + 1; YQ_COUNT.set(k, n);
-        if (YQ_COUNT.size > 5000) YQ_COUNT.clear();
-        if (n > YQ_DAILY) return json({ error: 'daily limit' }, 429, h);
+        // 每个 IP 每天的上限；测试身份（积分不限）不算，免得测试台与同一办公室的同事互相卡住
+        const overIp = () => { const ip = req.headers.get('CF-Connecting-IP') || '?', k = new Date().toISOString().slice(0, 10) + ip;
+          const n = (YQ_COUNT.get(k) || 0) + 1; YQ_COUNT.set(k, n); if (YQ_COUNT.size > 5000) YQ_COUNT.clear(); return n > YQ_DAILY; };
         if (req.method === 'POST' && p === '/yq/v1/chat/completions') {
           const uid = await readToken(env, req);
           if (!uid) return json({ error: 'login required' }, 401, h);
           const c = await charge(env, uid, 1, '写作');
           if (c.short) return json({ error: 'no points', points: c.points }, 402, { ...h, 'X-Points': String(c.points) });
           if (c.error) return json({ error: 'login required' }, 401, h);
+          if (c.points !== null && overIp()) { await refund(env, uid, 1, '超过每日上限退点').catch(() => {}); return json({ error: 'daily limit' }, 429, h); }
           left = c.points; chargedUid = uid;
-        }
+        } else if (overIp()) return json({ error: 'daily limit' }, 429, h);
       }
       const sub = p.slice(3);
       const ok = (req.method === 'GET' && sub === '/v1/models') || (req.method === 'POST' && (sub === '/v1/chat/completions' || sub === '/v1/embeddings'));
