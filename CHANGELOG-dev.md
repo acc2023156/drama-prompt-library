@@ -49,6 +49,15 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · 天玑 v2.51（双模型：结构交给 GPTProto）
+
+- [新增] 双模型：`YQ_PLAN` 改为 `YQ_GP`（`gp:gpt-6.2-sol`，Worker 转给 GPTProto）；写稿仍是 `writerOf` 的自研模型。新增 `YQ_SELF`、`isGP`、`planOf(W)`（作品的 `W.planner` 优先） — `packages/web/site-template.html`
+- [新增] `yqChat`／`yqJSON`：`opts.plan` 换成作品的结构模型；外部模型出错或回坏 JSON 立刻改问 `YQ_SELF`，并 `opts.onFb` 计数到 `gen.fb`；写作模型最后一次重试改落 `YQ_SELF`，不再落到结构模型
+- [新增] `yqDrive` 记 `gen.t0`／`gen.t1`；`benchScore` 加 `min`、`chars`、`fb`，`BENCH_COLS` 加每部耗时、每集耗时、每部总字数、结构转自研次数，每部一栏加耗时
+- [修改] `BENCH_VARS`：1／2 为单模型（`planner:'yinye-v4'`），新增 3／4 双模型；`benchPrune` 给旧的 1／2 作品补 `planner`
+- [新增] 账号选单加测试台入口 `#accBench`，只对测试账号（`role==='tester'` 或积分不限）显示 — `drawAccount`
+- [新增] Worker：`/yq` 收到 `gp:<模型>` 时去掉前缀转给 `GPTPROTO_BASE`，用 `GPTPROTO_KEY`；`gpt-*` 的 `max_tokens` 改成 `max_completion_tokens` — `cloudflare-worker` 分支 `packages/worker/src/index.js`
+
 ## 2026-12-09 · 天玑 v2.50（坏 JSON 自动再问）
 
 - [修正] 自研模型偶尔回坏 JSON（测试台 24 部里 2 部在分场停住）：新增 `yqJSON`，解析失败再问，最多 3 次；12 处 `parseJSON(await yqChat(...))` 改用它 — `packages/web/site-template.html`
