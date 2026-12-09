@@ -164,8 +164,10 @@ export default {
       // 用户关掉网页或断线（不论在等上游还是串流中）：Cloudflare 很快会停掉这次执行，所以在断线当下就结算
       req.signal.addEventListener('abort', () => { ac.abort('client'); if (rd) rd.cancel('client gone').catch(() => {}); ctx.waitUntil(settle(false, 499)); }, { once: true });
       try {
-        r = await fetch(env.YQ_BASE + sub, { method: req.method, body: bodyText, signal: ac.signal,
-          headers: { 'Authorization': 'Bearer ' + env.YQ_KEY, 'Content-Type': 'application/json' } });
+        // 内容组自研模型（yinye-*）在另一个上游；计点、退点、记录照旧
+        const own = /^yinye-/.test(model);
+        r = await fetch((own ? env.QWEN_BASE : env.YQ_BASE) + sub, { method: req.method, body: bodyText, signal: ac.signal,
+          headers: { 'Authorization': 'Bearer ' + (own ? env.QWEN_KEY : env.YQ_KEY), 'Content-Type': 'application/json' } });
         status = r.status;
       } catch (e) { status = ac.signal.aborted ? 504 : 502; }
       clearTimeout(timer);
