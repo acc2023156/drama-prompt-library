@@ -49,6 +49,17 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · 天玑 v2.44（红线三修与测试台）
+
+星落 12-08 专家模式测试反馈的三处，`packages/web/site-template.html`：
+
+- [新增] `YQ_BODY`、`yqBody`：配对以「女女」「男男」开头且尺度不是点到为止，`yqRules` 后面接一段身体写法；`yqStripEcho` 一并清掉回显。
+- [修正] `yqAdvice`：先用 `YQ_YES` 去掉「别停／不要停下／求你不要放开」，不自愿字眼只查 `sxHeatOf>=1` 的场次。
+- [新增] `yqConsent`：`sxHeatOf>=2` 的场次在第一个 `SC_HOT` 前没有 `YQ_OK`（回吻、点头、可以吗、「要」等），给一条建议，最多 4 条。
+- [修正] `yqDrive`：`yqDedupe` 把整集删光时保留 `yqClean` 原文，避免空集无限重写扣点。
+- [新增] 测试台 `#/bench`（`viewBench`、`benchCreate`、`benchTick`、`benchScore`、`benchJudge`、`benchSummary`）：6 个内置故事 × 4 个对照组（A 现行、B 关身体规则、C 加可拍性与常识、D 写作 V4.1），程序指标加按 v2.1 的盲评；作品带 `bench` 旗标，`liveWorks` 不列出。对照用的开关 `W.benchOff`／`W.benchOn` 接在 `yqEpPrompt`、`yqBatchPrompt`、`yqBody`。
+- [修改] `TJ_VER` v2.44，`TJ_LOG`、`TJ_DAILY` 各加一条。
+
 ## 2026-12-08 · 天玑 v2.43（上手指南：精品剧）
 
 - [新增] `packages/web/guide/video/tianji-premium.mp4`（720×1280、30fps、28 秒，配乐沿用分镜图影片）与封面 `.jpg`：本机站用无头 Chrome 以《十景缎》实拍精品剧分页、作品卡、单集分钟、集数、写作模型、读小说进度、全剧季纲（季名为示意），ffmpeg 交叉淡入合成。
