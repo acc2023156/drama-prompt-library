@@ -5447,7 +5447,7 @@ function viewBench(){
   const draw=()=>{
     const ws=benchWorks(), sum=benchSummary(ws), busy=ws.filter(benchBusy).length, done=ws.filter(w=>w.gen.status==='done').length, bad=ws.filter(w=>w.gen.status==='error').length;
     const ck=(k,val,on,label)=>`<label style="margin-right:14px;white-space:nowrap"><input type="checkbox" data-${k}="${val}" ${on?'checked':''}> ${esc(label)}</label>`;
-    v.innerHTML=`${backBar('#/script')}<div class="sec-head" style="margin-top:56px"><h2>测试台</h2><span class="meta">${ws.length} 部 · 写完 ${done} · 在写 ${busy} · 失败 ${bad}</span></div>
+    v.innerHTML=`${backBar('#/script')}<div class="sec-head" style="margin-top:56px"><h2>测试台</h2><span class="meta">${ws.length} 部 · 写完 ${done} · 在写 ${ws.filter(w=>benchBusy(w)&&yqRun[w.id]).length} · 排队 ${ws.filter(w=>benchBusy(w)&&!yqRun[w.id]).length} · 失败 ${bad}</span></div>
     <p class="meta" style="margin:6px 0 14px">同一批故事只差一个变量，写完自动打分。<b>这一页开着才会写</b>；使用账号的积分（每部约 ${cfg.eps} 集），盲评每部再多问一次模型。测试作品不出现在作品列表。</p>
     ${benchOverview(ws, cfg.lim)}${benchSpeed()}
     <section class="step" style="padding:16px 18px"><h3 style="margin-bottom:8px">新的一轮</h3>
