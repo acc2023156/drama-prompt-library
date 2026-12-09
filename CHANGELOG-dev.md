@@ -49,6 +49,10 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · Worker：结构模型最多等 220 秒
+
+- [修正] 结构模型（Claude Sonnet 5.5）长输出常超过 90 秒才开始回，被 Worker 切断（测试台 30 分钟内 16/109 次）后改问较慢的自研模型：`gp:` 且 `stream:true` 时 Worker 先回网页串流、每 15 秒送 `: ping`，上游最多等 220 秒，回了再接上；失败送 `data: {"error":…}` 不送 `[DONE]`，网页照常重试。实测第一个字 91 秒、全程 118 秒成功 — `cloudflare-worker` 分支 `packages/worker/src/index.js`
+
 ## 2026-12-09 · 天玑 v2.54（测试台耗时只算在等模型）
 
 - [修正] 每集平均、每部耗时原本用 `t1-t0`，把页面关掉与排队的时间也算进去（显示每集 22 分）：`yqOnce` 每次调用把耗时累加到 `gen.act`，`benchStage`、`benchOverview`、`benchScore` 改用它 — `packages/web/site-template.html`
