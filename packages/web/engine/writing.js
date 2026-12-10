@@ -250,7 +250,8 @@ async function yqReadStream(r, ac, slowMs, onTxt, onQ){
   // 超过 100 秒没有新字（上游的保活 PING 不算）或整段超过 15 分钟就放弃重试
   const rd=r.body.getReader(), dec=new TextDecoder(); let buf='', out='', ended=false, idle, fin='';
   const arm=ms=>{ clearTimeout(idle); idle=setTimeout(()=>ac.abort(), ms||100000); }, cap=setTimeout(()=>ac.abort(), 15*60000);
-  let slow=false, inQ=false; const slowArm=()=>slowMs?setTimeout(()=>{ if(!out){ slow=true; ac.abort(); } }, slowMs):null; let sl=slowArm();
+  /* 「太慢」＝轮到之后 slowMs 内连思考都没有（模型卡住）。在思考不算慢：12-10 实测新版一集先想 77 秒，忙时会超过 150 秒，以前会被误判、整页 10 分钟改用旧版 */
+  let slow=false, inQ=false, alive=false; const slowArm=()=>slowMs?setTimeout(()=>{ if(!out&&!alive){ slow=true; ac.abort(); } }, slowMs):null; let sl=slowArm();
   try{ arm(240000);
     for(;;){ const {done,value}=await rd.read(); if(done) break;
       buf+=dec.decode(value,{stream:true}); const lines=buf.split('\n'); buf=lines.pop();
@@ -261,7 +262,7 @@ async function yqReadStream(r, ac, slowMs, onTxt, onQ){
         if(inQ&&s.startsWith(':')){ arm(240000); continue; }
         if(!s.startsWith('data:')) continue; const d=s.slice(5).trim();
         if(d==='[DONE]'){ ended=true; continue; }
-        try{ const c=(JSON.parse(d).choices||[])[0]||{}, t=(c.delta&&c.delta.content)||''; if(t||(c.delta&&(c.delta.reasoning_content||c.delta.reasoning))) arm(); out+=t; if(t&&onTxt) onTxt(out); if(c.finish_reason){ ended=true; fin=c.finish_reason; } }catch(e){} } } }
+        try{ const c=(JSON.parse(d).choices||[])[0]||{}, t=(c.delta&&c.delta.content)||''; if(t||(c.delta&&(c.delta.reasoning_content||c.delta.reasoning))){ arm(); alive=true; } out+=t; if(t&&onTxt) onTxt(out); if(c.finish_reason){ ended=true; fin=c.finish_reason; } }catch(e){} } } }
   catch(e){ throw Object.assign(new Error(slow?'自研新版太慢':'串流中断'),{retry:true, slow}); }
   finally{ clearTimeout(idle); clearTimeout(cap); clearTimeout(sl); }
   if(!ended) throw Object.assign(new Error('串流中断'),{retry:true});
