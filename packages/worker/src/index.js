@@ -161,7 +161,10 @@ export default {
       if (!ok) return json({ error: 'not found' }, 404, h);
       // 上游 90 秒还没回就放弃（Cloudflare 约 100 秒会硬切），失败一律退点并记录，让网页自动重试
       const bodyText = req.method === 'POST' ? await req.text() : undefined;
-      let model = ''; try { model = JSON.parse(bodyText || '{}').model || ''; } catch {}
+      // 请求内容只解析一次：长提示词解析很吃运算时间（免费方案每次只有约 10 毫秒）
+      let model = '', bodyObj = null; try { bodyObj = JSON.parse(bodyText || '{}'); model = bodyObj.model || ''; } catch {}
+      // 换模型名用字串替换，不重新序列化整个请求
+      const swapModel = (txt, from, to) => { const k = '"model":' + JSON.stringify(from), i = txt.indexOf(k); return i < 0 ? null : txt.slice(0, i) + '"model":' + JSON.stringify(to) + txt.slice(i + k.length); };
       // 外部对照模型（or:）只给测试帐号（积分不限）与通行码，免得一般用户用掉外部额度
       if (model.startsWith('or:') && !trusted && left !== null) { if (chargedUid) await refund(env, chargedUid, 1, '对照模型限测试帐号').catch(() => {}); return json({ error: 'testers only' }, 403, h); }
       const t0 = Date.now(), ac = new AbortController(), timer = setTimeout(() => ac.abort('timeout'), 90000);
@@ -181,13 +184,15 @@ export default {
         // 对照组：or:<模型名> 转给 OpenRouter（OpenAI 格式，金钥在 OPENROUTER_KEY），走法同 gp:
         const own = /^(yinye|qwen38)-/.test(model), or = model.startsWith('or:'), gp = model.startsWith('gp:') || or;
         let send = bodyText;
-        if (gp) { const b = JSON.parse(bodyText); b.model = model === 'or:ref' ? (env.OR_REF_MODEL || 'x-ai/grok-4.7') : model.slice(3);   // or:ref＝测试台对照模型，网页只送代号
+        if (gp) { const to = model === 'or:ref' ? (env.OR_REF_MODEL || 'x-ai/grok-4.7') : model.slice(3);
+          const quick = !/^(gpt-|o\d)/.test(to) && swapModel(bodyText, model, to);
+          if (quick) send = quick; else { const b = JSON.parse(bodyText); b.model = to;   // or:ref＝测试台对照模型，网页只送代号
           if (/^(gpt-|o\d)/.test(b.model) && b.max_tokens) { b.max_completion_tokens = b.max_tokens; delete b.max_tokens; delete b.temperature; }
-          send = JSON.stringify(b); }
+          send = JSON.stringify(b); } }
         const base = or ? 'https://openrouter.ai/api' : gp ? (env.GPTPROTO_BASE || 'https://gptproto.com/v1').replace(/\/v1$/, '') : own ? env.QWEN_BASE : env.YQ_BASE;
         const key = or ? env.OPENROUTER_KEY : gp ? env.GPTPROTO_KEY : own ? env.QWEN_KEY : env.YQ_KEY;
         // 结构模型长输出可能超过 90 秒才开始回：先回网页一个串流，每 15 秒送保活注解，最多等 120 秒（成功的实测最慢 81 秒，等更久的多半是卡住）；上游回了再接上
-        let wantStream = false; try { wantStream = !!JSON.parse(send || '{}').stream; } catch {}
+        const wantStream = !!(bodyObj && bodyObj.stream);
         // 自研新版：先排队拿名额再送上游。先回网页一个串流，排队时送「: queue 前面几个」，轮到了送「: go」
         if (env.GATE && model === GATED && wantStream && req.method === 'POST') {
           clearTimeout(timer);
@@ -204,7 +209,7 @@ export default {
               for (;;) {
                 if (alt && last >= 0 && Date.now() - tq > ALT_MS) {
                   await ask('leave').catch(() => {});
-                  const b = JSON.parse(send); b.model = ALT; send = JSON.stringify(b); model = ALT; rerouted = true;
+                  send = swapModel(send, model, ALT) || send; model = ALT; rerouted = true;
                   await w.write(enc.encode(`: alt ${ALT}\n\n`)); break;
                 }
                 const g = await (await ask('enter', last >= 0)).json();   // 第一次马上回位置，之后才等
