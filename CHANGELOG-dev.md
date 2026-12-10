@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-10（v2.78，只在 tianji 分支；Worker 在 cloudflare-worker 分支）
+
+- [新增] 测试台第 9 组「提速版·对照模型写稿」：writer=`or:ref`，其余同第 5 组。Worker 把 `or:*` 转给 OpenRouter（金钥在 secret `OPENROUTER_KEY`），`or:ref` 对应 `OR_REF_MODEL`（默认 x-ai/grok-4.7）；网页只送代号、显示「对照模型」。`writerOf` 接受 `or:` 开头的 writer（不进写作选单）。
+
 ## 2026-12-10（v2.77，只在 tianji 分支）
 
 - [修正] `yqChat` 自研新版失败的处理：以前任何一次可重试的错误都设 `yqSlowUntil`，整页 10 分钟改用旧版。v2.76 第二轮 A/B 只因一次精简「空白回应：思考用完额度」（思考 295 秒），约 4 成写稿落到旧版，该轮作废。现在：思考用完额度 → 这一次加 `noThink` 马上重试；`e.slow`（完全没回应）才整页切换；其他错误先重试新版，连两次才这一次改叫旧版。

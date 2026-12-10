@@ -44,7 +44,8 @@ const YQ_HOT='yinye-v4';
 /* 写作模型（测试开关）：默认＝点到为止／正常用 sealion、高尺度用 gemma；可改成 V4 比较。只换逐集写稿这一步，读小说、策划、大纲仍是 YQ_PLAN */
 /* 本周只比两版内容组自研模型；没选就用新版 */
 const YQ_WRITERS=[['yinye-v4','自研模型新版'],['qwen38-adult','自研模型旧版']];
-const writerOf=W=>W&&W.writer&&YQ_WRITERS.some(([v])=>v===W.writer)?W.writer:(heatOf(W||{})==='高尺度'?YQ_HOT:YQ_WRITE);
+/* or:<模型名>：测试台对照组（后台转给外部模型），不出现在写作选单 */
+const writerOf=W=>W&&W.writer&&(YQ_WRITERS.some(([v])=>v===W.writer)||/^or:/.test(W.writer))?W.writer:(heatOf(W||{})==='高尺度'?YQ_HOT:YQ_WRITE);
 /* 独家点子＝作者的硬要求：带进策划、分场、每一批写稿与自检；跟通用要求冲突时以作者为准，底线除外 */
 /* 人名：短剧模型老用同一批姓名，这里每次随机给几个姓当参考，再列出要避开的熟名 */
 const YQ_SURN='温宋许程唐韩姜方秦白夏安孟谢段骆庄简宁祁裴闻岑钟章邵俞汤柯戴卢葛严申尹杭喻曲姚卓涂向麦楚戚蒋薛魏贺罗梁袁邹余乔';
