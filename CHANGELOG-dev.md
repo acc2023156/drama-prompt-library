@@ -6,6 +6,16 @@
 
 ---
 
+## 2026-12-10（后台化第 1 阶段 1-b，只在 tianji 分支）
+
+写作引擎离开网页也能跑。
+
+- [新增] `packages/web/engine/shared.js`：引擎与画面共用的纯函数（从模板搬出；建置时贴在 `/*__ENGINE_SHARED__*/`）。
+- [调整] `engine/writing.js` 只透过 `TJ_HOST` 碰外界：getWork、save、logCall、request、needLogin、noPoints、points、hasPoints、novelText、liveText、refresh、firstEpisode。`updateGen` 23 处改成 `TJ_HOST.save`。
+- [新增] 模板里的网页版 `TJ_HOST`（行为与搬之前相同）。
+- [新增] `engine/node-host.mjs`（`loadEngine`、`upstreamRequest`、`memoryStore`）与 `engine/test-node.mjs`（`node packages/web/engine/test-node.mjs`）。
+- 验证：Node 假模型跑完 6 集；本机网页假模型回归（6 页无错误、整部写完、401／402 处理）。
+
 ## 2026-12-10（后台化第 1 阶段 1-a，只在 tianji 分支；网页没有变化）
 
 - [调整] 写作引擎（`YQ_SELF` 到 `yqDrive`，852 行）搬到 `packages/web/engine/writing.js`，模板原处改成 `/*__ENGINE__*/`，`build.py site` 建置时贴回。建置结果搬移前后 sha256 相同。

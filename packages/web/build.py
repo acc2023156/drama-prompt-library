@@ -233,7 +233,9 @@ def build_site():
     blob = json.dumps(site_data(), ensure_ascii=False).replace("</", "<\\/")
     html = read(HERE / "site-template.html").replace("/*__DATA__*/null", blob)
     # 写作引擎（后台化第 1 阶段）：原样贴回模板原处，产出的网页跟搬出来之前逐字一样
-    html = html.replace("/*__ENGINE__*/\n", read(HERE / "engine" / "writing.js"), 1)
+    for ph, fn in (("/*__ENGINE_SHARED__*/\n", "shared.js"), ("/*__ENGINE__*/\n", "writing.js")):
+        assert html.count(ph) == 1, ph
+        html = html.replace(ph, read(HERE / "engine" / fn), 1)
     # 后端地址从环境变量 TIANJI_API_BASE 取（不写进代码）；留空则网页与后端同源
     api_base = os.environ.get("TIANJI_API_BASE", "").strip().rstrip("/")
     html = html.replace("/*__API_BASE__*/''", json.dumps(api_base).replace("</", "<\\/"))

@@ -1,3 +1,7 @@
+/* 写作引擎（后台化 1-b）：只透过 TJ_HOST 碰外界——
+   getWork(wid)、save(wid, patch)、logCall(e)、request(body, signal)、needLogin()、noPoints()、points(n)、
+   hasPoints()、novelText(id)、liveText(wid, text)、refresh(wid)、firstEpisode()。
+   网页版的 TJ_HOST 在 site-template.html；Node 版见 engine/node-host.mjs */
 /* 策划、大纲、审稿用内容组自研模型；测试台盲评固定用原本的模型，分数才能跟之前比 */
 /* 双模型：结构类步骤（策划、大纲、分场、审稿、场记）交给外部模型 YQ_GP；成人文（逐集写稿、改写）只用内容组自研模型。外部模型拒答或出错就改问自研模型 */
 const YQ_SELF='yinye-v4', YQ_GP='gp:claude-sonnet-5-5';
@@ -258,29 +262,28 @@ async function yqReadStream(r, ac, slowMs, onTxt){
 const yqLive={};
 /* 写稿时边写边显示：进度条下方只放最后几行 */
 const yqLiveTxt=wid=>{ let last=0; return out=>{ const now=Date.now(); if(now-last<250) return; last=now;
-  const el=document.getElementById('gLive'); if(!el||el.dataset.w!==wid) return; el.textContent=String(out).replace(/<think>[\s\S]*?(<\/think>|$)/g,'').trim().split('\n').slice(-3).join('\n'); }; };
-function apiLogAdd(e){ const L=store('apiLog')||[]; L.push(e); store('apiLog', L.slice(-400)); }
+  TJ_HOST.liveText(wid, String(out).replace(/<think>[\s\S]*?(<\/think>|$)/g,'').trim().split('\n').slice(-3).join('\n')); }; };
+function apiLogAdd(e){ TJ_HOST.logCall(e); }
 async function yqOnce(model, content, max_tokens, opts){
   const wid=opts&&opts.wid, st=(opts&&opts.step)||'', t0=Date.now(); if(wid) yqLive[wid]={m:model, t0, s:st};
   try{ const t=await yqOnce0(model, content, max_tokens, wid&&st==='写稿'?yqLiveTxt(wid):null); apiLogAdd({t:t0, m:model, ms:Date.now()-t0, ok:1, n:t.length, w:wid||'', s:st}); return t; }
   catch(e){ apiLogAdd({t:t0, m:model, ms:Date.now()-t0, ok:0, e:String(e.message||'').slice(0,40), w:wid||'', s:st}); throw e; }
   finally{ if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) delete yqLive[wid];
-    if(wid){ const x=((store('works')||[]).find(v=>v.id===wid)||{}).gen; if(x){ const ms=Date.now()-t0, up={act:(x.act||0)+ms};
+    if(wid){ const x=(TJ_HOST.getWork(wid)||{}).gen; if(x){ const ms=Date.now()-t0, up={act:(x.act||0)+ms};
       if(st){ up.tm={...(x.tm||{})}; up.tm[st]=(up.tm[st]||0)+ms; up.tmN={...(x.tmN||{})}; up.tmN[st]=(up.tmN[st]||0)+1; }
-      updateGen(wid,up); } } }
+      TJ_HOST.save(wid,up); } } }
 }
 async function yqOnce0(model, content, max_tokens, onTxt){
-  const A=authGet(), ac=new AbortController();
+  const ac=new AbortController();
   const hdr=setTimeout(()=>ac.abort(), 120000);
-  let r; try{ r=await fetch(TJ_API+'/yq/v1/chat/completions',{method:'POST', signal:ac.signal, headers:{'X-Tianji-Code':tjCode()||'','Content-Type':'application/json',...(A?{'Authorization':'Bearer '+A.token}:{})},
-    body:JSON.stringify({model, messages:[{role:'user',content}], max_tokens:yqTok(model, max_tokens||3000), temperature:0.8, ...(YQ_STREAM?{stream:true}:{})})}); }
+  let r; try{ r=await TJ_HOST.request({model, messages:[{role:'user',content}], max_tokens:yqTok(model, max_tokens||3000), temperature:0.8, ...(YQ_STREAM?{stream:true}:{})}, ac.signal); }
   catch(e){ throw Object.assign(new Error('网路中断'),{retry:true}); }
   finally{ clearTimeout(hdr); }
-  const left=r.headers.get('X-Points'); if(left!==null&&A){ A.user.points=+left; authSet(A); }
+  const left=r.headers.get('X-Points'); if(left!==null) TJ_HOST.points(+left);
   const sse=r.ok && /event-stream/.test(r.headers.get('Content-Type')||'');
   const j=sse?{}:await r.json().catch(()=>({}));
-  if(r.status===401){ authSet(null); openLogin(); throw new Error('请先登录'); }
-  if(r.status===402){ toast('今天的积分用完了，明天 0 点补满'); throw new Error('积分不足'); }
+  if(r.status===401){ TJ_HOST.needLogin(); throw new Error('请先登录'); }
+  if(r.status===402){ TJ_HOST.noPoints(); throw new Error('积分不足'); }
   if(!r.ok) throw Object.assign(new Error((j.error&&(j.error.message||j.error))||('HTTP '+r.status)),{retry:r.status===429||r.status>=500});
   const raw=sse?await yqReadStream(r, ac, model===YQ_SELF?YQ_SLOW:0, onTxt):(((j.choices||[])[0]||{}).message?.content||'');
   const txt=String(raw).replace(/<think>[\s\S]*?<\/think>/g,'').trim();
@@ -759,43 +762,40 @@ async function yqJSON(model, content, max_tokens, opts){
     const t=await yqChat(m, content, max_tokens, opts); try{ return parseJSON(t); }catch(e){ if(k>=2) throw Object.assign(new Error('模型回的格式不对（试了 3 次）'),{cause:e}); } }
 }
 const yqRun={};
-function yqRefresh(wid){
-  const m=location.hash.match(/^#\/script\/v\/([^/]+)\/?(\w+)?/); if(!m||m[1]!==wid) return;
-  const y=scrollY; try{ viewVibeScript(wid, m[2]); }catch(e){ console.warn('refresh', e); } scrollTo(0,y);
-}
+function yqRefresh(wid){ TJ_HOST.refresh(wid); }
 const yqAuto={};
 async function yqDrive(wid){
   if(yqRun[wid]) return; yqRun[wid]=1;
-  const cur=()=>(store('works')||[]).find(x=>x.id===wid);
+  const cur=()=>TJ_HOST.getWork(wid);
   try{
-    let w=cur(); if(!w||!w.gen) return; if(!w.gen.t0) updateGen(wid,{t0:Date.now()});
-    if(((authGet()||{}).user||{}).points===0){ await refreshMe(); if(((authGet()||{}).user||{}).points===0){ updateGen(wid,{status:'error', err:'积分不足', note:null}); yqRefresh(wid); return; } }
+    let w=cur(); if(!w||!w.gen) return; if(!w.gen.t0) TJ_HOST.save(wid,{t0:Date.now()});
+    if(!(await TJ_HOST.hasPoints())){ TJ_HOST.save(wid,{status:'error', err:'积分不足', note:null}); yqRefresh(wid); return; }
     if(!w.gen.data){
       const W=Object.assign({},WZ_DEF,w.W), n=Math.max(2,Math.min(TJ_CAP.eps,+wzEps(W)||10));
       const K=w.gen.keep||null; let card=w.gen.card||(K&&K.card)||null;
-      const opt={wid, plan:planOf(W), onFb:()=>{ const x=((store('works')||[]).find(v=>v.id===wid)||{}).gen; updateGen(wid,{fb:((x&&x.fb)||0)+1}); }, onRetry:(k,sec)=>updateGen(wid,{note:k?`云端忙线，${sec} 秒后第 ${k} 次重试…`:null})};
+      const opt={wid, plan:planOf(W), onFb:()=>{ const x=(TJ_HOST.getWork(wid)||{}).gen; TJ_HOST.save(wid,{fb:((x&&x.fb)||0)+1}); }, onRetry:(k,sec)=>TJ_HOST.save(wid,{note:k?`云端忙线，${sec} 秒后第 ${k} 次重试…`:null})};
       let N=null;
       if(isNovel(W)){ N=w.gen.novel;
-        if(hasRef(W) && (!N||!N.segs||(N.done||0)<novelBatches(N.segs,isLong(W)).length) && await nvGet(W.novelRef.id)==null)
+        if(hasRef(W) && (!N||!N.segs||(N.done||0)<novelBatches(N.segs,isLong(W)).length) && await TJ_HOST.novelText(W.novelRef.id)==null)
           throw new Error('这部小说的全文存在另一台电脑（或浏览器资料被清掉），请回原来的电脑继续，或重新汇入小说');
-        if(!N||!N.segs){ N={segs:novelSegs(novelSrc(W), nvSegSize(W)), people:[], done:0, paste:W.mode==='paste'}; updateGen(wid,{novel:N}); }
+        if(!N||!N.segs){ N={segs:novelSegs(novelSrc(W), nvSegSize(W)), people:[], done:0, paste:W.mode==='paste'}; TJ_HOST.save(wid,{novel:N}); }
         const B=novelBatches(N.segs, isLong(W));
         for(let b=N.done||0;b<B.length;b++){
-          updateGen(wid,{note:`读${W.mode==='paste'?'剧本':'小说'}：第 ${b+1}/${B.length} 批（共 ${N.segs.length} 段）`}); yqRefresh(wid);
+          TJ_HOST.save(wid,{note:`读${W.mode==='paste'?'剧本':'小说'}：第 ${b+1}/${B.length} 批（共 ${N.segs.length} 段）`}); yqRefresh(wid);
           const ask=()=>yqChat(YQ_PLAN, novelSumPrompt(W,N,B[b]), Math.min(8000,B[b].length*160+1200), opt);
           const j=novelSumParse(await ask())||novelSumParse(await ask());
           if(!j) throw new Error(`读小说第 ${b+1} 批：模型回的格式不对（重问一次也一样）`);
           (j.segs||[]).forEach(x=>{ const k=Math.round(+x.n)-1; if(B[b].includes(k)) N.segs[k].sum=String(x.sum||'').trim(); });
           (j.people||[]).forEach(p=>{ if(p&&p.name) N.people.push({name:String(p.name).trim(), role:String(p.role||''), brief:String(p.brief||'')}); });
-          N.done=b+1; updateGen(wid,{novel:N, note:null});
+          N.done=b+1; TJ_HOST.save(wid,{novel:N, note:null});
         }
         if(isLong(W)){ let SS=w.gen.seasons;
-          if(!SS){ updateGen(wid,{note:'读完了，正在排全剧季纲…'}); yqRefresh(wid);
-            SS=novelFixSeasons((await yqJSON(YQ_PLAN, novelSeasonPrompt(W,N), 6000, opt)).seasons, N.segs.length); updateGen(wid,{seasons:SS, note:null}); }
+          if(!SS){ TJ_HOST.save(wid,{note:'读完了，正在排全剧季纲…'}); yqRefresh(wid);
+            SS=novelFixSeasons((await yqJSON(YQ_PLAN, novelSeasonPrompt(W,N), 6000, opt)).seasons, N.segs.length); TJ_HOST.save(wid,{seasons:SS, note:null}); }
           const k=Math.max(0,Math.min(SS.length-1, +W.season||0));
           N={...N, range:SS[k].src.slice(), season:{k, S:SS.length, list:SS}, prev:w.gen.prevCast||[]}; }
         yqRefresh(wid); }
-      if((depthOf(W)==='重度'||N) && !card){ card=(await yqJSON(YQ_PLAN, yqCardPrompt(W,n,N), 6000, opt)); updateGen(wid,{card}); yqRefresh(wid); }
+      if((depthOf(W)==='重度'||N) && !card){ card=(await yqJSON(YQ_PLAN, yqCardPrompt(W,n,N), 6000, opt)); TJ_HOST.save(wid,{card}); yqRefresh(wid); }
       const pl=(await yqJSON(YQ_PLAN, yqPlanPrompt(W,n,card,K,N), 8000, opt));
       const outline=(pl.episodes||[]).slice(0,n).map((e,i)=>({title:e.title||`第${i+1}集`, event:e.event||'', hook:e.hook||'', must:e.must||'', love:String(e.love||'').trim(), src:e.src, body:[e.event, e.hook?`钩子：${e.hook}`:''].filter(Boolean).join('\n\n')}));
       if(!outline.length) throw new Error('outline empty');
@@ -810,21 +810,21 @@ async function yqDrive(wid){
         rels:(Array.isArray(pl.rels)?pl.rels:[]).filter(r=>r&&r.a&&r.b).map(r=>({a:String(r.a).trim(), b:String(r.b).trim(), t:String(r.t||'').slice(0,8), foe:!!r.foe})),
         cast:castSrc.filter(c=>c&&c.name).map(c=>({name:String(c.name).trim(), role:String(c.role||'配角'), bio:`${c.age?c.age+' 岁，':''}${c.bio||''}`, look:c.look||''}))};
       if(K){ if(K.title) data.title=K.title; data.cast=K.cast; if((K.rels||[]).length) data.rels=K.rels; }
-      updateGen(wid,{status:'writing', data, keep:null}); yqRefresh(wid);
+      TJ_HOST.save(wid,{status:'writing', data, keep:null}); yqRefresh(wid);
     }
     let logP=null, nextDraft=null;
     for(;;){
       w=cur(); if(!w||!w.gen||w.gen.status!=='writing'||!w.gen.data) break;
       const d=w.gen.data, i=d.outline.findIndex((_,k)=>!d.eps[k]);
-      if(i<0){ if(d.remake&&d.remake.src){ delete d.remake.src; updateGen(wid,{data:d}); } updateGen(wid,{status:'done', t1:Date.now()}); yqRefresh(wid);
+      if(i<0){ if(d.remake&&d.remake.src){ delete d.remake.src; TJ_HOST.save(wid,{data:d}); } TJ_HOST.save(wid,{status:'done', t1:Date.now()}); yqRefresh(wid);
         /* 最后一集的场记本：标完成后才存，不让用户多等 */
-        if(logP) logP.then(r=>{ const x=cur(), dd=x&&x.gen&&x.gen.data; if(!r||!dd||(dd.logs||[])[r.i]) return; (dd.logs=dd.logs||[])[r.i]=r.L; updateGen(wid,{data:dd}); });
+        if(logP) logP.then(r=>{ const x=cur(), dd=x&&x.gen&&x.gen.data; if(!r||!dd||(dd.logs||[])[r.i]) return; (dd.logs=dd.logs||[])[r.i]=r.L; TJ_HOST.save(wid,{data:dd}); });
         logP=null; break; }
       const Wx=Object.assign({},WZ_DEF,w.W);
       const draftP=nextDraft&&nextDraft.i===i?nextDraft.p:null; nextDraft=null;
       const remake=!!(d.remake&&d.remake.src&&d.remake.src[i]);
-      const onFb=()=>{ const x=((store('works')||[]).find(v=>v.id===wid)||{}).gen; updateGen(wid,{fb:((x&&x.fb)||0)+1}); };
-      const onRetry=(n,sec)=>{ updateGen(wid,{note:n?`云端忙线，${sec} 秒后第 ${n} 次重试…`:null}); yqRefresh(wid); };
+      const onFb=()=>{ const x=(TJ_HOST.getWork(wid)||{}).gen; TJ_HOST.save(wid,{fb:((x&&x.fb)||0)+1}); };
+      const onRetry=(n,sec)=>{ TJ_HOST.save(wid,{note:n?`云端忙线，${sec} 秒后第 ${n} 次重试…`:null}); yqRefresh(wid); };
       const onDraft=YQ_PIPE&&!Wx.noPipe&&!remake?t=>{ const j=i+1; if(j>=d.outline.length||d.eps[j]||(d.remake&&d.remake.src&&d.remake.src[j])) return;
         const d2={...d, eps:d.eps.slice()}; d2.eps[i]=yqTidy(t);
         nextDraft={i:j, p:yqDraft(d2, Wx, j, {wid, plan:planOf(Wx), onFb, onRetry, step:'写稿'})}; nextDraft.p.catch(()=>{}); }:null;
@@ -833,20 +833,20 @@ async function yqDrive(wid){
       /* 上一集的场记本还在算：先开写这一集，审稿前再等它（写稿先用前一版场记本） */
       const logReady=logP?logP.then(r=>{ if(r&&!(d.logs||[])[r.i]) (d.logs=d.logs||[])[r.i]=r.L; }):null; logP=null;
       const [txt, fixedN]=await (remake?yqRemakeEpisode:yqWriteEpisode)(d, Wx, i, {
-        wid, logReady, draftP, onDraft, save:()=>updateGen(wid,{data:d}), onFb, onRetry });
+        wid, logReady, draftP, onDraft, save:()=>TJ_HOST.save(wid,{data:d}), onFb, onRetry });
       /* 去重把整集删光时保留原文，否则这集一直是空的、会无限重写扣点 */
-      { const c=yqClean(txt), dd=yqDedupe(c, d.eps[i-1]); d.eps[i]=dd.trim()?dd:c; } (d.fixed=d.fixed||[])[i]=fixedN; (d.advice=d.advice||[])[i]=yqAdvice(d.eps[i]); yqAuto[wid]=0; updateGen(wid,{data:d, note:null}); yqRefresh(wid);
-      if(i===0) yqFirstBonus();
-      if(logReady){ await logReady; updateGen(wid,{data:d}); }
+      { const c=yqClean(txt), dd=yqDedupe(c, d.eps[i-1]); d.eps[i]=dd.trim()?dd:c; } (d.fixed=d.fixed||[])[i]=fixedN; (d.advice=d.advice||[])[i]=yqAdvice(d.eps[i]); yqAuto[wid]=0; TJ_HOST.save(wid,{data:d, note:null}); yqRefresh(wid);
+      if(i===0) TJ_HOST.firstEpisode();
+      if(logReady){ await logReady; TJ_HOST.save(wid,{data:d}); }
       logP=yqLogCompute(d, i, {wid, plan:planOf(Wx), step:'场记本'});
       continue;
       const w2=cur(); if(!w2||!w2.gen||!w2.gen.data) break;
-      w2.gen.data.eps[i]=txt; (w2.gen.data.fixed=w2.gen.data.fixed||[])[i]=fixedN; updateGen(wid,{data:w2.gen.data}); yqRefresh(wid);
+      w2.gen.data.eps[i]=txt; (w2.gen.data.fixed=w2.gen.data.fixed||[])[i]=fixedN; TJ_HOST.save(wid,{data:w2.gen.data}); yqRefresh(wid);
     }
   }catch(e){
     const n=(yqAuto[wid]||0)+1;
-    if(e.retry && n<=3){ yqAuto[wid]=n; updateGen(wid,{note:`连线中断，1 分钟后自动接着写（第 ${n} 次）…`}); yqRefresh(wid);
+    if(e.retry && n<=3){ yqAuto[wid]=n; TJ_HOST.save(wid,{note:`连线中断，1 分钟后自动接着写（第 ${n} 次）…`}); yqRefresh(wid);
       setTimeout(()=>{ const w=cur(); if(w&&w.gen&&/^(outline|writing)$/.test(w.gen.status)) yqDrive(wid); }, 60000); }
-    else { yqAuto[wid]=0; updateGen(wid,{status:'error', err:String(e.message||e), note:null}); yqRefresh(wid); } }
+    else { yqAuto[wid]=0; TJ_HOST.save(wid,{status:'error', err:String(e.message||e), note:null}); yqRefresh(wid); } }
   finally{ delete yqRun[wid]; }
 }
