@@ -261,6 +261,8 @@ async function yqReadStream(r, ac, slowMs, onTxt, onQ){
         if(s===': go'){ if(inQ){ inQ=false; sl=slowArm(); arm(240000); if(onQ) onQ(null); } continue; }
         if(s.startsWith(': alt ')){ inQ=false; clearTimeout(sl); arm(240000); if(onQ) onQ(null, s.slice(6).trim()); continue; }
         if(inQ&&s.startsWith(':')){ arm(240000); continue; }
+        /* 对照模型思考时不吐思考文字，只送「: OPENROUTER PROCESSING」：当成还在动（整段仍有 15 分钟上限） */
+        if(s.startsWith(': OPENROUTER')){ arm(); alive=true; continue; }
         if(!s.startsWith('data:')) continue; const d=s.slice(5).trim();
         if(d==='[DONE]'){ ended=true; continue; }
         try{ const c=(JSON.parse(d).choices||[])[0]||{}, t=(c.delta&&c.delta.content)||''; if(t||(c.delta&&(c.delta.reasoning_content||c.delta.reasoning))){ arm(); alive=true; } out+=t; if(t&&onTxt) onTxt(out); if(c.finish_reason){ ended=true; fin=c.finish_reason; } }catch(e){} } } }
