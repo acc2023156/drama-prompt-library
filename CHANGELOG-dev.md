@@ -6,6 +6,13 @@
 
 ---
 
+## 2026-12-10（天玑 v2.67，只在 tianji 分支与测试站）
+
+提速第五步（体感）：写稿边写边显示。
+
+- [新增] 作品页进度条下 `#gLive`（`.gen-live`，空的时候不显示），只放正在写的最后 3 行。
+- [新增] `yqReadStream(r, ac, slowMs, onTxt)`、`yqOnce0(model, content, max_tokens, onTxt)`；`yqOnce` 在步骤为「写稿」时传 `yqLiveTxt(wid)`（每 250 毫秒最多更新一次）。
+
 ## 2026-12-10（天玑 v2.66，只在 tianji 分支与测试站）
 
 提速第二步：两集同时写。只用在 1～2 分钟一集（`wzMins<3`）的路径，改编（remake）不用。
