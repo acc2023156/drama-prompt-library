@@ -236,7 +236,8 @@ export default {
         }
         if (gp && wantStream && req.method === 'POST') {
           clearTimeout(timer);
-          const { readable, writable } = new TransformStream();
+          // 用系统原生转发（不逐段过 JS）：外部模型思考很长、分段很多，JS 转发会超出免费方案的运算时间（12-10 实测 exceededCpu 切断串流）
+          const { readable, writable } = typeof IdentityTransformStream !== 'undefined' ? new IdentityTransformStream() : new TransformStream();
           const w = writable.getWriter(), enc = new TextEncoder(), ac2 = new AbortController();
           const t2 = setTimeout(() => ac2.abort("timeout"), 120000);
           req.signal.addEventListener('abort', () => ac2.abort('client'), { once: true });
