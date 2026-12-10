@@ -6,6 +6,17 @@
 
 ---
 
+## 2026-12-10（天玑 v2.56，只在 tianji 分支与测试站）
+
+作品卡角色标签体系 v2（公司版同一套改动在 MR !25）。`packages/web/site-template.html`：
+
+- [新增] `PAIR_ROLES`、`qxRoles(W)`：BL、GL 各自七个角色，男女照受众用 `QIXING`；`wcardOpts` 的角色清单改用它，作品卡下拉顺序改成配对在角色前。
+- [新增] `tagRole`、`rolePool`、`roleTags`：标签表有 `roles` 且选了角色时，`autoTags` 从角色池配标签（绿色版 人设 2＋关系 1＋套路 2；情欲加 n 2；高尺度加 n 1＋h 1）；`keepTags` 用角色池判断保留。
+- [修改] `tagKeyOf` 含角色；换角色清掉旧标签、玩法后重配；换受众或配对时，角色不在新清单就清掉。
+- [新增] `PLAY_MAX`、`playPool`、`pickPlay`、`playChips`：玩法一行（情欲 8 个、高尺度 20 个可选，按角色 `y` 预选，最多 3 个）；`yqPlay` 写进 `yqCardPrompt`、`yqPlanPrompt`。
+- [新增] 测试台 `BENCH_CASES` 加 `r-boss`、`r-dog`、`r-gl`；`BENCH_TAG` 补角色标签关键词；`BENCH_PLAY` 与 `benchScore().play`、汇总列「玩法兑现%（亲密场）」。
+- [修改] KV `JOBS`：上传 `tags:v2`（v1 题材池＋18 个角色池＋玩法），`tags:cur` 改为 2；回退把 `tags:cur` 设回 1。
+
 ## 2026-11-30（天玑 v1.3，只在 tianji 分支与测试站）
 
 外部测试报告（《雨幕中的第七张底片》A/B 测试）指出资产库串到别部作品、PRO 第 5 步文案与按钮不一致。`packages/web/site-template.html`：
