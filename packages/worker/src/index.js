@@ -162,6 +162,8 @@ export default {
       // 上游 90 秒还没回就放弃（Cloudflare 约 100 秒会硬切），失败一律退点并记录，让网页自动重试
       const bodyText = req.method === 'POST' ? await req.text() : undefined;
       let model = ''; try { model = JSON.parse(bodyText || '{}').model || ''; } catch {}
+      // 外部对照模型（or:）只给测试帐号（积分不限）与通行码，免得一般用户用掉外部额度
+      if (model.startsWith('or:') && !trusted && left !== null) { if (chargedUid) await refund(env, chargedUid, 1, '对照模型限测试帐号').catch(() => {}); return json({ error: 'testers only' }, 403, h); }
       const t0 = Date.now(), ac = new AbortController(), timer = setTimeout(() => ac.abort('timeout'), 90000);
       let r, status = 0, rd = null, settled = false;
       // 只结算一次：成功就记录；失败、逾时、用户断线一律退点并记录
