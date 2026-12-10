@@ -12,8 +12,8 @@ const YQ_STEPS=['写稿','审稿','修改','作者要求','亲密戏','精简','
 /* 自研新版太慢（150 秒还没开始写正文）、空白或逾时：马上改用自研旧版，之后 10 分钟都先用旧版，再回来试新版 */
 /* 审稿后的小修改（只回要改哪几句）交给较快的自研旧版：实测新版 25～122 秒、旧版 10～25 秒。设成 false 就回到用写稿的模型 */
 const YQ_FAST_FIX=true;
-/* 精简（删字数）也交给较快的旧版：新版遇到行数、字数上限会想 3～5 分钟（12-10 实测 168～290 秒，旧版约 15 秒） */
-const YQ_FAST_TRIM=true;
+/* 精简（删字数）留给写稿模型：v2.71 试过交给较快的旧版，但旧版几乎不删（1357 字只删到 1326），新版能删到 338。开关留着，别再打开 */
+const YQ_FAST_TRIM=false;
 const yqTrimModel=(W, writer)=>YQ_FAST_TRIM&&!W.slowTrim&&writer===YQ_SELF?YQ_BACKUP:writer;
 const YQ_BACKUP='qwen38-adult', YQ_SLOW=150000, YQ_SLOW_HOLD=10*60000; let yqSlowUntil=0;
 const planOf=W=>(W&&W.planner)||YQ_PLAN;
