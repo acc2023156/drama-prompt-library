@@ -282,7 +282,7 @@ async function yqOnce(model, content, max_tokens, opts){
   const bench=wid&&(TJ_HOST.getWork(wid)||{}).bench, prio=bench?0:/精简|场记本/.test(st)?1:2, alt=st==='场记本'||(!!bench&&!/写稿|精简/.test(st));
   let used=model;
   /* W.noThink：这部作品叫自研模型时关掉思考（12-10 实测同一集 89 秒→16 秒，思考占 77 秒）；测试台第 8 组用来比品质 */
-  const noThink=!!(wid&&/^yinye-/.test(model)&&((TJ_HOST.getWork(wid)||{}).W||{}).noThink);
+  const noThink=!!(/^yinye-/.test(model)&&((opts&&opts.noThink)||(wid&&((TJ_HOST.getWork(wid)||{}).W||{}).noThink)));
   const onQ=(n,m)=>{ if(m){ used=m; if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].m=m; } if(!wid) return; if(yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].q=n; TJ_HOST.liveText(wid, n===null?'':n?`排队中，前面还有 ${n} 个`:'排队中，马上轮到'); };
   try{ const t=await yqOnce0(model, content, max_tokens, wid&&st==='写稿'?yqLiveTxt(wid):null, prio, onQ, alt, noThink); apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:1, n:t.length, w:wid||'', s:st}); return t; }
   catch(e){ apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:0, e:String(e.message||'').slice(0,40), w:wid||'', s:st}); throw e; }
@@ -319,7 +319,12 @@ async function yqChat(model, content, max_tokens, opts){
     const m=(k===YQ_WAIT.length && model!==YQ_SELF && model!==YQ_BACKUP) ? YQ_SELF : model;
     try{ const t=await yqOnce(m, content, max_tokens, opts); if(k&&opts&&opts.onRetry) opts.onRetry(0); return t; }
     catch(e){ if(!e.retry||k>=YQ_WAIT.length) throw e;
-      if(m===YQ_SELF){ yqSlowUntil=Date.now()+YQ_SLOW_HOLD; model=YQ_BACKUP; if(opts&&opts.onFb) opts.onFb(); continue; }
+      /* 自研新版失败：思考用完额度 → 这一次关掉思考马上重试；完全没回应（太慢）→ 整页 10 分钟改用旧版；其他错误先重试新版，连两次才这一次改叫旧版。
+         以前任何一次失败都整页切旧版 10 分钟，12-10 A/B 因此约 4 成写稿落到旧版 */
+      if(m===YQ_SELF){
+        if(/思考用完/.test(e.message)&&!(opts&&opts.noThink)){ opts={...(opts||{}), noThink:true}; continue; }
+        if(e.slow){ yqSlowUntil=Date.now()+YQ_SLOW_HOLD; model=YQ_BACKUP; if(opts&&opts.onFb) opts.onFb(); continue; }
+        if(k>=1){ model=YQ_BACKUP; if(opts&&opts.onFb) opts.onFb(); continue; } }
       if(opts&&opts.onRetry) opts.onRetry(k+1, YQ_WAIT[k]); await new Promise(r=>setTimeout(r,YQ_WAIT[k]*1000)); }
   }
 }
