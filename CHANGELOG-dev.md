@@ -6,6 +6,14 @@
 
 ---
 
+## 2026-12-10（天玑 v2.60，只在 tianji 分支与测试站）
+
+压力测试实测：1 分钟、高尺度、重度思考每集串行问模型 8～10 次（单次 7～68 秒），每集 5～11 分钟；后台本身每次约 0.3 秒。
+
+- [修改] `yqDrive`：场记本改用 `yqLogCompute`（只算不存、失败回 null），写完一集就开始算、不等；下一集照常开写，`yqWriteEpisode` 的审稿前（`check`）与这集写完后再等它并存进 `d.logs`。写稿用前一版场记本，审稿与修改用最新的。
+- [修改] `yqCheckPrompt`：本集有 `must` 时多回 `mustMiss`；1～2 分钟单集的路径里，重度审稿回报都做到（`mustOk`）就跳过 `yqMustFix`。分场批次的路径不变。
+- [修改] `yqEpPrompt`：加篇幅上限（台词、△ 行数，跟 `yqTrim` 同一套公式），亲密戏也在篇幅内写完，减少触发 `yqTrim`。
+
 ## 2026-12-10（天玑 v2.59，只在 tianji 分支与测试站）
 
 - [新增] 标签表 `playPair`（`_notes/tags/roles-v2.json`）：玩法适用的配对，CP／BL／GL 可多选，没列的都能用。`build_tags_v2.py` 检查后写进 `tags-v2.json`，KV `tags:v2` 重传。
