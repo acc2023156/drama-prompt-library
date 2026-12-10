@@ -316,17 +316,19 @@ async function yqChat(model, content, max_tokens, opts){
       catch(e){ if(/登录|积分/.test(e.message)) throw e; if(/filter|policy|安全|HTTP 400/i.test(e.message)) break; } }
     if(opts&&opts.onFb) opts.onFb(); model=YQ_SELF; }
   if(model===YQ_SELF&&Date.now()<yqSlowUntil) model=YQ_BACKUP;
+  /* 对照模型（or:）断线只重试它自己，不换别的模型（不然比较会混进别的模型写的集），也多给几次 */
+  const OR=/^or:/.test(model), WAIT=OR?[5,15,30,60,60,90]:YQ_WAIT;
   for(let k=0;;k++){
-    const m=(k===YQ_WAIT.length && model!==YQ_SELF && model!==YQ_BACKUP) ? YQ_SELF : model;
+    const m=(!OR && k===WAIT.length && model!==YQ_SELF && model!==YQ_BACKUP) ? YQ_SELF : model;
     try{ const t=await yqOnce(m, content, max_tokens, opts); if(k&&opts&&opts.onRetry) opts.onRetry(0); return t; }
-    catch(e){ if(!e.retry||k>=YQ_WAIT.length) throw e;
+    catch(e){ if(!e.retry||k>=WAIT.length) throw e;
       /* 自研新版失败：思考用完额度 → 这一次关掉思考马上重试；完全没回应（太慢）→ 整页 10 分钟改用旧版；其他错误先重试新版，连两次才这一次改叫旧版。
          以前任何一次失败都整页切旧版 10 分钟，12-10 A/B 因此约 4 成写稿落到旧版 */
       if(m===YQ_SELF){
         if(/思考用完/.test(e.message)&&!(opts&&opts.noThink)){ opts={...(opts||{}), noThink:true}; continue; }
         if(e.slow){ yqSlowUntil=Date.now()+YQ_SLOW_HOLD; model=YQ_BACKUP; if(opts&&opts.onFb) opts.onFb(); continue; }
         if(k>=1){ model=YQ_BACKUP; if(opts&&opts.onFb) opts.onFb(); continue; } }
-      if(opts&&opts.onRetry) opts.onRetry(k+1, YQ_WAIT[k]); await new Promise(r=>setTimeout(r,YQ_WAIT[k]*1000)); }
+      if(opts&&opts.onRetry) opts.onRetry(k+1, WAIT[k]); await new Promise(r=>setTimeout(r,WAIT[k]*1000)); }
   }
 }
 /* 亲密戏排法：排大纲时就定好哪几集有 */
