@@ -49,6 +49,12 @@
 - [新增] 重试用完后不再直接停在「没写成」：等 1 分钟自动接着写，最多 3 轮，写好一集就重新计数 — `yqDrive`、`yqAuto`
 - [修改] 组装器每部作品记住可选条款（背景音乐等）— `viewAssembler` 的 `asmW`
 
+## 2026-12-09 · 天玑 v2.55＋Worker（结构模型卡住先重问）
+
+- [修改] 测试台 13 分钟内结构模型 31 次有 5 次整个不回（都等满 220 秒），成功的最慢 81 秒：Worker 对 `gp:` 的等待由 220 秒降为 120 秒 — `cloudflare-worker` 分支 `packages/worker/src/index.js`
+- [修改] `yqChat`：结构模型失败先再问一次，再不行才改问 `YQ_SELF`；内容过滤（filter／policy／HTTP 400）直接改问 — `packages/web/site-template.html`
+- [修改] Worker：测试身份不受每个 IP 每天 600 次上限（测试台 22:28 撞到，12 部 daily limit 失败）；一般用户被上限挡下时退点
+
 ## 2026-12-09 · Worker：结构模型最多等 220 秒
 
 - [修正] 结构模型（Claude Sonnet 5.5）长输出常超过 90 秒才开始回，被 Worker 切断（测试台 30 分钟内 16/109 次）后改问较慢的自研模型：`gp:` 且 `stream:true` 时 Worker 先回网页串流、每 15 秒送 `: ping`，上游最多等 220 秒，回了再接上；失败送 `data: {"error":…}` 不送 `[DONE]`，网页照常重试。实测第一个字 91 秒、全程 118 秒成功 — `cloudflare-worker` 分支 `packages/worker/src/index.js`
