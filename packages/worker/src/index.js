@@ -176,13 +176,14 @@ export default {
       try {
         // 内容组自研模型（yinye-*、qwen38-*）在另一个上游；计点、退点、记录照旧
         // 双模型：结构类步骤用 gp:<模型名>，转给 GPTProto（OpenAI 格式）；gpt-* 要用 max_completion_tokens
-        const own = /^(yinye|qwen38)-/.test(model), gp = model.startsWith('gp:');
+        // 对照组：or:<模型名> 转给 OpenRouter（OpenAI 格式，金钥在 OPENROUTER_KEY），走法同 gp:
+        const own = /^(yinye|qwen38)-/.test(model), or = model.startsWith('or:'), gp = model.startsWith('gp:') || or;
         let send = bodyText;
         if (gp) { const b = JSON.parse(bodyText); b.model = model.slice(3);
           if (/^(gpt-|o\d)/.test(b.model) && b.max_tokens) { b.max_completion_tokens = b.max_tokens; delete b.max_tokens; delete b.temperature; }
           send = JSON.stringify(b); }
-        const base = gp ? (env.GPTPROTO_BASE || 'https://gptproto.com/v1').replace(/\/v1$/, '') : own ? env.QWEN_BASE : env.YQ_BASE;
-        const key = gp ? env.GPTPROTO_KEY : own ? env.QWEN_KEY : env.YQ_KEY;
+        const base = or ? 'https://openrouter.ai/api' : gp ? (env.GPTPROTO_BASE || 'https://gptproto.com/v1').replace(/\/v1$/, '') : own ? env.QWEN_BASE : env.YQ_BASE;
+        const key = or ? env.OPENROUTER_KEY : gp ? env.GPTPROTO_KEY : own ? env.QWEN_KEY : env.YQ_KEY;
         // 结构模型长输出可能超过 90 秒才开始回：先回网页一个串流，每 15 秒送保活注解，最多等 120 秒（成功的实测最慢 81 秒，等更久的多半是卡住）；上游回了再接上
         let wantStream = false; try { wantStream = !!JSON.parse(send || '{}').stream; } catch {}
         // 自研新版：先排队拿名额再送上游。先回网页一个串流，排队时送「: queue 前面几个」，轮到了送「: go」
