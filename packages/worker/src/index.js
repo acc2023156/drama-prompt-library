@@ -173,13 +173,13 @@ export default {
           send = JSON.stringify(b); }
         const base = gp ? (env.GPTPROTO_BASE || 'https://gptproto.com/v1').replace(/\/v1$/, '') : own ? env.QWEN_BASE : env.YQ_BASE;
         const key = gp ? env.GPTPROTO_KEY : own ? env.QWEN_KEY : env.YQ_KEY;
-        // 结构模型长输出可能超过 90 秒才开始回：先回网页一个串流，每 15 秒送保活注解，最多等 220 秒；上游回了再接上
+        // 结构模型长输出可能超过 90 秒才开始回：先回网页一个串流，每 15 秒送保活注解，最多等 120 秒（成功的实测最慢 81 秒，等更久的多半是卡住）；上游回了再接上
         let wantStream = false; try { wantStream = !!JSON.parse(send || '{}').stream; } catch {}
         if (gp && wantStream && req.method === 'POST') {
           clearTimeout(timer);
           const { readable, writable } = new TransformStream();
           const w = writable.getWriter(), enc = new TextEncoder(), ac2 = new AbortController();
-          const t2 = setTimeout(() => ac2.abort('timeout'), 220000);
+          const t2 = setTimeout(() => ac2.abort("timeout"), 120000);
           req.signal.addEventListener('abort', () => ac2.abort('client'), { once: true });
           const run = async () => {
             let ok = false, st = 502;
