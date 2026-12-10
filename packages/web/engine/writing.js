@@ -12,6 +12,9 @@ const YQ_STEPS=['写稿','审稿','修改','作者要求','亲密戏','精简','
 /* 自研新版太慢（150 秒还没开始写正文）、空白或逾时：马上改用自研旧版，之后 10 分钟都先用旧版，再回来试新版 */
 /* 审稿后的小修改（只回要改哪几句）交给较快的自研旧版：实测新版 25～122 秒、旧版 10～25 秒。设成 false 就回到用写稿的模型 */
 const YQ_FAST_FIX=true;
+/* 精简（删字数）也交给较快的旧版：新版遇到行数、字数上限会想 3～5 分钟（12-10 实测 168～290 秒，旧版约 15 秒） */
+const YQ_FAST_TRIM=true;
+const yqTrimModel=(W, writer)=>YQ_FAST_TRIM&&!W.slowTrim&&writer===YQ_SELF?YQ_BACKUP:writer;
 const YQ_BACKUP='qwen38-adult', YQ_SLOW=150000, YQ_SLOW_HOLD=10*60000; let yqSlowUntil=0;
 const planOf=W=>(W&&W.planner)||YQ_PLAN;
 /* 自研模型先思考再回答，思考也占回应长度：多留 4000 给思考，不然答案会被切掉 */
@@ -524,7 +527,7 @@ async function yqWriteEpisode(d, W, i, hooks){
     const t=H.draftP?await H.draftP.catch(e=>{ if(/登录|积分/.test(e.message)) throw e; return yqDraft(d, W, i, opt); }):await yqDraft(d, W, i, opt);
     if(H.onDraft) H.onDraft(t);
     const [x,n]=await check(t); const y=yqAddCards(yqTidy(x), d, i, W);
-    return [await yqTrim(d, W, i, await hotFix(mustOk===true?y:await yqMustFix(d, W, i, y, writer, o('作者要求'))), writer, o('精简')), n]; }
+    return [await yqTrim(d, W, i, await hotFix(mustOk===true?y:await yqMustFix(d, W, i, y, writer, o('作者要求'))), yqTrimModel(W, writer), o('精简')), n]; }
   // 分场与写好的批次都存起来：中途失败，下次只补没写成的那几批
   const P=(d.part=d.part||{})[i]=(d.part[i]||{});
   if(!P.plan||!P.plan.length){ const n=yqSceneCount(W); P.plan=((await yqJSON(YQ_PLAN, yqScenePrompt(d, W, i, n), 4000, o('分场'))).scenes||[]).slice(0,n); P.parts=[]; P.fixed=0; H.save&&H.save(); }
@@ -540,7 +543,7 @@ async function yqWriteEpisode(d, W, i, hooks){
   await Promise.all([worker(),worker(),worker()]);
   if(firstErr) throw firstErr;
   let text=yqAddCards(P.parts.map(yqTidy).join('\n\n'), d, i, W);
-  text=await yqTrim(d, W, i, await hotFix(await yqMustFix(d, W, i, text, writer, o('作者要求'))), writer, o('精简'));
+  text=await yqTrim(d, W, i, await hotFix(await yqMustFix(d, W, i, text, writer, o('作者要求'))), yqTrimModel(W, writer), o('精简'));
   if(i===0){ const ages=d.cast.filter(c=>/\d/.test(c.bio||'')).map(c=>`${c.name} ${(c.bio.match(/(\d+)\s*岁/)||[])[1]||''} 岁`).join('；');
     text=`【角色年龄】所有角色均已年满 18 岁${ages?'。'+ages:''}。所有亲密关系皆为双方自愿。\n\n`+text; }
   const fixed=P.fixed||0; delete d.part[i];
