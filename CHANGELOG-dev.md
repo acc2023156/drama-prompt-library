@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-10（天玑 v2.59，只在 tianji 分支与测试站）
+
+- [新增] 标签表 `playPair`（`_notes/tags/roles-v2.json`）：玩法适用的配对，CP／BL／GL 可多选，没列的都能用。`build_tags_v2.py` 检查后写进 `tags-v2.json`，KV `tags:v2` 重传。
+- [新增] `pairKey`、`playFor`、`playLow`、`playOpts`：`playPool` 照配对过滤；`pickPlay` 多回 `playN`（情欲档个数），高尺度时下拉用 optgroup 分「情欲」「高尺度」。
+- [修正] `bindWcard`：重画时（换配对、尺度）照词表重新过滤已选玩法，女女不再留着只适合男性的玩法。
+
 ## 2026-12-10（天玑 v2.58，只在 tianji 分支与测试站）
 
 - [新增] `PAIR_MODES`、`ROLE_MODES`、`qxModes(W)`：模式照配对分组（男女照受众用 `QIXING`，BL、GL 各七个），所选角色常配的模式排前面；`wcardOpts` 的模式清单改用它，换受众或配对时模式不在新清单就清掉。
