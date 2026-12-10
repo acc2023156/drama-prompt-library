@@ -2,6 +2,8 @@
    - /v1/models、/v1/chat/completions：直接转发（对话、审稿，100 秒内能回的）
    - /jobs：整剧生成（qwen38-script 要 3–10 分钟）交给 GitHub Actions 跑，网页拿单号轮询 */
 import { handleAccount, readToken, charge, refund, logCall } from './account.js';
+export { Gate } from './gate.js';
+const GATED = 'yinye-v4';      // 走全站排队的模型（GPU 同时只撑 4～5 路）
 // 上游网址放在 Worker secret（QWEN_BASE、YQ_BASE），代码里不写死
 const YQ_DAILY = 600;            // 每个 IP 每天最多调用次数（约 50 部 10 集）
 const YQ_COUNT = new Map();
@@ -12,7 +14,7 @@ function cors(origin) {
   return {
     'Access-Control-Allow-Origin': ALLOW.includes(origin) ? origin : ALLOW[0],
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Tianji-Code, Authorization, X-Admin-Key',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Tianji-Code, Authorization, X-Admin-Key, X-Tianji-Prio',
     'Access-Control-Expose-Headers': 'X-Points',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
@@ -126,6 +128,13 @@ export default {
       return jobDone(req, env, m[1]);
     }
 
+    // 排队现况（只有人数，没有帐号）
+    if (p === '/yq/gate' && req.method === 'GET') {
+      if (origin && !ALLOW.includes(origin)) return json({ error: 'origin not allowed' }, 403, h);
+      if (!env.GATE) return json({ error: 'no gate' }, 503, h);
+      const r = await env.GATE.get(env.GATE.idFromName('yinye')).fetch('https://gate/stats');
+      return json(await r.json(), 200, h);
+    }
     // 云桥写作：对天玑网页开放（不需通行码），只认我们的网页来源，每个 IP 每天有上限
     if (p.startsWith('/yq/v1/')) {
       const code = req.headers.get('X-Tianji-Code');
@@ -175,6 +184,47 @@ export default {
         const key = gp ? env.GPTPROTO_KEY : own ? env.QWEN_KEY : env.YQ_KEY;
         // 结构模型长输出可能超过 90 秒才开始回：先回网页一个串流，每 15 秒送保活注解，最多等 120 秒（成功的实测最慢 81 秒，等更久的多半是卡住）；上游回了再接上
         let wantStream = false; try { wantStream = !!JSON.parse(send || '{}').stream; } catch {}
+        // 自研新版：先排队拿名额再送上游。先回网页一个串流，排队时送「: queue 前面几个」，轮到了送「: go」
+        if (env.GATE && model === GATED && wantStream && req.method === 'POST') {
+          clearTimeout(timer);
+          const pv = req.headers.get('X-Tianji-Prio'), prio = pv === '0' ? 0 : pv === '1' ? 1 : 2;
+          const { readable, writable } = typeof IdentityTransformStream !== 'undefined' ? new IdentityTransformStream() : new TransformStream();
+          const w = writable.getWriter(), enc = new TextEncoder(), ac2 = new AbortController();
+          req.signal.addEventListener('abort', () => ac2.abort('client'), { once: true });
+          const stub = env.GATE.get(env.GATE.idFromName('yinye')), ticket = crypto.randomUUID();
+          const ask = (op, hold) => stub.fetch('https://gate/' + op, { method: 'POST', body: JSON.stringify({ ticket, prio, uid: chargedUid || 'code', hold }), ...(op === 'enter' ? { signal: ac2.signal } : {}) });
+          const run = async () => {
+            let ok = false, st = 502;
+            try {
+              let last = -1;
+              for (;;) {
+                const g = await (await ask('enter', last >= 0)).json();   // 第一次马上回位置，之后才等
+                if (g.ok) break;
+                if (g.pos === undefined) throw new Error('gate');
+                await w.write(enc.encode(g.pos !== last ? `: queue ${g.pos}\n\n` : ': ping\n\n')); last = g.pos;
+              }
+              if (last >= 0) await w.write(enc.encode(': go\n\n'));
+              const t2 = setTimeout(() => ac2.abort('timeout'), 90000);
+              const up = await fetch(base + sub, { method: 'POST', body: send, signal: ac2.signal,
+                headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } });
+              clearTimeout(t2); st = up.status;
+              if (up.status === 200 && /event-stream/.test(up.headers.get('Content-Type') || '')) {
+                w.releaseLock(); await up.body.pipeTo(writable); ok = true;
+              } else {
+                const tx = await up.text().catch(() => '');
+                await w.write(enc.encode('data: ' + JSON.stringify({ error: { message: tx.slice(0, 200) || ('HTTP ' + up.status) } }) + '\n\n')); await w.close();
+              }
+            } catch (e) {
+              st = ac2.signal.reason === 'client' ? 499 : ac2.signal.aborted ? 504 : 502;
+              try { await w.write(enc.encode('data: {"error":{"message":"upstream error"}}\n\n')); await w.close(); } catch {}
+            } finally {
+              await ask('leave').catch(() => {});
+            }
+            await settle(ok, ok ? 200 : st);
+          };
+          ctx.waitUntil(run());
+          return new Response(readable, { status: 200, headers: { ...h, 'Cache-Control': 'no-store', 'Content-Type': 'text/event-stream; charset=utf-8', ...(left === null ? {} : { 'X-Points': String(left) }) } });
+        }
         if (gp && wantStream && req.method === 'POST') {
           clearTimeout(timer);
           const { readable, writable } = new TransformStream();

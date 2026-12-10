@@ -16,3 +16,12 @@ database_id = "862802c3-9fec-4e15-b815-9fb6e2e24b51"
 [vars]
 GH_REPO = "acc2023156/drama-prompt-library"
 GH_WORKFLOW = "script-job.yml"
+
+# 自研新版的全站排队（src/gate.js）
+[[durable_objects.bindings]]
+name = "GATE"
+class_name = "Gate"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Gate"]
