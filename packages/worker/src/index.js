@@ -4,6 +4,7 @@
 import { handleAccount, readToken, charge, refund, logCall } from './account.js';
 export { Gate } from './gate.js';
 const GATED = 'yinye-v4';      // 走全站排队的模型（GPU 同时只撑 4～5 路）
+const ALT = 'qwen38-adult', ALT_MS = 60000;   // 旧版在另一张 GPU：可改道的步骤排超过 60 秒就改叫旧版
 // 上游网址放在 Worker secret（QWEN_BASE、YQ_BASE），代码里不写死
 const YQ_DAILY = 600;            // 每个 IP 每天最多调用次数（约 50 部 10 集）
 const YQ_COUNT = new Map();
@@ -14,7 +15,7 @@ function cors(origin) {
   return {
     'Access-Control-Allow-Origin': ALLOW.includes(origin) ? origin : ALLOW[0],
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Tianji-Code, Authorization, X-Admin-Key, X-Tianji-Prio',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Tianji-Code, Authorization, X-Admin-Key, X-Tianji-Prio, X-Tianji-Alt',
     'Access-Control-Expose-Headers': 'X-Points',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin',
@@ -187,7 +188,7 @@ export default {
         // 自研新版：先排队拿名额再送上游。先回网页一个串流，排队时送「: queue 前面几个」，轮到了送「: go」
         if (env.GATE && model === GATED && wantStream && req.method === 'POST') {
           clearTimeout(timer);
-          const pv = req.headers.get('X-Tianji-Prio'), prio = pv === '0' ? 0 : pv === '1' ? 1 : 2;
+          const pv = req.headers.get('X-Tianji-Prio'), prio = pv === '0' ? 0 : pv === '1' ? 1 : 2, alt = req.headers.get('X-Tianji-Alt') === '1';
           const { readable, writable } = typeof IdentityTransformStream !== 'undefined' ? new IdentityTransformStream() : new TransformStream();
           const w = writable.getWriter(), enc = new TextEncoder(), ac2 = new AbortController();
           req.signal.addEventListener('abort', () => ac2.abort('client'), { once: true });
@@ -196,14 +197,19 @@ export default {
           const run = async () => {
             let ok = false, st = 502;
             try {
-              let last = -1;
+              let last = -1, rerouted = false; const tq = Date.now();
               for (;;) {
+                if (alt && last >= 0 && Date.now() - tq > ALT_MS) {
+                  await ask('leave').catch(() => {});
+                  const b = JSON.parse(send); b.model = ALT; send = JSON.stringify(b); model = ALT; rerouted = true;
+                  await w.write(enc.encode(`: alt ${ALT}\n\n`)); break;
+                }
                 const g = await (await ask('enter', last >= 0)).json();   // 第一次马上回位置，之后才等
                 if (g.ok) break;
                 if (g.pos === undefined) throw new Error('gate');
                 await w.write(enc.encode(g.pos !== last ? `: queue ${g.pos}\n\n` : ': ping\n\n')); last = g.pos;
               }
-              if (last >= 0) await w.write(enc.encode(': go\n\n'));
+              if (last >= 0 && !rerouted) await w.write(enc.encode(': go\n\n'));
               const t2 = setTimeout(() => ac2.abort('timeout'), 90000);
               const up = await fetch(base + sub, { method: 'POST', body: send, signal: ac2.signal,
                 headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json' } });
