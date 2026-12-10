@@ -179,7 +179,7 @@ export default {
         // 对照组：or:<模型名> 转给 OpenRouter（OpenAI 格式，金钥在 OPENROUTER_KEY），走法同 gp:
         const own = /^(yinye|qwen38)-/.test(model), or = model.startsWith('or:'), gp = model.startsWith('gp:') || or;
         let send = bodyText;
-        if (gp) { const b = JSON.parse(bodyText); b.model = model.slice(3);
+        if (gp) { const b = JSON.parse(bodyText); b.model = model === 'or:ref' ? (env.OR_REF_MODEL || 'x-ai/grok-4.7') : model.slice(3);   // or:ref＝测试台对照模型，网页只送代号
           if (/^(gpt-|o\d)/.test(b.model) && b.max_tokens) { b.max_completion_tokens = b.max_tokens; delete b.max_tokens; delete b.temperature; }
           send = JSON.stringify(b); }
         const base = or ? 'https://openrouter.ai/api' : gp ? (env.GPTPROTO_BASE || 'https://gptproto.com/v1').replace(/\/v1$/, '') : own ? env.QWEN_BASE : env.YQ_BASE;
