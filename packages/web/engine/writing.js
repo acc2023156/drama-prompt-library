@@ -280,18 +280,20 @@ async function yqOnce(model, content, max_tokens, opts){
      场记本、测试台的辅助步骤排超过 60 秒，后台改叫旧版（另一张 GPU）；写稿、精简一律等新版（测试台比的是新版，旧版也删不动字） */
   const bench=wid&&(TJ_HOST.getWork(wid)||{}).bench, prio=bench?0:/精简|场记本/.test(st)?1:2, alt=st==='场记本'||(!!bench&&!/写稿|精简/.test(st));
   let used=model;
+  /* W.noThink：这部作品叫自研模型时关掉思考（12-10 实测同一集 89 秒→16 秒，思考占 77 秒）；测试台第 8 组用来比品质 */
+  const noThink=!!(wid&&/^yinye-/.test(model)&&((TJ_HOST.getWork(wid)||{}).W||{}).noThink);
   const onQ=(n,m)=>{ if(m){ used=m; if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].m=m; } if(!wid) return; if(yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].q=n; TJ_HOST.liveText(wid, n===null?'':n?`排队中，前面还有 ${n} 个`:'排队中，马上轮到'); };
-  try{ const t=await yqOnce0(model, content, max_tokens, wid&&st==='写稿'?yqLiveTxt(wid):null, prio, onQ, alt); apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:1, n:t.length, w:wid||'', s:st}); return t; }
+  try{ const t=await yqOnce0(model, content, max_tokens, wid&&st==='写稿'?yqLiveTxt(wid):null, prio, onQ, alt, noThink); apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:1, n:t.length, w:wid||'', s:st}); return t; }
   catch(e){ apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:0, e:String(e.message||'').slice(0,40), w:wid||'', s:st}); throw e; }
   finally{ if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) delete yqLive[wid];
     if(wid){ const x=(TJ_HOST.getWork(wid)||{}).gen; if(x){ const ms=Date.now()-t0, up={act:(x.act||0)+ms};
       if(st){ up.tm={...(x.tm||{})}; up.tm[st]=(up.tm[st]||0)+ms; up.tmN={...(x.tmN||{})}; up.tmN[st]=(up.tmN[st]||0)+1; }
       TJ_HOST.save(wid,up); } } }
 }
-async function yqOnce0(model, content, max_tokens, onTxt, prio, onQ, alt){
+async function yqOnce0(model, content, max_tokens, onTxt, prio, onQ, alt, noThink){
   const ac=new AbortController();
   const hdr=setTimeout(()=>ac.abort(), 120000);
-  let r; try{ r=await TJ_HOST.request({model, messages:[{role:'user',content}], max_tokens:yqTok(model, max_tokens||3000), temperature:0.8, ...(YQ_STREAM?{stream:true}:{})}, ac.signal, {prio, alt}); }
+  let r; try{ r=await TJ_HOST.request({model, messages:[{role:'user',content}], max_tokens:yqTok(model, max_tokens||3000), temperature:0.8, ...(YQ_STREAM?{stream:true}:{}), ...(noThink?{chat_template_kwargs:{enable_thinking:false}}:{})}, ac.signal, {prio, alt}); }
   catch(e){ throw Object.assign(new Error('网路中断'),{retry:true}); }
   finally{ clearTimeout(hdr); }
   const left=r.headers.get('X-Points'); if(left!==null) TJ_HOST.points(+left);

@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-10（v2.75，只在 tianji 分支）
+
+- [新增] `W.noThink`：这部作品叫自研模型（yinye-*）时送 `chat_template_kwargs:{enable_thinking:false}`。实测《每日两针》第 4 集同一提示（5,367 token）：有思考 89 秒（思考 4,675 token／77 秒，正文 683 token／10 秒）；不思考 16 秒（正文 887 token，第一个字 1.7 秒）。
+- [新增] 测试台第 8 组「提速版＋自研不思考」＝第 5 组＋noThink，用来比品质。
+
 ## 2026-12-10（v2.74，只在 tianji 分支；Worker 在 cloudflare-worker 分支）
 
 - [新增] 改道：模型组确认旧版自研（qwen38-adult）在另一张 vGPU。网页对场记本、以及测试台里写稿与精简以外的步骤送 `X-Tianji-Alt: 1`；Worker 排队超过 60 秒就离队、改叫旧版，送 `: alt qwen38-adult`，网页记录实际用的模型。写稿、精简不改道（测试台比的是新版；旧版删不动字）。
