@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-10（v2.79，只在 tianji 分支；Worker 在 cloudflare-worker 分支）
+
+- [新增] 写作选单（作品卡「写作：」）对积分不限的帐号多一项「对照模型」（`or:ref`），给同仁自己比较自研模型与对照模型。Worker 对 `or:` 只放行积分不限的帐号与通行码，其他回 403 并退点。
+
 ## 2026-12-10（v2.78，只在 tianji 分支；Worker 在 cloudflare-worker 分支）
 
 - [新增] 测试台第 9 组「提速版·对照模型写稿」：writer=`or:ref`，其余同第 5 组。Worker 把 `or:*` 转给 OpenRouter（金钥在 secret `OPENROUTER_KEY`），`or:ref` 对应 `OR_REF_MODEL`（默认 x-ai/grok-4.7）；网页只送代号、显示「对照模型」。`writerOf` 接受 `or:` 开头的 writer（不进写作选单）。
