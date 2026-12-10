@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-10（后台化第 1 阶段 1-a，只在 tianji 分支；网页没有变化）
+
+- [调整] 写作引擎（`YQ_SELF` 到 `yqDrive`，852 行）搬到 `packages/web/engine/writing.js`，模板原处改成 `/*__ENGINE__*/`，`build.py site` 建置时贴回。建置结果搬移前后 sha256 相同。
+- 之后改写作相关（`yq*`、`YQ_*`、提示词）请改 `engine/writing.js`。
+
 ## 2026-12-10（天玑 v2.69，只在 tianji 分支与测试站）
 
 提速定案前的 A/B。

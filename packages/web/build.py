@@ -232,6 +232,8 @@ def build_site():
     """把全部模块打包进 packages/web/site/index.html（单文件，双击即可打开）。"""
     blob = json.dumps(site_data(), ensure_ascii=False).replace("</", "<\\/")
     html = read(HERE / "site-template.html").replace("/*__DATA__*/null", blob)
+    # 写作引擎（后台化第 1 阶段）：原样贴回模板原处，产出的网页跟搬出来之前逐字一样
+    html = html.replace("/*__ENGINE__*/\n", read(HERE / "engine" / "writing.js"), 1)
     # 后端地址从环境变量 TIANJI_API_BASE 取（不写进代码）；留空则网页与后端同源
     api_base = os.environ.get("TIANJI_API_BASE", "").strip().rstrip("/")
     html = html.replace("/*__API_BASE__*/''", json.dumps(api_base).replace("</", "<\\/"))
