@@ -14,8 +14,9 @@ const YQ_STEPS=['写稿','审稿','修改','作者要求','亲密戏','精简','
 const YQ_FAST_FIX=true;
 /* 精简（删字数）留给写稿模型：v2.71 试过交给较快的旧版，但旧版几乎不删（1357 字只删到 1326），新版能删到 338。开关留着，别再打开 */
 const YQ_FAST_TRIM=false;
-/* 12-11 V4 调后实测：精简开思考单次平均 153 秒、审稿 65 秒／集。这几步只删字、挑问题、记事实，叫自研模型时一律不思考 */
-const YQ_NOTHINK_STEPS=/^(精简|审稿|场记本)$/;
+/* 12-11 V4 调后实测：精简开思考单次平均 153 秒、审稿 65 秒／集。审稿、场记本只挑问题、记事实，叫自研模型时不思考。
+   精简 v2.86 试过不思考：快（40 秒／次）但删不够，字数达标 119%→160%，v2.87 改回思考，别再关 */
+const YQ_NOTHINK_STEPS=/^(审稿|场记本)$/;
 const yqTrimModel=(W, writer)=>YQ_FAST_TRIM&&!W.slowTrim&&writer===YQ_SELF?YQ_BACKUP:writer;
 const YQ_BACKUP='qwen38-adult', YQ_SLOW=150000, YQ_SLOW_HOLD=10*60000; let yqSlowUntil=0;
 const planOf=W=>(W&&W.planner)||YQ_PLAN;
