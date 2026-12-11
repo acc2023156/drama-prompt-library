@@ -409,7 +409,8 @@ function yqAddCards(text, d, i, W){
 }
 function yqNewNames(d, i){ const before=d.eps.slice(0,i).join('\n'); return d.cast.filter(c=>!before.includes(c.name)).map(c=>`${c.name}｜${c.role}`); }
 function yqEpPrompt(d, W, i){
-  const dp=depthOf(W), ep=d.outline[i], {chars,max}=yqLen(W), prev=(d.eps[i-1]||'').slice(dp==='轻度'?-600:-1200);
+  /* 12-11 测试反馈：初稿常写到上限的 1.2～1.5 倍，触发很慢的精简。初稿目标压到八成五、上限就是规定字数 */
+  const dp=depthOf(W), ep=d.outline[i], L0=yqLen(W), chars=Math.round(L0.chars*.85), max=L0.chars, prev=(d.eps[i-1]||'').slice(dp==='轻度'?-600:-1200);
   return `你是短剧编剧。写《${d.title}》第 ${i+1} 集（共 ${d.outline.length} 集），约 ${chars} 字${YQ_WC_NOTE}。
 故事：${d.logline}
 人物：${d.cast.map(c=>`${c.name}（${c.role}）${c.bio}`).join('；')}
@@ -845,7 +846,7 @@ async function yqDrive(wid){
       if(K){ if(K.title) data.title=K.title; data.cast=K.cast; if((K.rels||[]).length) data.rels=K.rels; }
       TJ_HOST.save(wid,{status:'writing', data, keep:null}); yqRefresh(wid);
     }
-    let logP=null, nextDraft=null;
+    let logP=null, nextDraft=null, resumed=true;
     for(;;){
       w=cur(); if(!w||!w.gen||w.gen.status!=='writing'||!w.gen.data) break;
       const d=w.gen.data, i=d.outline.findIndex((_,k)=>!d.eps[k]);
@@ -853,6 +854,8 @@ async function yqDrive(wid){
         /* 最后一集的场记本：标完成后才存，不让用户多等 */
         if(logP) logP.then(r=>{ const x=cur(), dd=x&&x.gen&&x.gen.data; if(!r||!dd||(dd.logs||[])[r.i]) return; (dd.logs=dd.logs||[])[r.i]=r.L; TJ_HOST.save(wid,{data:dd}); });
         logP=null; break; }
+      /* 重新整理后接着写：写明保留了几集、这一集从头写（12-11 测试反馈：只看到计时归零） */
+      if(resumed&&i>0&&!w.gen.note){ TJ_HOST.save(wid,{note:`已保留前 ${i} 集，第 ${i+1} 集重新开始写`}); yqRefresh(wid); } resumed=false;
       const Wx=Object.assign({},WZ_DEF,w.W);
       const draftP=nextDraft&&nextDraft.i===i?nextDraft.p:null; nextDraft=null;
       const remake=!!(d.remake&&d.remake.src&&d.remake.src[i]);

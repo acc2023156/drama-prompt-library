@@ -14,7 +14,7 @@ const TJ_CAP={eps:20, mins:5};
 const wzEps = W => { const n = W.eps==='自定义' ? (+W.epsCustom||0) : W.eps; return n ? Math.min(TJ_CAP.eps, n) : n; };
 const wzMins = W => { const m = W.mins==='自定义' ? (+W.minsCustom||0) : W.mins; return m ? Math.min(W.premium?15:TJ_CAP.mins, m) : m; };
 const nfmt = n => n.toLocaleString('en-US');
-const SC_HOT=/高潮|呻吟|赤裸|裸露|插入|顶入|挺进|撞击|律动|湿透|腿间|乳|性器|做爱|射在|褪下|扯开[^。\n]{0,3}(衣|裤|裙)|进入(她|他)/g;
+const SC_HOT=/探入|探进|手指[^。\n]{0,6}(进去|深处|抽动)|跳蛋|震动棒|情趣玩具|阴蒂|花核|高潮|呻吟|赤裸|裸露|插入|顶入|挺进|撞击|律动|湿透|腿间|乳|性器|做爱|射在|褪下|扯开[^。\n]{0,3}(衣|裤|裙)|进入(她|他)/g;
 const SC_WARM=/吻|唇|拥抱|抱紧|相拥|喘|耳垂|锁骨|贴近|贴上|指尖|衣扣|解开|缠绵|暧昧|心跳|呼吸|腰|怀里|床/g;
 const sxHeatOf=t=>(t.match(SC_HOT)||[]).length>=2?2:(t.match(SC_WARM)||[]).length>=3?1:0;
 function sxScenes(txt){ const out=[]; let cur=[]; String(txt||'').split('\n').forEach(l=>{ if(/^\d+-\d+\s/.test(l)&&cur.some(x=>x.trim())){ out.push(cur.join('\n')); cur=[]; } cur.push(l); }); if(cur.length) out.push(cur.join('\n')); return out; }
