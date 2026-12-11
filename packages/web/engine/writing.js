@@ -311,6 +311,8 @@ async function yqOnce0(model, content, max_tokens, onTxt, prio, onQ, alt, noThin
   if(!txt) throw Object.assign(new Error('空白回应'),{retry:true});
   return txt;
 }
+/* 自动重试时告诉作者真正的原因（12-10 测试反馈：原本一律写「云端忙线」，其实多半是连线断了或回应太慢） */
+const yqWhy=m=>{ m=String(m||''); return /太慢/.test(m)?'回应太慢':/思考用完/.test(m)?'没写出内容':/空白/.test(m)?'没有回应':/串流|网路|中断/.test(m)?'连线中断':'云端忙线'; };
 async function yqChat(model, content, max_tokens, opts){
   if(model===YQ_PLAN&&opts&&opts.plan) model=opts.plan;
   /* 结构模型偶尔整个卡住不回：再问它一次（新请求通常很快），还不行才改问自研模型；被内容过滤挡就直接改问 */
@@ -330,7 +332,7 @@ async function yqChat(model, content, max_tokens, opts){
         if(/思考用完/.test(e.message)&&!(opts&&opts.noThink)){ opts={...(opts||{}), noThink:true}; continue; }
         if(e.slow){ yqSlowUntil=Date.now()+YQ_SLOW_HOLD; model=YQ_BACKUP; if(opts&&opts.onFb) opts.onFb(); continue; }
         if(k>=1){ model=YQ_BACKUP; if(opts&&opts.onFb) opts.onFb(); continue; } }
-      if(opts&&opts.onRetry) opts.onRetry(k+1, WAIT[k]); await new Promise(r=>setTimeout(r,WAIT[k]*1000)); }
+      if(opts&&opts.onRetry) opts.onRetry(k+1, WAIT[k], e.message); await new Promise(r=>setTimeout(r,WAIT[k]*1000)); }
   }
 }
 /* 亲密戏排法：排大纲时就定好哪几集有 */
@@ -801,7 +803,7 @@ async function yqDrive(wid){
     if(!w.gen.data){
       const W=Object.assign({},WZ_DEF,w.W), n=Math.max(2,Math.min(TJ_CAP.eps,+wzEps(W)||10));
       const K=w.gen.keep||null; let card=w.gen.card||(K&&K.card)||null;
-      const opt={wid, plan:planOf(W), onFb:()=>{ const x=(TJ_HOST.getWork(wid)||{}).gen; TJ_HOST.save(wid,{fb:((x&&x.fb)||0)+1}); }, onRetry:(k,sec)=>TJ_HOST.save(wid,{note:k?`云端忙线，${sec} 秒后第 ${k} 次重试…`:null})};
+      const opt={wid, plan:planOf(W), onFb:()=>{ const x=(TJ_HOST.getWork(wid)||{}).gen; TJ_HOST.save(wid,{fb:((x&&x.fb)||0)+1}); }, onRetry:(k,sec,why)=>TJ_HOST.save(wid,{note:k?`${yqWhy(why)}，${sec} 秒后第 ${k} 次重试…`:null})};
       let N=null;
       if(isNovel(W)){ N=w.gen.novel;
         if(hasRef(W) && (!N||!N.segs||(N.done||0)<novelBatches(N.segs,isLong(W)).length) && await TJ_HOST.novelText(W.novelRef.id)==null)
@@ -852,7 +854,7 @@ async function yqDrive(wid){
       const draftP=nextDraft&&nextDraft.i===i?nextDraft.p:null; nextDraft=null;
       const remake=!!(d.remake&&d.remake.src&&d.remake.src[i]);
       const onFb=()=>{ const x=(TJ_HOST.getWork(wid)||{}).gen; TJ_HOST.save(wid,{fb:((x&&x.fb)||0)+1}); };
-      const onRetry=(n,sec)=>{ TJ_HOST.save(wid,{note:n?`云端忙线，${sec} 秒后第 ${n} 次重试…`:null}); yqRefresh(wid); };
+      const onRetry=(n,sec,why)=>{ TJ_HOST.save(wid,{note:n?`${yqWhy(why)}，${sec} 秒后第 ${n} 次重试…`:null}); yqRefresh(wid); };
       const onDraft=YQ_PIPE&&!Wx.noPipe&&!remake?t=>{ const j=i+1; if(j>=d.outline.length||d.eps[j]||(d.remake&&d.remake.src&&d.remake.src[j])) return;
         const d2={...d, eps:d.eps.slice()}; d2.eps[i]=yqTidy(t);
         nextDraft={i:j, p:yqDraft(d2, Wx, j, {wid, plan:planOf(Wx), onFb, onRetry, step:'写稿'})}; nextDraft.p.catch(()=>{}); }:null;
