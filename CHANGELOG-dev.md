@@ -6,6 +6,11 @@
 
 ---
 
+## v2.86（2026-12-11）
+
+- engine/writing.js：`YQ_NOTHINK_STEPS=/^(精简|审稿|场记本)$/`，这几步叫 yinye-v4 时送 `enable_thinking:false`。依据：V4 调后实测精简开思考平均 153 秒／次、审稿 65 秒／集。
+- benchNoStopCheck：拒绝句先去掉括号里的舞台动作再判断；NS_NOT 加「可以吗／好吗／行吗／要吗／愿意吗」。
+
 ## 2026-12-11（v2.85，只在 tianji 分支）
 
 - [调整] Worker gate `CAP` 4→5（阿正：GPU 同时 5 个任务）；已部署，`/yq/gate` 回 cap 5。cloudflare-worker 分支本地提交，未推。

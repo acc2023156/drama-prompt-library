@@ -14,6 +14,8 @@ const YQ_STEPS=['写稿','审稿','修改','作者要求','亲密戏','精简','
 const YQ_FAST_FIX=true;
 /* 精简（删字数）留给写稿模型：v2.71 试过交给较快的旧版，但旧版几乎不删（1357 字只删到 1326），新版能删到 338。开关留着，别再打开 */
 const YQ_FAST_TRIM=false;
+/* 12-11 V4 调后实测：精简开思考单次平均 153 秒、审稿 65 秒／集。这几步只删字、挑问题、记事实，叫自研模型时一律不思考 */
+const YQ_NOTHINK_STEPS=/^(精简|审稿|场记本)$/;
 const yqTrimModel=(W, writer)=>YQ_FAST_TRIM&&!W.slowTrim&&writer===YQ_SELF?YQ_BACKUP:writer;
 const YQ_BACKUP='qwen38-adult', YQ_SLOW=150000, YQ_SLOW_HOLD=10*60000; let yqSlowUntil=0;
 const planOf=W=>(W&&W.planner)||YQ_PLAN;
@@ -285,7 +287,7 @@ async function yqOnce(model, content, max_tokens, opts){
   const bench=wid&&(TJ_HOST.getWork(wid)||{}).bench, prio=bench?0:/精简|场记本/.test(st)?1:2, alt=st==='场记本'||(!!bench&&!/写稿|精简/.test(st));
   let used=model;
   /* W.noThink：这部作品叫自研模型时关掉思考（12-10 实测同一集 89 秒→16 秒，思考占 77 秒）；测试台第 8 组用来比品质 */
-  const noThink=!!(/^yinye-/.test(model)&&((opts&&opts.noThink)||(wid&&((TJ_HOST.getWork(wid)||{}).W||{}).noThink)));
+  const noThink=!!(/^yinye-/.test(model)&&(YQ_NOTHINK_STEPS.test(st)||(opts&&opts.noThink)||(wid&&((TJ_HOST.getWork(wid)||{}).W||{}).noThink)));
   const onQ=(n,m)=>{ if(m){ used=m; if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].m=m; } if(!wid) return; if(yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].q=n; TJ_HOST.liveText(wid, n===null?'':n?`排队中，前面还有 ${n} 个`:'排队中，马上轮到'); };
   try{ const t=await yqOnce0(model, content, max_tokens, wid&&st==='写稿'?yqLiveTxt(wid):null, prio, onQ, alt, noThink); apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:1, n:t.length, w:wid||'', s:st}); return t; }
   catch(e){ apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:0, e:String(e.message||'').slice(0,40), w:wid||'', s:st}); throw e; }
