@@ -4,6 +4,7 @@
 import { handleAccount, readToken, charge, refund, logCall } from './account.js';
 export { Gate } from './gate.js';
 const GATED = 'yinye-v4';      // 走全站排队的模型（上限见 gate.js）
+const GATE_ID = 'yinye-32';    // 12-12 换新计数器：旧的一直有人在用，部署后没换成新上限
 const ALT = 'qwen38-adult', ALT_MS = 60000;   // 旧版在另一张 GPU：可改道的步骤排超过 60 秒就改叫旧版
 // 上游网址放在 Worker secret（QWEN_BASE、YQ_BASE），代码里不写死
 const YQ_DAILY = 600;            // 每个 IP 每天最多调用次数（约 50 部 10 集）
@@ -133,7 +134,7 @@ export default {
     if (p === '/yq/gate' && req.method === 'GET') {
       if (origin && !ALLOW.includes(origin)) return json({ error: 'origin not allowed' }, 403, h);
       if (!env.GATE) return json({ error: 'no gate' }, 503, h);
-      const r = await env.GATE.get(env.GATE.idFromName('yinye')).fetch('https://gate/stats');
+      const r = await env.GATE.get(env.GATE.idFromName(GATE_ID)).fetch('https://gate/stats');
       return json(await r.json(), 200, h);
     }
     // 云桥写作：对天玑网页开放（不需通行码），只认我们的网页来源，每个 IP 每天有上限
@@ -200,7 +201,7 @@ export default {
           const { readable, writable } = typeof IdentityTransformStream !== 'undefined' ? new IdentityTransformStream() : new TransformStream();
           const w = writable.getWriter(), enc = new TextEncoder(), ac2 = new AbortController();
           req.signal.addEventListener('abort', () => ac2.abort('client'), { once: true });
-          const stub = env.GATE.get(env.GATE.idFromName('yinye')), ticket = crypto.randomUUID();
+          const stub = env.GATE.get(env.GATE.idFromName(GATE_ID)), ticket = crypto.randomUUID();
           const ask = (op, hold) => stub.fetch('https://gate/' + op, { method: 'POST', body: JSON.stringify({ ticket, prio, uid: chargedUid || 'code', hold }), ...(op === 'enter' ? { signal: ac2.signal } : {}) });
           const run = async () => {
             let ok = false, st = 502;
