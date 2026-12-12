@@ -15,6 +15,9 @@ jobs:
     env:
       WORKER_URL: ${{ secrets.WORKER_URL }}
       JOB_SECRET: ${{ secrets.JOB_SECRET }}
+      # 12-12 阿正：XT 测试站先由这里代推，等 XT 集群的定时任务接上再拿掉
+      XT_WORKER_URL: ${{ secrets.XT_WORKER_URL }}
+      XT_JOB_SECRET: ${{ secrets.XT_JOB_SECRET }}
     steps:
       - name: Runner IP
         run: echo "runner ip $(curl -s --max-time 10 https://api.ipify.org)"
@@ -35,6 +38,11 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-Job-Secret: $JOB_SECRET" -H 'Content-Type: application/json' \
             --data-binary @data.json "$WORKER_URL/hot/push") || code=000
           echo "push: http $code"
+          if [ -n "${XT_WORKER_URL:-}" ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H "X-Job-Secret: $XT_JOB_SECRET" -H 'Content-Type: application/json' \
+              --data-binary @data.json "$XT_WORKER_URL/hot/push") || code=000
+            echo "push xt: http $code"
+          fi
       - name: Hot words
         env:
           SRC: ${{ secrets.WORDS_SRC }}
@@ -51,3 +59,8 @@ jobs:
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "X-Job-Secret: $JOB_SECRET" -H 'Content-Type: application/json' \
             --data-binary @words.json "$WORKER_URL/words/push") || code=000
           echo "push: http $code"
+          if [ -n "${XT_WORKER_URL:-}" ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H "X-Job-Secret: $XT_JOB_SECRET" -H 'Content-Type: application/json' \
+              --data-binary @words.json "$XT_WORKER_URL/words/push") || code=000
+            echo "push xt: http $code"
+          fi
