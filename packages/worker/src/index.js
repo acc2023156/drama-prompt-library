@@ -3,7 +3,7 @@
    - /jobs：整剧生成（qwen38-script 要 3–10 分钟）交给 GitHub Actions 跑，网页拿单号轮询 */
 import { handleAccount, readToken, charge, refund, logCall } from './account.js';
 export { Gate } from './gate.js';
-const GATED = 'yinye-v4';      // 走全站排队的模型（GPU 同时只撑 4～5 路）
+const GATED = 'yinye-v4';      // 走全站排队的模型（上限见 gate.js）
 const ALT = 'qwen38-adult', ALT_MS = 60000;   // 旧版在另一张 GPU：可改道的步骤排超过 60 秒就改叫旧版
 // 上游网址放在 Worker secret（QWEN_BASE、YQ_BASE），代码里不写死
 const YQ_DAILY = 600;            // 每个 IP 每天最多调用次数（约 50 部 10 集）
