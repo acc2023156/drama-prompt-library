@@ -8,6 +8,7 @@
 
 ## 2026-12-12
 
+- [删除] v2.94 关掉「新增作品」（五步表单）入口：侧栏 PRO／标准版两处、剧本列表右上按钮、站内搜寻项拿掉；`#/script/new` 改回首页。编辑既有作品（`#/script/w/:id`）不动。— `packages/web/site-template.html`
 - [修正] v2.93 说停还继续：拒绝句去括号后以问号结尾不算；NS_NOT 加「停…就说」「不疼」「停在／停顿／停了一下」；NS_STOPPED 加放轻、放慢、轻点、慢一点；拒绝与继续之间有「再慢／再轻／慢一点／轻一点／点头」不算。起因：12-12 补评 20 部，命中 6 处（5 部），逐条看原文全是误报；新规则在 160 条原文里 0 命中，三句明确拒绝仍抓得到。— `packages/web/site-template.html`
 - [修正] v2.92 说停还继续：NS_NOT 加「不停」（叫对方别停）与「疼？」（问句）。— `packages/web/site-template.html`
 - [修改] v2.91 盲评每部评 `BENCH_JUDGE_N`＝3 次（并行）取平均：`benchJudgeOnce`、`benchJudgeMerge`（总分／13 项／反转／强钩子取平均，标签取过半次数认的集，noStop 取并集，why 取最接近平均那次，另存 `runs`、`spread`）；三次全失败才报错。起因：同一部重评最多差 22 分。— `packages/web/site-template.html`
