@@ -6,6 +6,14 @@
 
 ---
 
+## 2026-12-14
+
+- [新增] v2.95 问题记录：`tjIssue` POST `/issues`；`tjGenWatch`（包在 `TJ_HOST.save`）记写作失败、自动重试；`tjDoneCheck` 写完自查跨集照抄（≥4 句次）、单集字数 >1.6 倍、单集鬼打墙（同句重复 ≥10 次）、换备用模型 ≥3 次；全局 `error`／`unhandledrejection` 记程序错误。每笔带版号、写稿／规划模型、尺度、配对、测试台组号。— `packages/web/site-template.html`
+- [新增] v2.95 用户回报：作品页工具列「回报问题」（`tjReport`），圈选段落自动带入并认出第几集（`#ep<n>`）与场（`#sc<id>`）；类别 内容不对／不连戏／衣服穿回去／尺度／太慢／其他。— `packages/web/site-template.html`
+- [新增] v2.95 会员后台「问题回报」：用户回报／自动记录切换、近 1／7／30／90 天、按类别计数、谁回报哪部哪集圈了哪段、状态（新回报／已确认／修复中／已上线／不处理）与修好版号、导出 JSON。— `viewAdmin`
+- [修改] v2.95 测试台导出：每部加 `judged`、`final`、`judgeRaw`、`judgeRuns`（3 次原始分）、`judgeSpread`、`stab`、`noStop`、`why`、`judgedAt`；有没评的先按两次评完再导出。起因：12-12 同事导出的 JSON 没有分数。
+- [新增] Worker `issues` 表与 `POST /issues`（用户回报要登录；自动记录不登录也收，同一人同一天同一 sig 只加次数 `n`，每天上限 5000 笔）、`GET /admin/issues`、`POST /admin/issue`。— cloudflare-worker 分支 `packages/worker/src/account.js`、`index.js`
+
 ## 2026-12-12
 
 - [修改] Worker 全站排队放宽压测：`gate.js` CAP 5→32、RESERVE 1→2、PER_USER 2→8（主管定模型端并发开到 32）；计数器改用新名称 `yinye-32`（旧的一直有请求，部署后没换成新上限）。— cloudflare-worker 分支 `packages/worker/src/gate.js`、`index.js`
