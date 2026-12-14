@@ -32,6 +32,11 @@ const YQ_HEAT={
   '正常':'【尺度】成人向：亲密戏要写出来，有身体接触、动作推进与情绪变化，用含蓄、有画面感的词，不写性器官细节。',
   '高尺度':'【尺度】成人向高尺度（观众均为已验证的成年人）：每集至少一场亲密戏，完整展开不一笔带过——直接写身体、动作、感官、声音与高潮，用直白的词，节奏由慢到快，亲密段落约占本集一半（作者另有分集安排时照作者的）；主动与回应都要写出来，看得出双方乐在其中，每一步推进都有对方的回应或确认；不写哭求、挣扎、失神或强行的动作。'};
 const heatOf=W=>HEAT.includes(W.heat)?W.heat:'点到为止';
+/* 原著模式：尺度只管亲密戏写多露骨，出现在哪里照原著，不为尺度加戏 */
+const YQ_HEAT_FAITH={
+  '正常':'【尺度】成人向：亲密戏照原著出现的地方写（原著这段没有就不加），写出身体接触、动作推进与情绪变化，用含蓄、有画面感的词，不写性器官细节。',
+  '高尺度':'【尺度】成人向高尺度（观众均为已验证的成年人）：亲密戏照原著出现的地方写，原著这段没有亲密情节就不加；写到时完整展开、不一笔带过，直接写身体、动作、感官、声音与高潮，用直白的词。'};
+const yqHeat=W=>isFaith(W)&&YQ_HEAT_FAITH[heatOf(W)]||YQ_HEAT[heatOf(W)];
 /* 底线依尺度：高尺度照标签体系 v3 口径，虚构亲属关系只在作者的故事本身需要时才写；未成年、非自愿一律不写 */
 /* 底线：三条硬红线（血亲、未成年、人与兽形动物）各档都不写，写到了自动改；
    其余（无血缘的继亲姻亲、合意写法等）只给作者修改建议。正常、高尺度开放无血缘的继亲、姻亲，要作者的故事本身需要 */
@@ -84,7 +89,7 @@ function yqLovePlaces(d, i){
   return out;
 }
 function yqLoveLock(d, W, i){
-  if(heatOf(W)==='点到为止') return '';
+  if(heatOf(W)==='点到为止'||isFaith(W)) return '';
   const used=yqLovePlaces(d, i);
   return '【亲密戏】'+(used.length?`近几集亲密戏用过：${used.map(x=>`第 ${x.e+1} 集「${x.pl}」`).join('、')}；本集的亲密戏换地点、换开始的方式与主导的一方，不重复前几集的动作句。`:'')
     +'两人前一场还在怀疑、试探或对峙，进亲密戏前先写几行戒备松动（替对方挡事、处理伤口、碰到后停住、一句真心话）；结束后落一个照顾对方或改变局势的动作。\n';
@@ -186,7 +191,9 @@ function novelFixSeasons(list, total){
   const o=L.map(x=>({src:x.src})); novelFixSrc(o, total);
   return L.map((x,k)=>({title:String(x.title||`第${k+1}季`).slice(0,12), arc:String(x.arc||''), end:String(x.end||''), src:o[k].src}));
 }
-const NV_RULE=(n,N)=>`${N&&N.paste?'这是把作者上传的剧本／策划文件改写成竖屏短剧（下面说的原著就是这份文件）：':'这是小说改编：'}主线、人物、人物关系、关键事件都照原著走，人物名字照用原著；可以压缩次要支线、合并配角、调整叙事顺序，把心理描写改成拍得出来的动作与对白。
+const NV_FAITH=(n,N)=>`这是照原著改编：情节顺序、场景、人物、人物关系、关键事件与对白都照原著走，人物名字照用；只删掉次要支线与重复的叙述，把心理描写改成拍得出来的动作与对白。不调整叙事顺序，不把后面的冲突提前当开场，不新增原著没有的人物、情节、反转或身份揭露。
+切集方式：按原著顺序把${N&&N.range?`本季（原著第 ${N.range[0]+1}–${N.range[1]+1} 段）`:'全书'}切成 ${n} 集，每集对应连续的几段（src 写起讫段号${N&&N.range?'，用全书段号':''}），段落不重叠、不跳过主线${N&&(N.range?N.range[1]-N.range[0]+1:N.segs.length)<n?'（原著段数比集数少，同一段可以拆成相邻几集，src 可以相同）':''}；每集篇幅尽量平均，切点选在原著自然的段落、场景转换或悬念处；集尾停在原著本来的停顿上，原著那里没有悬念就不要硬造钩子。`;
+const NV_RULE=(n,N,W)=>isFaith(W)?NV_FAITH(n,N):`${N&&N.paste?'这是把作者上传的剧本／策划文件改写成竖屏短剧（下面说的原著就是这份文件）：':'这是小说改编：'}主线、人物、人物关系、关键事件都照原著走，人物名字照用原著；可以压缩次要支线、合并配角、调整叙事顺序，把心理描写改成拍得出来的动作与对白。
 切集方式：按原著顺序把${N&&N.range?`本季（原著第 ${N.range[0]+1}–${N.range[1]+1} 段）`:'全书'}切成 ${n} 集，每集对应连续的几段（src 写起讫段号${N&&N.range?'，用全书段号':''}），段落不重叠、不跳过主线${N&&(N.range?N.range[1]-N.range[0]+1:N.segs.length)<n?'（原著段数比集数少，同一段可以拆成相邻几集，src 可以相同）':''}；切点选在原著的悬念、反转、身份揭露或危机处，让每集的集尾钩子就是原著里那个悬念；第 1 集开头要抓人，可以把原著后面最抓人的冲突提前当开场。`;
 /* 这一集的原著依据：节拍＋原文摘录（摘录总长有上限，平均分给每段） */
 function yqSrc(d, W, i, short){
@@ -194,10 +201,12 @@ function yqSrc(d, W, i, short){
   const [a,b]=o.src, ks=[]; for(let k=a;k<=b&&k<N.segs.length;k++) ks.push(k); if(!ks.length) return '';
   const beats=ks.map(k=>`段${k+1}：${N.segs[k].sum||''}`).join('\n');
   if(short) return `\n本集改编自原著第 ${a+1}–${b+1} 段：\n${beats}`;
+  const how=isFaith(W)?'照原著改编：场景顺序、事件与对白都照原著，原著的对白可以直接用（改成口语），只删重复的叙述，把心理描写改成拍得出来的动作与对白；不新增原著没有的情节、人物、反转或钩子。'
+    :'情节、人物关系、关键台词照原著走，可以压缩、合并，把心理描写改成拍得出来的动作与对白；不要加原著没有的大转折。';
   const t=novelSrc(W).replace(/\r\n?/g,'\n'), per=Math.floor((W.premium?NV_EXC*2:NV_EXC)/ks.length);
   const exc=ks.map(k=>{ const x=t.slice(N.segs[k].a,N.segs[k].b).trim(); return x.length>per?x.slice(0,per)+'……':x; }).join('\n');
-  return `\n本集改编自原著第 ${a+1}–${b+1} 段。情节、人物关系、关键台词照原著走，可以压缩、合并，把心理描写改成拍得出来的动作与对白；不要加原著没有的大转折。
-原著节拍：\n${beats}\n原文摘录（参考人物口吻与细节，不要照抄叙述句）：\n${exc}`;
+  return `\n本集改编自原著第 ${a+1}–${b+1} 段。${how}
+原著节拍：\n${beats}\n原文摘录（${isFaith(W)?'照它的场景、细节与对白写，叙述句改成动作行':'参考人物口吻与细节，不要照抄叙述句'}）：\n${exc}`;
 }
 /* 各集的 src 段号整理成按顺序、不重叠、盖满全书；模型给的不合用就平均切 */
 function novelFixSrc(outline, total){
@@ -235,7 +244,7 @@ ${x.join('\n')}
 
 ${yqRules(W)}
 ${YQ_TRAPS}
-${yqAuthor(W)}${N?NV_RULE(n,N)+'\n\n'+novelBrief(N)+'\n':yqNames(W)}
+${yqAuthor(W)}${N?NV_RULE(n,N,W)+'\n\n'+novelBrief(N)+'\n'+(isFaith(W)?'策划卡每一项都只从原著提炼，原著没有的项目写空字串，不要编造；cast 用原著人物。\n':''):yqNames(W)}
 只输出一个 JSON，不要任何说明：
 {"title":"剧名（没给就自己取，8 字内）","logline":"一句话梗概",
 "mystery":"贯穿全剧的主线谜底：观众到后段才知道的真相，一两句",
@@ -349,12 +358,12 @@ function yqPlanPrompt(W, n, card, K, N){
   const x=[...(N?[]:[`一句话故事：${(W.pitch||'').trim()}`]), `受众：${W.aud}`, `配对：${W.pair}`, `题材：${W.genre}`];
   if(W.qxRole) x.push(`核心角色类型：${W.qxRole}`); if(W.qxMode) x.push(`剧本模式：${W.qxMode}`); if(yqPlay(W)) x.push(yqPlay(W));
   if((W.genreV3||[]).length) x.push(`题材细分：${W.genreV3.join('、')}`);
-  if((W.hooks||[]).length) x.push(`剧情标签（要在剧情里兑现）：${W.hooks.join('、')}`); if((W.core||'').trim()) x.push(`作者的点子：${W.core.trim()}`);
+  if((W.hooks||[]).length) x.push(isFaith(W)?`剧情标签（只在原著本来就有的地方体现，不为标签改剧情）：${W.hooks.join('、')}`:`剧情标签（要在剧情里兑现）：${W.hooks.join('、')}`); if((W.core||'').trim()) x.push(`作者的点子：${W.core.trim()}`);
   if((W.title||'').trim()) x.push(`剧名：${W.title.trim()}（照用，不要改）`); else if(K&&K.title) x.push(`剧名：${K.title}（照用，不要改）`);
-  return `你是短剧总编剧。依下面设定，规划一部 ${n} 集的竖屏短剧，每集约 ${wzMins(W)||1} 分钟。\n${x.join('\n')}\n\n${yqRules(W)}\n${YQ_HEAT[heatOf(W)]}\n${yqAuthor(W)}${card||K?'':yqNames(W)}${YQ_LOVE[heatOf(W)]||''}\n
+  return `你是短剧总编剧。依下面设定，规划一部 ${n} 集的竖屏短剧，每集约 ${wzMins(W)||1} 分钟。\n${x.join('\n')}\n\n${yqRules(W)}\n${yqHeat(W)}\n${yqAuthor(W)}${card||K?'':yqNames(W)}${isFaith(W)?(YQ_LOVE[heatOf(W)]?'亲密戏排法：照原著，原著有亲密情节的那几集才排，照尺度写到位；原著没有的集不加。':''):(YQ_LOVE[heatOf(W)]||'')}\n
 只输出一个 JSON，不要任何说明：
 {"title":"剧名（没给就自己取，8 字内）","logline":"一句话梗概","cast":[{"name":"人名（不要用设定里的形容词当名字）","role":"女主/男主/反派/绿茶/配角（两面角色写两个，例如 男二/反派）","age":25,"bio":"一句话人设"}],"rels":[{"a":"人名","b":"人名","t":"真实关系，四字内（例如 前未婚夫、塑料闺蜜、宿敌），不写表面关系","foe":false}],"episodes":[{"title":"集名（6 字内）","event":"本集发生什么，两三句","hook":"集尾钩子，一句"${N?',"src":[起始段号,结束段号]':''}${YQ_LOVE[heatOf(W)]?',"love":"这集的亲密戏在什么情境、写到哪一步，一句；这集没有就空字串"':''}${(W.core||'').trim()?',"must":"作者的要求里落在这一集的具体项目，照原意写清楚（例如互动节点写成 A/B 选项、这集亲密戏到哪一步）；没有就空字串"':''}}]}
-cast 3 到 6 人；rels 列出主要人物之间的关系，敌对的 foe 写 true；episodes 正好 ${n} 个，前后连贯，每集都有冲突与钩子，${N&&N.season&&N.season.k<N.season.S-1?'最后一集收住本季主线，结尾留一个通往下一季的钩子（原著接下来的冲突）。':'最后一集完整收尾，不留续季钩子。'}${card?`
+cast 3 到 6 人；rels 列出主要人物之间的关系，敌对的 foe 写 true；episodes 正好 ${n} 个，前后连贯，${isFaith(W)?'每集照原著推进，hook 写这集结尾停在原著的哪个点上，':'每集都有冲突与钩子，'}${N&&N.season&&N.season.k<N.season.S-1?'最后一集收住本季主线，结尾留一个通往下一季的钩子（原著接下来的冲突）。':'最后一集完整收尾，不留续季钩子。'}${card?`
 已定的策划卡（照它排，剧名、人名、人设不要改；cast 直接沿用这些人）：
 ${cardText(card)}
 主线谜底要分几集逐步逼近，到后段才揭开。`:''}${K?`
@@ -362,7 +371,7 @@ ${cardText(card)}
 ${K.cast.map(c=>`${c.name}（${c.role}）${c.bio||''}`).join('\n')}`:''}${depthOf(W)!=='轻度'?`
 ${YQ_TRAPS}`:''}${N?`
 
-${NV_RULE(n,N)}
+${NV_RULE(n,N,W)}
 ${novelBrief(N)}`:''}`;
 }
 function cardText(c){ if(!c) return ''; const r=c.rules||{};
@@ -423,12 +432,12 @@ ${yqEnd(d,i)}
 
 ${yqFormat(i)}
 
-要求：开头 3 秒有钩子，场次 2 到 4 场，台词口语、短而有力，人名与设定一致，不写旁白说明，不用字幕交代剧情；全集约 ${chars} 字，不超过 ${max} 字${YQ_WC_NOTE}。
+要求：${isFaith(W)?'开场照原著进入，':'开头 3 秒有钩子，'}场次 2 到 4 场，台词口语、短而有力，人名与设定一致，不写旁白说明，不用字幕交代剧情；全集约 ${chars} 字，不超过 ${max} 字${YQ_WC_NOTE}。
 ${d.card?`策划卡（必须遵守，人物说话方式照它写）：
 ${cardText(d.card)}
 `:''}${(dp!=='轻度'||bOn(W,'shoot'))&&!bOff(W,'shoot')?YQ_SHOOT+'\n'+YQ_TRAPS+'\n':''}${bOff(W,'see')?'':YQ_SEE}
 ${yqRules(W)}
-${YQ_HEAT[heatOf(W)]}
+${yqHeat(W)}
 ${yqLoveLock(d, W, i)}${yqAuthor(W)}`;
 }
 const yqSceneCount=W=>{ const n=W.premium?Math.max(8,Math.min(24,Math.round((wzMins(W)||10)*1.3))):Math.max(3,Math.min(12,Math.round(wzMins(W)||1)+1)), m=(W.core||'').match(/不超过\s*(\d+)\s*场/); return m?Math.max(2,Math.min(n,+m[1])):n; };
@@ -442,10 +451,10 @@ ${d.outline.map((o,k)=>`第${k+1}集 ${o.title}：${o.event}`).join('\n')}
 本集要写：${d.outline[i].event}${yqMust(d,i)}${yqSrc(d,W,i)}
 集尾钩子：${d.outline[i].hook}
 
-要求：场与场一步步推进，每场有自己的冲突或转折，不重复同一件事；地点 2–5 个、可重复使用；第一场开头 3 秒有钩子，最后一场落在集尾钩子；全集只留一个结尾钩子。${yqEnd(d,i)}${(W.core||'').trim()?`
+要求：场与场一步步推进，每场有自己的冲突或转折，不重复同一件事；地点 2–5 个、可重复使用；${isFaith(W)?'场次照原著的场景顺序排，不新增原著没有的场景；最后一场停在本集结尾（原著的停顿）。':'第一场开头 3 秒有钩子，最后一场落在集尾钩子；全集只留一个结尾钩子。'}${yqEnd(d,i)}${(W.core||'').trim()?`
 作者的要求里跟第 ${i+1} 集有关的项目（例如互动节点、这集有没有亲密戏、要出现的情节），要落到具体某一场，写进那场的 beat，写明「（作者要求：…）」。`:''}
 ${yqRules(W)}
-${YQ_HEAT[heatOf(W)]}
+${yqHeat(W)}
 ${yqLoveLock(d, W, i)}${yqAuthor(W)}只输出 JSON：{"scenes":[{"time":"日/夜/黄昏/凌晨","place":"地点","io":"内/外","people":["人名"],"card":"需要时间字卡就写（如：次日夜），否则空","beat":"这场发生什么：谁要什么、冲突、转折、结果，两三句"}]}`;
 }
 function yqBatchPrompt(d, W, i, plan, from, to, prevTail){
@@ -460,10 +469,10 @@ ${prevTail?`紧接在这段之后：\n${prevTail}\n`:''}
 ${yqFormat(i)}
 场号从 ${i+1}-${from+1} 开始。
 
-要求：照分场写，每场有台词来回与人物反应，篇幅守住字数上限；动作行写镜头拍得到的东西；台词口语、短句、人物说话有辨识度；不写旁白说明。${to===plan.length?(yqEnd(d,i)||'最后一场停在集尾钩子上。'):'写到第 '+to+' 场结束就停。'}
+要求：照分场写，每场有台词来回与人物反应，篇幅守住字数上限；动作行写镜头拍得到的东西；台词口语、短句、人物说话有辨识度；不写旁白说明。${to===plan.length?(yqEnd(d,i)||(isFaith(W)?'最后一场停在本集结尾（原著的停顿）。':'最后一场停在集尾钩子上。')):'写到第 '+to+' 场结束就停。'}
 ${d.card?`策划卡（必须遵守）：\n${cardText(d.card)}\n`:''}${(dp!=='轻度'||bOn(W,'shoot'))&&!bOff(W,'shoot')?YQ_SHOOT+'\n'+YQ_TRAPS+'\n':''}${bOff(W,'see')?'':YQ_SEE}
 ${yqRules(W)}
-${YQ_HEAT[heatOf(W)]}
+${yqHeat(W)}
 ${yqLoveLock(d, W, i)}${yqAuthor(W)}`;
 }
 /* 写一集：短集一次写完；3 分钟以上先排分场，再分批（每批 3 场）同时写 */
@@ -541,7 +550,7 @@ async function yqWriteEpisode(d, W, i, hooks){
   const H=hooks||{}, opt0={onRetry:H.onRetry, onFb:H.onFb, plan:planOf(W), wid:H.wid}, o=st=>({...opt0, step:st}), opt=o('写稿');
   const writer=writerOf(W), mx=heatOf(W)==='点到为止'?3000:4000;
   /* 高尺度：这集没有一场写到性爱，就挑最适合的一场重写成完整的性爱戏（只换那一场，可以写长） */
-  const hotFix=async t=>{ if(heatOf(W)!=='高尺度'||loveOk(t)) return t; const l=String((d.outline[i]||{}).love||'').trim();
+  const hotFix=async t=>{ if(heatOf(W)!=='高尺度'||isFaith(W)||loveOk(t)) return t; const l=String((d.outline[i]||{}).love||'').trim();
     const note=`1. 本集最适合亲密的那一场（已经有吻、贴身的那场优先）：高尺度每集都要有一场写到性爱的亲密戏，这集没有 → 只改这一场，写成完整的性爱戏${l?'（'+l+'）':''}：双方自愿、主动回应，照尺度直接写身体、动作、感官与高潮；这一场篇幅可以加长到原本的两倍`;
     try{ const parts=sxScenes(t), ids=parts.map(scId);
       const x=sxScenes(yqClean(yqStripEcho(yqTidy(await yqChat(writer, yqNoteScenePrompt(d, W, i, t, note), 6000, o('亲密戏')))))).find(y=>scId(y)&&loveOk(y)), k=x?ids.indexOf(scId(x)):-1;
@@ -592,7 +601,7 @@ ${yqAuthor(W)}
 ${text}
 
 ${yqRules(W)}
-${YQ_HEAT[heatOf(W)]}`, 6000, opt));
+${yqHeat(W)}`, 6000, opt));
     if(t2.length>text.length*.7 && yqHeads(t2)>=yqHeads(text)-1) return yqAddCards(t2, d, i, W);
   }catch(e){ if(/登录|积分/.test(e.message)) throw e; }
   return text;
@@ -612,7 +621,7 @@ ${yqAuthor(W)}
 ${text}
 
 ${yqRules(W)}
-${YQ_HEAT[heatOf(W)]}`, 6000, opt));
+${yqHeat(W)}`, 6000, opt));
       if(yqWc(t2)<yqWc(text) && yqWc(t2)>L.chars*.6 && yqHeads(t2)>=yqHeads(text)-1) text=yqAddCards(t2, d, i, W); else break;
     }catch(e){ if(/登录|积分/.test(e.message)) throw e; break; }
   }
@@ -644,7 +653,7 @@ ${yqMust(d,i)}${yqSrc(d,W,i,1)}
 ${txt}
 
 ${yqRules(W)}
-${YQ_HEAT[heatOf(W)]}
+${yqHeat(W)}
 只输出 JSON：{"edits":[{"old":"原行","new":"改后"}]}`;
 }
 function yqApplyEdits(txt, edits, cap){
@@ -677,7 +686,7 @@ ${issues.map((x,k)=>`${k+1}. ${x.where||''}：${x.problem||''} → ${x.fix||''}`
 ${txt}
 
 ${yqRules(W)}
-${YQ_HEAT[heatOf(W)]}`;
+${yqHeat(W)}`;
 }
 /* 改一场后的连戏检查：把改前改后、各集大纲、同一批人物出场的其他场（约 1.4 万字内，后面的集优先）交给审稿模型，
    只找因这次修改而对不上的场次；「跟着改」一次只改一场，逐场排队，不并发 */
@@ -717,7 +726,7 @@ function impFixPrompt(d, W, I, x, sc){
   return `改写《${d.title||''}》的 ${x.scene} 这一场，让它和前面的修改连得上。\n`
     +`作者改过的 ${I.id}（已定，以它为准）：\n${I.after}\n\n`
     +`这场的问题：${x.problem}\n改法：${x.fix}\n\n原本这场：\n${sc}\n\n`
-    +`只改需要改的地方，其余照原样；场头那一行不变，格式与原稿一样（不加 # 号或空行），长度相近。只输出改好的这一场。\n\n${yqRules(W)}\n${YQ_HEAT[heatOf(W)]}`;
+    +`只改需要改的地方，其余照原样；场头那一行不变，格式与原稿一样（不加 # 号或空行），长度相近。只输出改好的这一场。\n\n${yqRules(W)}\n${yqHeat(W)}`;
 }
 /* 改时代或题材：先改大纲与人物（事件骨架、钩子、亲密戏所在集不变），作者确认后另存新作品，
    逐集拿旧剧本照新设定改写（场次数与顺序不变），比从零写更贴原作。旧剧本暂存在 d.remake.src，写完就删 */
@@ -729,7 +738,7 @@ function rmPlanPrompt(d, W, change, keep){
     +((d.rels||[]).length?`原关系：${d.rels.map(r=>`${r.a}—${r.b}：${r.t}${r.foe?'（敌对）':''}`).join('；')}\n`:'')
     +`原各集大纲：\n${(d.outline||[]).map((o,i)=>`第 ${i+1} 集 ${o.title}：${o.event||''}｜钩子：${o.hook||''}`).join('\n')}\n\n`
     +`要求：集数不变（正好 ${(d.outline||[]).length} 集）；每集事件的骨架、冲突、钩子，亲密戏在哪几集，都和原作一样，只把时代、身份、场景、物件、称谓换成新设定；人物的身份与人设照新设定改写；全员 20 岁以上。\n`
-    +`${yqRules(W)}\n${YQ_HEAT[heatOf(W)]}\n\n`
+    +`${yqRules(W)}\n${yqHeat(W)}\n\n`
     +`只输出一个 JSON，不要任何说明：\n{"title":"新剧名（8 字内）","logline":"一句话梗概","cast":[{"from":"原名","name":"新名","role":"女主/男主/反派/绿茶/配角","age":25,"bio":"一句话人设"}],"rels":[{"a":"人名","b":"人名","t":"真实关系，四字内","foe":false}],"episodes":[{"title":"集名（6 字内）","event":"本集发生什么，两三句","hook":"集尾钩子，一句"}]}`;
 }
 async function yqRemakeEpisode(d, W, i, opt){
@@ -752,7 +761,7 @@ ${d.card?`策划卡：\n${cardText(d.card)}\n`:''}${yqAuthor(W)}
 ${txt}
 
 ${yqRules(W)}
-${YQ_HEAT[heatOf(W)]}`;
+${yqHeat(W)}`;
 }
 function yqNoteScenePrompt(d, W, i, body, note){
   return `按修改意见改《${d.title}》第 ${i+1} 集剧本。
@@ -767,7 +776,7 @@ ${d.card?`策划卡：\n${cardText(d.card)}\n`:''}${yqAuthor(W)}
 ${body}
 
 ${yqRules(W)}
-${YQ_HEAT[heatOf(W)]}`;
+${yqHeat(W)}`;
 }
 /* 回传 [改好的整集, 改了几场]；没改到任何一场就当失败 */
 async function yqNoteRewrite(d, W, i, old, note, writer){
@@ -836,7 +845,7 @@ async function yqDrive(wid){
       if(N){ const [a,b]=N.range||[0,N.segs.length-1]; outline.forEach(o=>{ if(Array.isArray(o.src)) o.src=o.src.map(x=>+x-a); });
         novelFixSrc(outline, b-a+1); outline.forEach(o=>{ o.src=o.src.map(x=>x+a); }); } else outline.forEach(o=>delete o.src);
       /* 亲密戏排进大纲：正常、高尺度第一场不晚于第 2 集；高尺度每集都有。作者自己写了亲密戏安排就不补 */
-      if(heatOf(W)!=='点到为止' && !/亲密|床戏|激情/.test(W.core||'')){
+      if(heatOf(W)!=='点到为止' && !isFaith(W) && !/亲密|床戏|激情/.test(W.core||'')){
         if(heatOf(W)==='高尺度') outline.forEach(o=>{ if(!o.love) o.love='安排一场亲密戏，照尺度写到位'; else if(!LOVE_PLAN.test(o.love)) o.love+='（这场照尺度写到性爱，不能只停在暧昧、接吻或脱衣）'; });
         else if(!outline.slice(0,2).some(o=>o.love)) outline[Math.min(1,outline.length-1)].love='安排一场亲密戏，照尺度写到位'; }
       const castSrc=card&&(card.cast||[]).length?card.cast.map(c=>({...c, bio:[c.want&&`想要${c.want}`, c.flaw&&`弱点：${c.flaw}`, c.voice&&`说话：${c.voice}`].filter(Boolean).join('；')})):(pl.cast||[]);

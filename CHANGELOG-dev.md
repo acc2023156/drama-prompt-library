@@ -6,6 +6,14 @@
 
 ---
 
+## 2026-12-14 · 天玑 v2.97（精品剧剧本风格：原著／短剧）
+
+- [新增] `engine/shared.js` `isFaith(W)`：`W.premium && W.adapt==='原著'`。非精品剧不生效，`adapt` 没设就是短剧。
+- [新增] `engine/writing.js` `NV_FAITH`（`NV_RULE` 加 W 参数）：不调整顺序、不提前冲突、不新增人物／反转、集尾停在原著停顿；`YQ_HEAT_FAITH`＋`yqHeat(W)` 取代所有 `YQ_HEAT[heatOf(W)]`：亲密戏照原著出现处写。
+- [修改] 原著模式：`yqPlanPrompt` 亲密戏排法、钩子、标签改写；`yqCardPrompt` 只从原著提炼；`yqSrc` 原著对白可直接用；`yqEpPrompt`／`yqScenePrompt`／`yqBatchPrompt` 拿掉「3 秒钩子」、场次照原著；`yqLoveLock` 不套；`yqDrive` 不补每集亲密戏、`hotFix` 不补性爱场。
+- [新增] 作品卡 `adapt` 选单（只在精品剧显示），`tjIssueCtx` 带上 `adapt`。
+- [修改] `TJ_VER` v2.97，`TJ_LOG`、`TJ_DAILY` 各加一条。
+
 ## 2026-12-14 · 天玑 v2.96（分镜衣着连戏、精品剧 30 集）
 
 回报类别「衣服穿回去」：AI 视频每镜单独生成，分镜没写衣着，人物会自己穿回去。`packages/web/site-template.html`：
