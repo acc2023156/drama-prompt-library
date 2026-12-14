@@ -805,7 +805,7 @@ async function yqDrive(wid){
     let w=cur(); if(!w||!w.gen) return; if(!w.gen.t0) TJ_HOST.save(wid,{t0:Date.now()});
     if(!(await TJ_HOST.hasPoints())){ TJ_HOST.save(wid,{status:'error', err:'积分不足', note:null}); yqRefresh(wid); return; }
     if(!w.gen.data){
-      const W=Object.assign({},WZ_DEF,w.W), n=Math.max(2,Math.min(TJ_CAP.eps,+wzEps(W)||10));
+      const W=Object.assign({},WZ_DEF,w.W), n=Math.max(2,Math.min(W.premium?TJ_CAP.premEps:TJ_CAP.eps,+wzEps(W)||10));
       const K=w.gen.keep||null; let card=w.gen.card||(K&&K.card)||null;
       const opt={wid, plan:planOf(W), onFb:()=>{ const x=(TJ_HOST.getWork(wid)||{}).gen; TJ_HOST.save(wid,{fb:((x&&x.fb)||0)+1}); }, onRetry:(k,sec,why)=>TJ_HOST.save(wid,{note:k?`${yqWhy(why)}，${sec} 秒后第 ${k} 次重试…`:null})};
       let N=null;
@@ -830,7 +830,7 @@ async function yqDrive(wid){
           N={...N, range:SS[k].src.slice(), season:{k, S:SS.length, list:SS}, prev:w.gen.prevCast||[]}; }
         yqRefresh(wid); }
       if((depthOf(W)==='重度'||N) && !card){ card=(await yqJSON(YQ_PLAN, yqCardPrompt(W,n,N), 6000, opt)); TJ_HOST.save(wid,{card}); yqRefresh(wid); }
-      const pl=(await yqJSON(YQ_PLAN, yqPlanPrompt(W,n,card,K,N), 8000, opt));
+      const pl=(await yqJSON(YQ_PLAN, yqPlanPrompt(W,n,card,K,N), Math.max(8000, n*300+2000), opt));
       const outline=(pl.episodes||[]).slice(0,n).map((e,i)=>({title:e.title||`第${i+1}集`, event:e.event||'', hook:e.hook||'', must:e.must||'', love:String(e.love||'').trim(), src:e.src, body:[e.event, e.hook?`钩子：${e.hook}`:''].filter(Boolean).join('\n\n')}));
       if(!outline.length) throw new Error('outline empty');
       if(N){ const [a,b]=N.range||[0,N.segs.length-1]; outline.forEach(o=>{ if(Array.isArray(o.src)) o.src=o.src.map(x=>+x-a); });

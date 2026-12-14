@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-12-14 · 天玑 v2.96（分镜衣着连戏、精品剧 30 集）
+
+回报类别「衣服穿回去」：AI 视频每镜单独生成，分镜没写衣着，人物会自己穿回去。`packages/web/site-template.html`：
+
+- [新增] `lyWearIn`：进场衣着取上一场 AI 分镜的 `wearEnd`（时段相同或场头写紧接、随后等才接），另给角色 `look` 里的服饰（`lyLookWear`）。
+- [修改] `lyShotPrompt` 加「衣着连戏」段，JSON 多 `shots[].wear`、`wearEnd`；`lyShotParse` 收下，模型没给 `wearEnd` 就用每人最后一次的 `wear`。
+- [新增] `lyWearCheck`：按 `LY_W1`／`LY_W2` 分三级，某人比前一镜（或接上的进场）穿得多、这一场剧本没有 `LY_REDRESS`（穿上、扣好、换上等）就标出；分镜面板加提示、该镜描边，产出时 toast 写几镜。
+- [修改] 分镜面板场次资料加「衣着」；镜头列表显示每镜衣着；历史记录带 `wearEnd`。
+- [修改] `lyPrompt` 的【分镜】每镜带「衣着」，有衣着时加【衣着连戏】；导出 `分镜/第NN集.json` 带 `wear`、`wearEnd`。
+- [修改] 精品剧集数上限 30：`TJ_CAP.premEps`，`wzEps`、`yqDrive` 按 `W.premium` 取上限；作品卡集数选项 `PREM_EPS` [10,20,30]；大纲 `yqPlanPrompt` 的 max_tokens 改 `max(8000, n*300+2000)`。上手指南三处规格改「每季 10、20 或 30 集」。
+- [修改] `TJ_VER` v2.96，`TJ_LOG`、`TJ_DAILY` 各加一条。
+
 ## 2026-12-14
 
 - [新增] v2.95 问题记录：`tjIssue` POST `/issues`；`tjGenWatch`（包在 `TJ_HOST.save`）记写作失败、自动重试；`tjDoneCheck` 写完自查跨集照抄（≥4 句次）、单集字数 >1.6 倍、单集鬼打墙（同句重复 ≥10 次）、换备用模型 ≥3 次；全局 `error`／`unhandledrejection` 记程序错误。每笔带版号、写稿／规划模型、尺度、配对、测试台组号。— `packages/web/site-template.html`
