@@ -30,6 +30,8 @@ export async function ensureSchema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS users(uid TEXT PRIMARY KEY, phone TEXT UNIQUE, role TEXT DEFAULT 'free', points INTEGER DEFAULT 0, day TEXT, created INTEGER, last_login INTEGER, used_total INTEGER DEFAULT 0)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS works(uid TEXT, id TEXT, data TEXT, updated INTEGER, PRIMARY KEY(uid,id))`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS yqlog(id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT, at INTEGER, status INTEGER, ms INTEGER, model TEXT)`),
+    // 12-14 问题表：auto=程序自动记、user=用户回报；同一人同一天同一个 sig 的自动记录只加次数
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS issues(id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, cat TEXT, uid TEXT, work TEXT, title TEXT, ep INTEGER, shot TEXT, quote TEXT, note TEXT, ctx TEXT, sig TEXT, n INTEGER DEFAULT 1, status TEXT DEFAULT '新回报', fix_ver TEXT, at INTEGER, day TEXT, updated INTEGER)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, delta INTEGER, reason TEXT, at INTEGER, day TEXT)`),
   ]);
 }
@@ -119,6 +121,26 @@ export async function handleAccount(req, env, p, h, json) {
     return json({ error: 'not found' }, 404, h);
   }
 
+  /* 12-14 问题回报：用户回报要登录；自动记录不登录也收（uid 空） */
+  if (p === '/issues' && req.method === 'POST') {
+    const text = await req.text(); if (text.length > 20000) return json({ error: 'too large' }, 413, h);
+    let b; try { b = JSON.parse(text); } catch { return json({ error: 'bad json' }, 400, h); }
+    const kind = b.kind === 'user' ? 'user' : 'auto';
+    if (kind === 'user' && !uid) return json({ error: 'login required' }, 401, h);
+    await ensureSchema(env);
+    const S = (v, n) => v == null ? null : String(v).slice(0, n);
+    const now = Date.now(), day = bjDay(), sig = S(b.sig, 200);
+    if (kind === 'auto' && sig) {
+      const r = await env.DB.prepare("UPDATE issues SET n=n+1, updated=? WHERE kind=? AND sig=? AND day=? AND IFNULL(uid,'')=?").bind(now, 'auto', sig, day, uid || '').run();
+      if (r.meta.changes) return json({ ok: true, dup: true }, 200, h);
+      const c = await env.DB.prepare("SELECT COUNT(*) n FROM issues WHERE kind='auto' AND day=?").bind(day).first();
+      if (c.n > 5000) return json({ ok: false, full: true }, 200, h);
+    }
+    const r = await env.DB.prepare('INSERT INTO issues(kind,cat,uid,work,title,ep,shot,quote,note,ctx,sig,at,day,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(kind, S(b.cat, 40) || '其他', uid || null, S(b.work, 40), S(b.title, 80), Number.isFinite(+b.ep) && b.ep !== null && b.ep !== '' ? +b.ep : null, S(b.shot, 40), S(b.quote, 2000), S(b.note, 2000), b.ctx ? JSON.stringify(b.ctx).slice(0, 4000) : null, sig, now, day, now).run();
+    return json({ ok: true, id: r.meta.last_row_id }, 200, h);
+  }
+
   if (p.startsWith('/admin/')) {
     if (!env.ADMIN_KEY || req.headers.get('X-Admin-Key') !== env.ADMIN_KEY) return json({ error: 'forbidden' }, 403, h);
     await ensureSchema(env);
@@ -141,6 +163,16 @@ export async function handleAccount(req, env, p, h, json) {
       const r = await env.DB.prepare('SELECT * FROM ledger WHERE uid=? ORDER BY id DESC LIMIT 100').bind(uid2).all();
       return json({ ledger: r.results }, 200, h);
     }
+    if (p === '/admin/issues' && req.method === 'GET') {
+      const q = new URL(req.url).searchParams, w = [], v = [];
+      if (q.get('kind')) { w.push('kind=?'); v.push(q.get('kind')); }
+      if (q.get('status')) { w.push('status=?'); v.push(q.get('status')); }
+      const days = Math.min(90, Math.max(1, parseInt(q.get('days') || '7', 10) || 7));
+      w.push('at>?'); v.push(Date.now() - days * 864e5);
+      const r = await env.DB.prepare(`SELECT * FROM issues WHERE ${w.join(' AND ')} ORDER BY id DESC LIMIT 1000`).bind(...v).all();
+      const c = await env.DB.prepare(`SELECT kind, cat, status, COUNT(*) k, SUM(n) n FROM issues WHERE at>? GROUP BY kind, cat, status`).bind(Date.now() - days * 864e5).all();
+      return json({ days, issues: r.results, summary: c.results }, 200, h);
+    }
     let b; try { b = await req.json(); } catch { return json({ error: 'bad json' }, 400, h); }
     if (p === '/admin/points' && req.method === 'POST') {
       const n = parseInt(b.delta, 10); if (!b.uid || !n) return json({ error: 'uid and delta required' }, 400, h);
@@ -148,6 +180,12 @@ export async function handleAccount(req, env, p, h, json) {
       if (!r.meta.changes) return json({ error: 'no user' }, 404, h);
       await env.DB.prepare('INSERT INTO ledger(uid,delta,reason,at,day) VALUES(?,?,?,?,?)').bind(b.uid, n, '后台加点' + (b.note ? '：' + String(b.note).slice(0, 60) : ''), Date.now(), bjDay()).run();
       return json({ user: await getUser(env, b.uid) }, 200, h);
+    }
+    if (p === '/admin/issue' && req.method === 'POST') {
+      const ST = ['新回报', '已确认', '修复中', '已上线', '不处理'];
+      if (!b.id || (b.status && !ST.includes(b.status))) return json({ error: 'bad input' }, 400, h);
+      await env.DB.prepare('UPDATE issues SET status=COALESCE(?,status), fix_ver=COALESCE(?,fix_ver), updated=? WHERE id=?').bind(b.status || null, b.fix_ver ? String(b.fix_ver).slice(0, 20) : null, Date.now(), b.id).run();
+      return json({ issue: await env.DB.prepare('SELECT * FROM issues WHERE id=?').bind(b.id).first() }, 200, h);
     }
     if (p === '/admin/role' && req.method === 'POST') {
       if (!['free', 'member', 'tester'].includes(b.role)) return json({ error: 'bad role' }, 400, h);
