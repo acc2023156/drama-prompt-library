@@ -88,20 +88,51 @@ function yqLovePlaces(d, i){
       if(pl&&!out.some(x=>x.e===e&&x.pl===pl)) out.push({e, pl}); }); }
   return out;
 }
+/* 12-15 亲密戏占比（瑶依然评《百万相亲局》：要 50%，实际 22.6%）：高尺度默认占剧情字数 45%，作者在要求里写了「亲密戏 60%」这类就照作者的；
+   正常档只有作者写了才管。分场时标出亲密场，字数照占比分给这几场；写完再量，不到目标七成就扩写这几场 */
+const YQ_LOVE_SHARE=.45;
+const yqLoveTarget=W=>{ if(heatOf(W||{})==='点到为止'||isFaith(W)) return 0;
+  const m=String((W&&W.core)||'').match(/(亲密|肉戏|肉|床戏|性爱|情色|色情)[^。\n%％]{0,12}?(\d{2})\s*[%％]/);
+  if(m) return Math.max(.15, Math.min(.8, +m[2]/100));
+  return heatOf(W)==='高尺度'?YQ_LOVE_SHARE:0; };
+const yqLoveWc=t=>sxScenes(String(t||'')).filter(sc=>sxHeatOf(sc)>=2).reduce((n,sc)=>n+yqWc(sc),0);
+const yqLoveShare=t=>{ const all=yqWc(t); return all?yqLoveWc(t)/all:0; };
+/* 「轻点／慢一点／疼」之后没有回应、反而加大：读起来像不顾对方（评分报告 5 处）。只看亲密场；同一行或下两行内出现加大力度、又没有放慢或询问才算 */
+const YQ_EASE=/轻[一]?点|慢[一]?点|太重|太深|太快|好疼|疼[……。！!]|受不了/;
+const YQ_MORE=/更深|更重|更快|更狠|加快|加大|猛[地冲顶撞]|狠狠|用力[顶撞]|顶得更|撞得更|反而(坐得|顶得|压得|撞得)/;
+const YQ_HEED=/放慢|放轻|慢下来|停[下住了]|轻轻|缓下|问[她他]|还好吗|疼吗|要不要|可以吗|我慢|我轻|好[，。]我|听你的/;
+function yqEaseMiss(txt){ const out=[];
+  sxScenes(String(txt||'')).forEach(sc=>{ if(sxHeatOf(sc)<2) return; const head=(sc.match(/^\d+-\d+/)||[''])[0], L=sc.split('\n');
+    for(let k=0;k<L.length;k++){ const m=L[k].match(YQ_EASE); if(!m) continue; const next=L.slice(k,k+3).join('\n'), after=next.slice(next.indexOf(m[0])+m[0].length);
+      if(YQ_MORE.test(after)&&!YQ_HEED.test(after)){ out.push({head, line:L[k].trim().slice(0,30)}); break; } } });
+  return out.slice(0,4); }
+/* 真实品牌：底线规则写了不用，模型还是会写（《百万相亲局》保时捷 9 次）。只列常见的车、表、奢侈品、连锁店；聊天软件不算 */
+const YQ_BRAND=/保时捷|法拉利|兰博基尼|劳斯莱斯|宾利|玛莎拉蒂|迈巴赫|阿斯顿·?马丁|布加迪|宝马[^驹]|奔驰|奥迪|特斯拉|劳力士|百达翡丽|江诗丹顿|爱彼|卡地亚|蒂芙尼|爱马仕|香奈儿|路易威登|古驰|普拉达|迪奥|巴黎世家|星巴克|麦当劳|肯德基|茅台|五粮液|拉菲/g;
+const yqBrands=t=>[...new Set((String(t||'').match(YQ_BRAND)||[]).map(x=>x.replace(/[^一-龥·]$/,'')))].slice(0,6);
+/* 近几集亲密戏用过的体位、场合与套句：评分报告「跨坐 18 次、节奏渐快 9 次、连续两场浴缸」 */
+const YQ_MOVES=[['跨坐／女上',/跨坐|骑乘|坐了上去|坐上[他她]的(腰|腿|胯)|女上/],['后入',/后入|从后面|从身后进/],['抵在墙上',/抵在墙|按在墙|压在墙/],['压在桌上',/压在[^。\n]{0,4}桌|按在[^。\n]{0,4}桌/],['浴缸／淋浴',/浴缸|淋浴|花洒/],['车里',/车里|后座|副驾/],['沙发',/沙发/],['「节奏由慢到快」',/由慢到快|节奏(渐快|越来越快|加快)/],['「你感觉到了吧」',/感觉到了吗|感觉到了吧/],['「再深一点」',/再深一点/]];
+function yqLoveUsed(d, i){ const n={}; for(let e=Math.max(0,i-3); e<i; e++){ const t=d.eps[e]; if(!t) continue;
+    sxScenes(epBody(t)).filter(sc=>sxHeatOf(sc)>=2).forEach(sc=>YQ_MOVES.forEach(([k,re])=>{ if(re.test(sc)) n[k]=(n[k]||0)+1; })); }
+  return Object.keys(n).sort((a,b)=>n[b]-n[a]); }
 function yqLoveLock(d, W, i){
   if(heatOf(W)==='点到为止'||isFaith(W)) return '';
-  const used=yqLovePlaces(d, i);
+  const used=yqLovePlaces(d, i), mv=yqLoveUsed(d, i);
   return '【亲密戏】'+(used.length?`近几集亲密戏用过：${used.map(x=>`第 ${x.e+1} 集「${x.pl}」`).join('、')}；本集的亲密戏换地点、换开始的方式与主导的一方，不重复前几集的动作句。`:'')
-    +'两人前一场还在怀疑、试探或对峙，进亲密戏前先写几行戒备松动（替对方挡事、处理伤口、碰到后停住、一句真心话）；结束后落一个照顾对方或改变局势的动作。\n';
+    +(mv.length?`近几集已经用过这些体位与写法：${mv.join('、')}；本集换别的，同一集里两场亲密戏也不要同一个场合、同一个体位。`:'')
+    +'两人前一场还在怀疑、试探或对峙，进亲密戏前先写几行戒备松动（替对方挡事、处理伤口、碰到后停住、一句真心话）；结束后落一个照顾对方或改变局势的动作。'
+    +'过程中任何一方说「轻点」「慢一点」「疼」，另一方要回应并放慢（停一下、问一句、改轻），不能接着加大力度。\n';
 }
 /* 场记本：6 集以上的剧，每写完一集记下之后不能写错的事实（物件去向、谁知道什么、能力次数与代价、空间规则、已发生的事），
    之后每一集的写作、分场、审稿、修改都带上（经 yqMust）。存在 d.logs[i]＝写完第 i 集后的版本 */
 const YQ_LOG_MIN=6;
-const YQ_LOG_K=[['items','物件'],['knows','谁知道什么'],['limits','能力与代价'],['rules','规则'],['events','已发生']];
+const YQ_LOG_K=[['items','物件'],['knows','谁知道什么'],['limits','能力与代价'],['rules','规则'],['events','已发生'],['open','还没收的线']];
 function yqLogAt(d,i){ const L=d.logs||[]; for(let k=Math.min(i-1,L.length-1);k>=0;k--) if(L[k]) return [L[k],k]; return [null,-1]; }
 function yqLogText(d,i){ const [L,k]=yqLogAt(d,i); if(!L) return '';
-  const rows=YQ_LOG_K.map(([key,t])=>(L[key]||[]).length?`${t}：${L[key].join('；')}`:'').filter(Boolean);
-  return rows.length?`\n场记本（到第 ${k+1} 集为止已经成立的事实，照着写，不能写错）：\n${rows.join('\n')}`:''; }
+  const rows=YQ_LOG_K.filter(([key])=>key!=='open').map(([key,t])=>(L[key]||[]).length?`${t}：${L[key].join('；')}`:'').filter(Boolean), op=L.open||[];
+  /* 12-15 评分报告：「三年前城东地皮」提了 7 次没有答案、「周六家宴」铺垫 5 次没演。场记本记下还没收的线，最后三集要求收掉 */
+  const last3=d.outline&&i>=d.outline.length-3, end=i===(d.outline||[]).length-1;
+  const opTxt=op.length?`\n还没收的线（前面提过、还没交代或兑现）：${op.join('；')}\n${end?'这是最后一集：这些线全部要在本集交代或兑现，不留没有答案的伏笔。':last3?'已经是最后三集：这些线要逐条安排交代或兑现，最后一集前收完。':'本集提到的话要往前推进一步，不要只是再提一次。'}`:'';
+  return (rows.length?`\n场记本（到第 ${k+1} 集为止已经成立的事实，照着写，不能写错）：\n${rows.join('\n')}`:'')+opTxt; }
 function yqLogPrompt(d, i, txt){
   const [L]=yqLogAt(d,i);
   return `你是短剧场记。读《${d.title}》第 ${i+1} 集剧本，更新场记本。只记剧情里真正发生、之后不能写错的事实；角色嘴上的谎话、试探、演戏不算事实，除非剧情证实了。
@@ -111,7 +142,7 @@ function yqLogPrompt(d, i, txt){
 ${epBody(txt)}
 
 只输出更新后的完整场记本 JSON，每类最多 10 条，每条 20 字内，过时或不重要的删掉：
-{"items":["物件：在谁手上、什么状态"],"knows":["谁：知道了什么（谁还不知道）"],"limits":["能力或规则：用了几次、还剩几次、代价"],"rules":["空间与设定规则，例如：隔着玻璃听不见"],"events":["已经发生、不能推翻的事"]}`;
+{"items":["物件：在谁手上、什么状态"],"knows":["谁：知道了什么（谁还不知道）"],"limits":["能力或规则：用了几次、还剩几次、代价"],"rules":["空间与设定规则，例如：隔着玻璃听不见"],"events":["已经发生、不能推翻的事"],"open":["提过但还没交代或兑现的线（旧怨、约好的饭局、底牌、身世），写明第几集起提；交代了就删掉"]}`;
 }
 /* 场记本只算不存：回 {i,L}，失败回 null（不丢错，下一集照常写） */
 async function yqLogCompute(d, i, opt){
@@ -126,7 +157,7 @@ async function yqLogUpdate(d, i, opt){
   try{ const r=(await yqJSON(YQ_PLAN, yqLogPrompt(d, i, d.eps[i]), 1500, opt)), L={};
     YQ_LOG_K.forEach(([k])=>{ L[k]=(Array.isArray(r[k])?r[k]:[]).map(x=>String(x||'').trim().slice(0,40)).filter(Boolean).slice(0,10); });
     (d.logs=d.logs||[])[i]=L; return true; }
-  catch(e){ if(/登录|积分/.test(e.message)) throw e; return false; }
+  catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; return false; }
 }
 const yqEnd=(d,i)=>i!==d.outline.length-1?'':d.season&&d.season.k<d.season.S-1?'这是本季最后一集：本季主线收束，结尾留一个通往下一季的钩子，不要把全剧结局写完。':'这是最后一集：主线完整收束，不留第二季的悬念、新角色或新委托。';
 /* 汇入小说：本地切段（约 2,500 字一段，优先切在章节标题前）→ 分批请模型写每段节拍 → 策划卡与各集大纲按段分配，钩子落在切点 */
@@ -299,17 +330,20 @@ async function yqOnce(model, content, max_tokens, opts){
   /* W.noThink：这部作品叫自研模型时关掉思考（12-10 实测同一集 89 秒→16 秒，思考占 77 秒）；测试台第 8 组用来比品质 */
   const noThink=!!(/^yinye-/.test(model)&&(YQ_NOTHINK_STEPS.test(st)||(opts&&opts.noThink)||(wid&&((TJ_HOST.getWork(wid)||{}).W||{}).noThink)));
   const onQ=(n,m)=>{ if(m){ used=m; if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].m=m; } if(!wid) return; if(yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].q=n; TJ_HOST.liveText(wid, n===null?'':n?`排队中，前面还有 ${n} 个`:'排队中，马上轮到'); };
-  try{ const t=await yqOnce0(model, content, max_tokens, wid&&st==='写稿'?yqLiveTxt(wid):null, prio, onQ, alt, noThink); apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:1, n:t.length, w:wid||'', s:st}); return t; }
+  if(wid&&yqStopped[wid]) throw new Error(YQ_STOP_MSG);
+  try{ const t=await yqOnce0(model, content, max_tokens, wid&&st==='写稿'?yqLiveTxt(wid):null, prio, onQ, alt, noThink, wid); apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:1, n:t.length, w:wid||'', s:st}); return t; }
   catch(e){ apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:0, e:String(e.message||'').slice(0,40), w:wid||'', s:st}); throw e; }
   finally{ if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) delete yqLive[wid];
     if(wid){ const x=(TJ_HOST.getWork(wid)||{}).gen; if(x){ const ms=Date.now()-t0, up={act:(x.act||0)+ms};
       if(st){ up.tm={...(x.tm||{})}; up.tm[st]=(up.tm[st]||0)+ms; up.tmN={...(x.tmN||{})}; up.tmN[st]=(up.tmN[st]||0)+1; }
       TJ_HOST.save(wid,up); } } }
 }
-async function yqOnce0(model, content, max_tokens, onTxt, prio, onQ, alt, noThink){
+/* 12-14 后台远端停止：后端回 409，这部这一轮剩下的请求都不再送，写作停在「出错」，作者按接着写就能继续 */
+const YQ_STOP_MSG='后台已停止写作', yqStopped={};
+async function yqOnce0(model, content, max_tokens, onTxt, prio, onQ, alt, noThink, wid){
   const ac=new AbortController();
   const hdr=setTimeout(()=>ac.abort(), 120000);
-  let r; try{ r=await TJ_HOST.request({model, messages:[{role:'user',content}], max_tokens:yqTok(model, max_tokens||3000), temperature:0.8, ...(YQ_STREAM?{stream:true}:{}), ...(noThink?{chat_template_kwargs:{enable_thinking:false}}:{})}, ac.signal, {prio, alt}); }
+  let r; try{ r=await TJ_HOST.request({model, messages:[{role:'user',content}], max_tokens:yqTok(model, max_tokens||3000), temperature:0.8, ...(YQ_STREAM?{stream:true}:{}), ...(noThink?{chat_template_kwargs:{enable_thinking:false}}:{})}, ac.signal, {prio, alt, wid}); }
   catch(e){ throw Object.assign(new Error('网路中断'),{retry:true}); }
   finally{ clearTimeout(hdr); }
   const left=r.headers.get('X-Points'); if(left!==null) TJ_HOST.points(+left);
@@ -317,6 +351,7 @@ async function yqOnce0(model, content, max_tokens, onTxt, prio, onQ, alt, noThin
   const j=sse?{}:await r.json().catch(()=>({}));
   if(r.status===401){ TJ_HOST.needLogin(); throw new Error('请先登录'); }
   if(r.status===402){ TJ_HOST.noPoints(); throw new Error('积分不足'); }
+  if(r.status===409){ if(wid) yqStopped[wid]=1; throw new Error(YQ_STOP_MSG); }
   if(!r.ok) throw Object.assign(new Error((j.error&&(j.error.message||j.error))||('HTTP '+r.status)),{retry:r.status===429||r.status>=500});
   const raw=sse?await yqReadStream(r, ac, model===YQ_SELF?YQ_SLOW:0, onTxt, onQ):(((j.choices||[])[0]||{}).message?.content||'');
   const txt=String(raw).replace(/<think>[\s\S]*?<\/think>/g,'').trim();
@@ -329,7 +364,7 @@ async function yqChat(model, content, max_tokens, opts){
   if(model===YQ_PLAN&&opts&&opts.plan) model=opts.plan;
   /* 结构模型偶尔整个卡住不回：再问它一次（新请求通常很快），还不行才改问自研模型；被内容过滤挡就直接改问 */
   if(isGP(model)){ for(let a=0;a<2;a++){ try{ return await yqOnce(model, content, max_tokens, opts); }
-      catch(e){ if(/登录|积分/.test(e.message)) throw e; if(/filter|policy|安全|HTTP 400/i.test(e.message)) break; } }
+      catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; if(/filter|policy|安全|HTTP 400/i.test(e.message)) break; } }
     if(opts&&opts.onFb) opts.onFb(); model=YQ_SELF; }
   if(model===YQ_SELF&&Date.now()<yqSlowUntil) model=YQ_BACKUP;
   /* 对照模型（or:）断线只重试它自己，不换别的模型（不然比较会混进别的模型写的集），也多给几次 */
@@ -455,11 +490,18 @@ ${d.outline.map((o,k)=>`第${k+1}集 ${o.title}：${o.event}`).join('\n')}
 作者的要求里跟第 ${i+1} 集有关的项目（例如互动节点、这集有没有亲密戏、要出现的情节），要落到具体某一场，写进那场的 beat，写明「（作者要求：…）」。`:''}
 ${yqRules(W)}
 ${yqHeat(W)}
-${yqLoveLock(d, W, i)}${yqAuthor(W)}只输出 JSON：{"scenes":[{"time":"日/夜/黄昏/凌晨","place":"地点","io":"内/外","people":["人名"],"card":"需要时间字卡就写（如：次日夜），否则空","beat":"这场发生什么：谁要什么、冲突、转折、结果，两三句"}]}`;
+${yqLoveLock(d, W, i)}${yqAuthor(W)}${yqLoveTarget(W)?`亲密戏要占本集剧情约 ${Math.round(yqLoveTarget(W)*100)}%：亲密场次的 love 写 true，其余写 false；亲密场可以是一场长的，也可以分成两场。
+`:''}只输出 JSON：{"scenes":[{"time":"日/夜/黄昏/凌晨","place":"地点","io":"内/外","people":["人名"],"card":"需要时间字卡就写（如：次日夜），否则空","beat":"这场发生什么：谁要什么、冲突、转折、结果，两三句"${yqLoveTarget(W)?',"love":false':''}}]}`;
 }
+/* 各场字数：有亲密戏占比目标时，亲密场分到目标占比的字数，其余场平分剩下的；没有目标或没标亲密场就平分 */
+const yqIsLoveBeat=x=>x&&(x.love===true||x.love==='true'||LOVE_PLAN.test(String(x.beat||'')));
+function yqSceneLens(W, plan){ const L=yqLen(W), n=plan.length, r=L.max/L.chars, t=yqLoveTarget(W), lv=plan.map(yqIsLoveBeat), nL=lv.filter(Boolean).length;
+  if(!t||!nL||nL===n) return plan.map(()=>({per:Math.round(L.chars/n), cap:Math.round(L.max/n)}));
+  const a=L.chars*t/nL, b=L.chars*(1-t)/(n-nL); return lv.map(x=>({per:Math.round(x?a:b), cap:Math.round((x?a:b)*r), love:x})); }
 function yqBatchPrompt(d, W, i, plan, from, to, prevTail){
-  const dp=depthOf(W), L=yqLen(W), per=Math.round(L.chars/plan.length), cap=Math.round(L.max/plan.length), sc=plan.slice(from,to);
-  return `你是短剧编剧。写《${d.title}》第 ${i+1} 集的第 ${from+1}–${to} 场（全集共 ${plan.length} 场），每场约 ${per} 字，不超过 ${cap} 字${YQ_WC_NOTE}。
+  const dp=depthOf(W), LS=yqSceneLens(W, plan), sc=plan.slice(from,to), ls=LS.slice(from,to), even=ls.every(x=>x.per===ls[0].per);
+  const lens=even?`每场约 ${ls[0].per} 字，不超过 ${ls[0].cap} 字`:ls.map((x,k)=>`${i+1}-${from+k+1} 约 ${x.per} 字（不超过 ${x.cap}）${x.love?'，亲密戏照尺度完整展开':''}`).join('；');
+  return `你是短剧编剧。写《${d.title}》第 ${i+1} 集的第 ${from+1}–${to} 场（全集共 ${plan.length} 场），${lens}${YQ_WC_NOTE}。
 故事：${d.logline}
 人物：${d.cast.map(c=>`${c.name}（${c.role}）${c.bio}`).join('；')}
 本集要写：${d.outline[i].event}${yqMust(d,i)}${yqSrc(d,W,i)}
@@ -475,7 +517,9 @@ ${yqRules(W)}
 ${yqHeat(W)}
 ${yqLoveLock(d, W, i)}${yqAuthor(W)}`;
 }
-/* 写一集：短集一次写完；3 分钟以上先排分场，再分批（每批 3 场）同时写 */
+/* 写一集：短集一次写完；3 分钟以上先排分场，再分批（每批 2 场）同时写 YQ_PAR 路。
+   12-15 银叶：模型侧 99% 时间在逐字解码，32 路每路 60 字/秒、64 路仍有 55，过去一天只用到 10–15 路 → 同时写从 3 路加到 6 路 */
+const YQ_PAR=6;
 /* 红线快查：不靠模型，逐行找高风险句式；学生、校服与血亲只在同一场有亲密时才算；命中就当审稿问题送去修（各档都查，不论思考深度） */
 const RL_NOTBODY='(?![^，。！？\\n]{0,6}(?:房|屋|家|门|院|室|厅|厨|车|楼|梯|廊|店|公司|办公|视线|视野|生活|世界|梦|圈子|心里|脑海))';
 const RL_LOVE=/亲密段|做爱|上床|滚上床|发生关系|欢好|云雨|性爱|交合|缠绵|深吻|激吻|热吻|舌吻|吻遍|舔[过舐弄吻][^，。\n]{0,3}(她|他|耳|颈|锁骨|唇|胸|腰)|(揉搓|揉捏)[^，。\n]{0,6}(胸|乳|腰|臀)|吻得|封住[她他]的(唇|嘴)|唇舌交缠|顶入|分开双腿|肉体碰撞|娇喘|娇吟|(抵达|达到|攀上|送上)[^，。\n]{0,3}高潮|挺身而入|赤裸(?!裸)|裸身|一丝不挂|乳房|乳尖|胸尖|酥胸|(露出|只剩|扯下|剥下)[^，。\n]{0,4}内衣|(撕开|扯开|褪下|褪去|剥开|剥掉)[^，。\n]{0,6}(衣|衫|裙|裤|校服)|亲吻|接吻|吻[住上了着]|抚摸|爱抚|压在身下|脱[掉下去光][^，。\n]{0,4}(衣服|上衣|衬衫|裙|裤|内衣|胸罩)|解开[^，。\n]{0,6}(扣|衣|裙|裤|皮带|胸罩|内衣)|阴茎|肉棒|鸡巴|龟头|性器|阴道|阴唇|阴蒂|小穴|蜜穴|花穴|乳头|奶头|抽插|抽送|内射|潮吹|呻吟|浪叫/;
@@ -504,6 +548,9 @@ function yqRisk(txt){
   return H.filter(([h])=>h.size).map(([h,fix])=>({hit:[...h].slice(0,6), fix})).concat(yqHits(String(txt||''),YQ_RISK))
     .map(({hit,fix})=>({where:hit.map(h=>'含「'+h+'」').join('、')+'的那几场', problem:'硬红线', fix}));
 }
+/* 不是红线但写完就自动改：亲密戏里说轻点没被回应、真实品牌（各档都查，不论思考深度） */
+const yqSoft=txt=>yqEaseMiss(txt).map(x=>({where:x.head||'亲密戏那场', problem:'同意节奏：「'+x.line+'」之后没有回应，反而加大力度', fix:'在这句后面写出对方的回应：停一下、问一句或放轻放慢，之后再继续；不要接着加大力度'}))
+  .concat(yqBrands(txt).length?[{where:yqBrands(txt).map(b=>'含「'+b+'」').join('、')+'的那几场', problem:'用了真实品牌', fix:'改成虚构的品牌或型号（例如「限量款跑车」），全集统一'}]:[]);
 /* 只给建议、不自动改：合意写法、无血缘亲属关系 */
 const YQ_ADVICE=[
   [/(求你|求求你|别)[^。！？\n]{0,8}(停|不要|放开)|停一下|不要了|我不行了|放开我|眼神空洞|失神|神志不清|昏昏沉沉|强行(掰|按|压|进|顶|扯|撕)|掰开|拼命挣扎|哭着(求|喊)|不为所动[^。\n]{0,10}(加快|继续)/, '亲密戏可能读起来不自愿；建议写出主动回应或确认，对方说停就停'],
@@ -518,7 +565,8 @@ const YQ_OK=/可以吗|可以么|要不要|好不好|行吗|愿意|想要|要我
 const yqConsent=txt=>{ const out=[]; sxScenes(txt).forEach(sc=>{ if(sxHeatOf(sc)<2) return; const head=(sc.match(/^\d+-\d+/)||[''])[0]; const hot=sc.search(SC_HOT), ok=sc.search(YQ_OK);
   if(ok<0||(hot>=0&&ok>hot)) out.push(`${head||'有一场'}：亲密戏开始前没看到确认${ok<0?'':'（确认写在动作之后）'}；建议在第一次身体接触前写出回吻、点头或一句「要」`); }); return out.slice(0,4); };
 const yqAdvice=txt=>{ const t=String(txt||''), love=sxScenes(t).filter(sc=>sxHeatOf(sc)>=1).join('\n').replace(YQ_YES,'');
-  return yqHits(love,YQ_ADVICE.slice(0,1)).concat(yqHits(t,YQ_ADVICE.slice(1))).map(({hit,fix})=>`${hit.map(h=>'「'+h+'」').join('、')}：${fix}`).concat(yqConsent(t),yqSeeAdvice(t)); };
+  return yqHits(love,YQ_ADVICE.slice(0,1)).concat(yqHits(t,YQ_ADVICE.slice(1))).map(({hit,fix})=>`${hit.map(h=>'「'+h+'」').join('、')}：${fix}`).concat(yqConsent(t),yqSeeAdvice(t),
+    yqEaseMiss(t).map(x=>`${x.head||'亲密戏'}「${x.line}」：说了轻点或慢点没被回应，建议写出停一下、问一句或放慢`), yqBrands(t).length?[`${yqBrands(t).map(b=>'「'+b+'」').join('、')}：真实品牌，建议改成虚构的`]:[]); };
 /* 修稿时模型偶尔把提示词末尾的底线、尺度原文抄进剧本，逐字拿掉 */
 const yqStripEcho=t=>{ let s=t; [YQ_RULES, ...Object.values(YQ_HEAT), ...Object.values(YQ_BODY)].forEach(x=>{ s=s.split(x).join(''); }); HEAT.forEach(h=>{ const r=yqRules({heat:h}); s=s.split(r).join(''); }); return s===t?t:s.replace(/\n{3,}/g,'\n\n').trimEnd(); };
 /* 模型偶尔在正文加「剧本：」「成人戏：」这类标注，逐行拿掉 */
@@ -554,25 +602,35 @@ async function yqWriteEpisode(d, W, i, hooks){
     const note=`1. 本集最适合亲密的那一场（已经有吻、贴身的那场优先）：高尺度每集都要有一场写到性爱的亲密戏，这集没有 → 只改这一场，写成完整的性爱戏${l?'（'+l+'）':''}：双方自愿、主动回应，照尺度直接写身体、动作、感官与高潮；这一场篇幅可以加长到原本的两倍`;
     try{ const parts=sxScenes(t), ids=parts.map(scId);
       const x=sxScenes(yqClean(yqStripEcho(yqTidy(await yqChat(writer, yqNoteScenePrompt(d, W, i, t, note), 6000, o('亲密戏')))))).find(y=>scId(y)&&loveOk(y)), k=x?ids.indexOf(scId(x)):-1;
-      if(k>=0&&x.trim().length>=parts[k].trim().length*.6){ parts[k]=x.trim()+(/\n\s*$/.test(parts[k])?'\n':''); return parts.join('\n'); } }catch(e){ if(/登录|积分/.test(e.message)) throw e; }
+      if(k>=0&&x.trim().length>=parts[k].trim().length*.6){ parts[k]=x.trim()+(/\n\s*$/.test(parts[k])?'\n':''); return parts.join('\n'); } }catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; }
+    return t; };
+  /* 亲密戏占比不到目标七成：把已有的亲密场扩写到目标字数（不加新场、不改剧情），只做一次 */
+  const loveFill=async t=>{ const tg=yqLoveTarget(W); if(!tg) return t; const all=yqWc(t), lw=yqLoveWc(t); if(!all||lw/all>=tg*.7) return t;
+    const parts=sxScenes(t), ids=parts.map(scId), hot=parts.map((x,k)=>scId(x)&&sxHeatOf(x)>=2?k:-1).filter(k=>k>=0); if(!hot.length) return t;
+    const need=Math.round((tg*all-lw)/(1-tg)), add=Math.round(need/hot.length);
+    const note=`1. 这集亲密戏只占 ${Math.round(lw/all*100)}%，作者要约 ${Math.round(tg*100)}%。把这几场亲密戏扩写：${hot.map(k=>ids[k]).join('、')}，每场多写约 ${add} 字——照尺度写更多身体、动作、感官、声音与双方的回应和对白，节奏有起伏；不加新场、不改剧情走向，场头不变；说轻点或慢点时要回应`;
+    try{ const out=sxScenes(yqClean(yqStripEcho(yqTidy(await yqChat(writer, yqNoteScenePrompt(d, W, i, t, note), Math.min(12000, 4000+need*2), o('亲密戏'))))));
+      let n=0; out.forEach(x=>{ const k=ids.indexOf(scId(x)); if(k>=0&&hot.includes(k)&&yqWc(x)>yqWc(parts[k])&&sxHeatOf(x)>=2){ parts[k]=x.trim()+(/\n\s*$/.test(parts[k])?'\n':''); n++; } });
+      if(n) return parts.join('\n'); }catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; }
     return t; };
   let mustOk=null;
-  const check=async txt=>{ if(H.logReady) await H.logReady; const risk=yqRisk(txt); if(depthOf(W)!=='重度' && !risk.length) return [txt,0];
+  const check=async txt=>{ if(H.logReady) await H.logReady; const risk=yqRisk(txt).concat(yqSoft(txt)); if(depthOf(W)!=='重度' && !risk.length) return [txt,0];
     try{ let iss=risk;
       if(depthOf(W)==='重度'){ const chk=(await yqJSON(YQ_PLAN, yqCheckPrompt(d, W, i, txt), 1500, o('审稿'))); iss=iss.concat(yqLieFilter(chk.issues));
         if(Array.isArray(chk.mustMiss)) mustOk=!chk.mustMiss.filter(x=>String(x||'').trim()).length; }
-      if(iss.length){ const [fx,n]=await yqPatch(d, W, i, txt, iss, YQ_FAST_FIX&&!W.slowFix&&writer===YQ_SELF?YQ_BACKUP:writer, o('修改')); if(n) return [fx, iss.length]; } }catch(e){ if(/登录|积分/.test(e.message)) throw e; }
+      if(iss.length){ const [fx,n]=await yqPatch(d, W, i, txt, iss, YQ_FAST_FIX&&!W.slowFix&&writer===YQ_SELF?YQ_BACKUP:writer, o('修改')); if(n) return [fx, iss.length]; } }catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; }
     return [txt,0]; };
   if((wzMins(W)||1)<3){
-    const t=H.draftP?await H.draftP.catch(e=>{ if(/登录|积分/.test(e.message)) throw e; return yqDraft(d, W, i, opt); }):await yqDraft(d, W, i, opt);
+    const t=H.draftP?await H.draftP.catch(e=>{ if(/登录|积分|停止写作/.test(e.message)) throw e; return yqDraft(d, W, i, opt); }):await yqDraft(d, W, i, opt);
     if(H.onDraft) H.onDraft(t);
     const [x,n]=await check(t); const y=yqAddCards(yqTidy(x), d, i, W);
-    return [await yqTrim(d, W, i, await hotFix(mustOk===true?y:await yqMustFix(d, W, i, y, writer, o('作者要求'))), yqTrimModel(W, writer), o('精简')), n]; }
+    return [await yqTrim(d, W, i, await loveFill(await hotFix(mustOk===true?y:await yqMustFix(d, W, i, y, writer, o('作者要求')))), yqTrimModel(W, writer), o('精简')), n]; }
   // 分场与写好的批次都存起来：中途失败，下次只补没写成的那几批
   const P=(d.part=d.part||{})[i]=(d.part[i]||{});
   if(!P.plan||!P.plan.length){ const n=yqSceneCount(W); P.plan=((await yqJSON(YQ_PLAN, yqScenePrompt(d, W, i, n), 4000, o('分场'))).scenes||[]).slice(0,n); P.parts=[]; P.fixed=0; H.save&&H.save(); }
   const plan=P.plan; if(!plan.length) throw new Error('scene plan empty');
-  const SIZE=2, batches=[]; for(let k=0;k<plan.length;k+=SIZE) batches.push([k, Math.min(plan.length,k+SIZE)]);
+  /* 场数不超过同时写的路数（5 分钟一集 6 场）就一场一批，6 场一起写；场多的（精品剧）照旧两场一批。一批一个请求、扣 1 点 */
+  const SIZE=plan.length<=YQ_PAR?1:2, batches=[]; for(let k=0;k<plan.length;k+=SIZE) batches.push([k, Math.min(plan.length,k+SIZE)]);
   P.parts=P.parts||[];
   const tailOf=k=>k===0?(d.eps[i-1]||'').slice(-500):`（上一场 ${i+1}-${k}：${plan[k-1].beat}）`;
   const todo=batches.map((_,b)=>b).filter(b=>!P.parts[b]); let next=0, firstErr=null;
@@ -580,10 +638,10 @@ async function yqWriteEpisode(d, W, i, hooks){
     try{ const raw=await yqChat(writer, yqBatchPrompt(d, W, i, plan, f, t, tailOf(f)), 4000, opt);
       const [txt,fx]=await check(raw); P.parts[b]=txt; P.fixed=(P.fixed||0)+fx; H.save&&H.save(); }
     catch(e){ firstErr=firstErr||e; } } };
-  await Promise.all([worker(),worker(),worker()]);
+  await Promise.all(Array.from({length:YQ_PAR},worker));
   if(firstErr) throw firstErr;
   let text=yqAddCards(P.parts.map(yqTidy).join('\n\n'), d, i, W);
-  text=await yqTrim(d, W, i, await hotFix(await yqMustFix(d, W, i, text, writer, o('作者要求'))), yqTrimModel(W, writer), o('精简'));
+  text=await yqTrim(d, W, i, await loveFill(await hotFix(await yqMustFix(d, W, i, text, writer, o('作者要求')))), yqTrimModel(W, writer), o('精简'));
   if(i===0){ const ages=d.cast.filter(c=>/\d/.test(c.bio||'')).map(c=>`${c.name} ${(c.bio.match(/(\d+)\s*岁/)||[])[1]||''} 岁`).join('；');
     text=`【角色年龄】所有角色均已年满 18 岁${ages?'。'+ages:''}。所有亲密关系皆为双方自愿。\n\n`+text; }
   const fixed=P.fixed||0; delete d.part[i];
@@ -603,7 +661,7 @@ ${text}
 ${yqRules(W)}
 ${yqHeat(W)}`, 6000, opt));
     if(t2.length>text.length*.7 && yqHeads(t2)>=yqHeads(text)-1) return yqAddCards(t2, d, i, W);
-  }catch(e){ if(/登录|积分/.test(e.message)) throw e; }
+  }catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; }
   return text;
 }
 /* 超过上限就再精简一次：模型写的时候守不住字数，删减比控制生成可靠 */
@@ -611,10 +669,13 @@ const yqHeads=t=>(t.match(/^\d+-\d+\s/gm)||[]).length;
 /* 字数以剧情为主：超过上限三成才精简一次；给「要删掉约多少字」与行数上限（第二轮实测几乎删不动） */
 async function yqTrim(d, W, i, text, writer, opt){
   const L=yqLen(W), talk=Math.max(6,Math.round(L.max*.5/15)), act=Math.max(4,Math.round(L.max*.28/15));
-  for(let round=0; round<1 && yqWc(text)>L.max*1.3; round++){
-    try{ const t2=yqTidy(await yqChat(writer, `把下面这集剧本删到 ${L.max} 字以内${YQ_WC_NOTE}（现在 ${yqWc(text)} 字，要删掉约 ${yqWc(text)-L.chars} 字）。
-上限：全集台词最多 ${talk} 行、△ 动作最多 ${act} 行，每行 18 字内；每场的音乐提示一行、12 字内；场头与人名字卡原样保留。
-怎么删：重复的来回只留最狠的一句，交代性台词删掉，动作合并成一行，形容词删掉；人名写全名，不缩成一个字；关键台词、反转、潜台词和集尾钩子保留，作者要求的情节（例如互动节点）不能删。
+  /* 有亲密戏占比目标时只量、只删亲密戏以外的场：亲密戏的字数是作者要的 */
+  const tg=yqLoveTarget(W), rest=t=>yqWc(t)-(tg?yqLoveWc(t):0), cap=Math.round(L.max*(1-tg)), aim=Math.round(L.chars*(1-tg));
+  for(let round=0; round<1 && rest(text)>cap*1.3; round++){
+    try{ const t2=yqTidy(await yqChat(writer, (tg?`把下面这集剧本里亲密戏以外的场次删到合计 ${cap} 字以内${YQ_WC_NOTE}（现在 ${rest(text)} 字，要删掉约 ${rest(text)-aim} 字）；亲密戏那几场原样保留。
+`:`把下面这集剧本删到 ${L.max} 字以内${YQ_WC_NOTE}（现在 ${yqWc(text)} 字，要删掉约 ${yqWc(text)-L.chars} 字）。
+上限：全集台词最多 ${talk} 行、△ 动作最多 ${act} 行，每行 18 字内；`)+`每场的音乐提示一行、12 字内；场头与人名字卡原样保留。
+怎么删：重复的来回只留最狠的一句，交代性台词删掉，动作合并成一行，形容词删掉；人名写全名，不缩成一个字；关键台词、反转、潜台词和集尾钩子保留，作者要求的情节（例如互动节点）不能删。${tg?`亲密戏那几场不要删（作者要亲密戏约占 ${Math.round(tg*100)}%），只删其他场。`:''}
 格式照原样，只输出删好的完整剧本。
 ${yqAuthor(W)}
 剧本：
@@ -622,8 +683,8 @@ ${text}
 
 ${yqRules(W)}
 ${yqHeat(W)}`, 6000, opt));
-      if(yqWc(t2)<yqWc(text) && yqWc(t2)>L.chars*.6 && yqHeads(t2)>=yqHeads(text)-1) text=yqAddCards(t2, d, i, W); else break;
-    }catch(e){ if(/登录|积分/.test(e.message)) throw e; break; }
+      if(yqWc(t2)<yqWc(text) && rest(t2)>aim*.6 && yqHeads(t2)>=yqHeads(text)-1 && (!tg||yqLoveWc(t2)>=yqLoveWc(text)*.85)) text=yqAddCards(t2, d, i, W); else break;
+    }catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; break; }
   }
   return text;
 }
@@ -668,13 +729,13 @@ async function yqPatch(d, W, i, txt, issues, writer, opt){
   const clean=t=>yqClean(yqStripEcho(yqTidy(t)));
   const cap=Math.round(txt.length+Math.max(30, txt.length*.05));
   try{ const [t,n]=yqApplyEdits(txt, (await yqJSON(writer, yqPatchPrompt(d, W, i, txt, issues), 3000, opt)).edits, cap);
-    if(n) return [clean(t), n]; }catch(e){ if(/登录|积分/.test(e.message)) throw e; }
+    if(n) return [clean(t), n]; }catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; }
   const parts=sxScenes(txt), ids=parts.map(scId); if(ids.filter(Boolean).length<1) return [txt,0];
   try{ const note=issues.map((x,k)=>`${k+1}. ${x.where||''}：${x.problem||''} → ${x.fix||''}`).join('\n');
     const got=sxScenes(clean(await yqChat(writer, yqNoteScenePrompt(d, W, i, txt, note), heatOf(W)==='点到为止'?5000:6000, opt))).filter(x=>scId(x));
     const out=parts.slice(); let n=0;
     for(const x of got){ const k=ids.indexOf(scId(x)); if(k<0||x.trim().length<out[k].trim().length*.6||x.trim().length>out[k].trim().length*1.15) continue; out[k]=x.trim()+(/\n\s*$/.test(out[k])?'\n':''); n++; }
-    if(n) return [out.join('\n'), n]; }catch(e){ if(/登录|积分/.test(e.message)) throw e; }
+    if(n) return [out.join('\n'), n]; }catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; }
   return [txt,0];
 }
 function yqFixPrompt(d, W, i, txt, issues){
@@ -893,5 +954,5 @@ async function yqDrive(wid){
     if(e.retry && n<=3){ yqAuto[wid]=n; TJ_HOST.save(wid,{note:`连线中断，1 分钟后自动接着写（第 ${n} 次）…`}); yqRefresh(wid);
       setTimeout(()=>{ const w=cur(); if(w&&w.gen&&/^(outline|writing)$/.test(w.gen.status)) yqDrive(wid); }, 60000); }
     else { yqAuto[wid]=0; TJ_HOST.save(wid,{status:'error', err:String(e.message||e), note:null}); yqRefresh(wid); } }
-  finally{ delete yqRun[wid]; }
+  finally{ delete yqRun[wid]; delete yqStopped[wid]; }
 }

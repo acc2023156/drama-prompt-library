@@ -6,6 +6,26 @@
 
 ---
 
+## 2026-12-15 · 天玑 v2.99（评分报告《百万相亲局》＋提速）
+
+- [新增] `engine/writing.js` 亲密戏占比：`yqLoveTarget`（高尺度 45%，作者要求里写「亲密戏 N%」照作者，正常档只认作者写的）；分场 JSON 多 `love` 栏，`yqSceneLens` 照占比分各场字数，写进 `yqBatchPrompt`；写完 `loveFill`（占比不到目标七成，把亲密场扩写一次）；`yqTrim` 有目标时只量、只删亲密戏以外的场。
+- [新增] `yqEaseMiss`（亲密场「轻点／慢一点／疼」后两行内加大力度又没回应）、`yqBrands`（车、表、奢侈品、连锁店）→ `yqSoft` 并进写完的自动修改（各档都跑），也列进 `yqAdvice`；`yqLoveLock` 加「说轻点要回应放慢」。
+- [新增] 场记本 `open`（还没收的线）：`yqLogText` 平常要求推进，最后三集逐条交代，最后一集全部收完。
+- [新增] `yqLoveUsed`：近三集亲密场用过的体位、场合、套句（`YQ_MOVES`）写进 `yqLoveLock`，要求换掉。
+- [修改] 提速：分场批次同时写 `YQ_PAR`=6 路（原 3）；场数 ≤ 6 时一场一批（5 分钟一集 6 场一起写，每集写稿多 3 个请求）。
+- [修改] 后端 `gate.js`：CAP 32→48、PER_USER 8→12（银叶 12-15：32 路每路 60 t/s、64 路仍有 55 t/s，过去一天只用到 10–15 路）。
+- [修改] 后端 `GET /admin/writing` 多回 `mins`、`gen.act`、`gen.tm`；后台「正在写作」显示叫模型合计时间与最久的三步。
+- [修改] 导出：资产清单角色只列演员表；有自动草稿分镜时导出提示（`toast` 加显示时长参数）。
+- [新增] 测试 `engine/test-v299.mjs`；`node-host.mjs` 多导出几个函数给测试用。
+
+## 2026-12-14 · 天玑 v2.98（后台远端停止写作）
+
+- [新增] 后端（`cloudflare-worker` 分支 `packages/worker`）：`stops` 表（uid, work, at, hit；work='*' 为这个人全部）；`POST /admin/stop {uid, work?, off?}`、`GET /admin/writing`（云端存档 `gen.status` 为 outline／writing 的作品＋未失效的停止）。
+- [新增] 后端 `/yq/v1/chat/completions` 读 `X-Tianji-Work`：被停的作品回 409 `{error:'stopped'}`，不扣点；第一次挡下后再挡 30 秒（同时在跑的请求）就自动失效，作者接着写不受影响。CORS 允许 `X-Tianji-Work`。
+- [修改] `engine/writing.js`：请求带作品 ID；409 → `yqStopped[wid]`，这一轮剩下的请求不再送，状态 error「后台已停止写作」（各处吞错的 catch 也放行这个错）；`test-node.mjs` 加远端停止测试。
+- [新增] 会员后台「正在写作」区块：每部「停止／取消」，UID 全部停止。
+- 部署顺序：**先部署 Worker 再发布网页**（网页送的新标头要后端先允许，否则写作请求过不了 CORS 预检）。
+
 ## 2026-12-14 · 天玑 v2.97（精品剧剧本风格：原著／短剧）
 
 - [新增] `engine/shared.js` `isFaith(W)`：`W.premium && W.adapt==='原著'`。非精品剧不生效，`adapt` 没设就是短剧。
