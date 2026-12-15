@@ -63,8 +63,8 @@ const D2 = { ...D, logs: Array(8).fill(null).concat([{ open: ['周六家宴（�
 assert.match(E.yqLogText(D2, 9), /这是最后一集：这些线全部要在本集交代/);
 assert.match(E.yqLogText({ ...D2, logs: Array(7).fill(null).concat([{ open: ['x'] }]) }, 8), /已经是最后三集/);
 
-// 同时写 6 路：精品剧 10 分钟一集 13 场 → 7 批，最多 6 批同时写
-assert.equal(E.YQ_PAR, 6);
+// 同时写 3 路（v3.00 照银叶：每个任务约 3 路）：精品剧 10 分钟一集 13 场 → 7 批，同时 3 批
+assert.equal(E.YQ_PAR, 3);
 let inflight = 0, peak = 0;
 const fake = body => {
   const p = body.messages[0].content;
@@ -80,11 +80,49 @@ const db = memoryStore([]);
 const E2 = loadEngine({ ...db, request: fake });
 const d = { title: '剧', logline: 'x', cast: [{ name: '甲', role: '女主', bio: '30 岁' }], outline: [{ title: '一', event: 'e', hook: 'h' }], eps: [] };
 await E2.yqWriteEpisode(d, { ...E2.WZ_DEF, heat: '正常', depth: '轻度', premium: true, mins: 10, eps: 1 }, 0, {});
-assert.equal(peak, 6, '同时写的批数 ' + peak);
-// 一般 5 分钟一集只有 6 场：改成一场一批，6 场同时写（原本两场一批只有 3 路）
+assert.equal(peak, 3, '同时写的批数 ' + peak);
+// 一般 5 分钟一集 6 场：两场一批，3 批同时写
 peak = 0;
 const d5 = { ...d, eps: [], part: {} };
 await E2.yqWriteEpisode(d5, { ...E2.WZ_DEF, heat: '正常', depth: '轻度', mins: 5, eps: 1 }, 0, {});
-assert.equal(peak, 6, '5 分钟一集同时写的批数 ' + peak);
+assert.equal(peak, 3, '5 分钟一集同时写的批数 ' + peak);
 
-console.log('OK：v2.99 亲密戏占比、轻点回应、品牌、还没收的线、体位重复、同时写 6 路');
+// 两集同时写（长集）：第 1 集初稿好了就开写第 2 集，第 1 集同时审改；全程同时不超过 5 路
+{ let fl = 0, pk = 0; const ev = [];
+  const f2 = body => { const p = body.messages[0].content; let out; const ep = +(p.match(/第 (\d+) 集/) || [0, 0])[1];
+    if (/排分场大纲/.test(p)) { ev.push('plan' + ep); out = JSON.stringify({ scenes: Array.from({ length: 6 }, (_, k) => ({ time: '夜', place: '房' + k, io: '内', people: ['甲'], beat: '对峙' + k })) }); }
+    else if (/JSON/.test(p)) out = JSON.stringify({ issues: [], items: [] });
+    else if (/作者的要求|删到/.test(p)) { ev.push('post' + ep); out = `${ep}-1 夜／房（内）／甲\n△ 甲站着。\n甲：好。`; }
+    else { const m = p.match(/第 (\d+)–(\d+) 场/) || [0, 1, 1]; ev.push('draft' + ep); out = Array.from({ length: m[2] - m[1] + 1 }, (_, k) => `${ep}-${+m[1] + k} 夜／房（内）／甲\n△ 甲站着。\n甲：好。`).join('\n\n'); }
+    fl++; pk = Math.max(pk, fl); const enc = new TextEncoder();
+    return Promise.resolve(new Response(new ReadableStream({ async start(c) { await sleep(40); fl--; c.enqueue(enc.encode('data: ' + JSON.stringify({ choices: [{ delta: { content: out }, finish_reason: 'stop' }] }) + '\n\ndata: [DONE]\n\n')); c.close(); } }), { status: 200, headers: { 'Content-Type': 'text/event-stream' } })); };
+  const ol = Array.from({ length: 3 }, (_, k) => ({ title: '集' + (k + 1), event: '事件' + (k + 1), hook: '钩子', love: '', must: '要有一句台词' }));
+  const dbp = memoryStore([{ id: 'wp', title: '', W: { heat: '正常', depth: '轻度', mins: 5, eps: 3 }, gen: { engine: 'yq', status: 'writing', data: { title: '剧', logline: 'x', outline: ol, eps: [], cast: [{ name: '甲', role: '女主', bio: '30 岁' }] } } }]);
+  const E3 = loadEngine({ ...dbp, request: f2 });
+  await E3.yqDrive('wp'); await sleep(200);
+  const g = dbp.getWork('wp').gen;
+  assert.equal(g.status, 'done', g.err);
+  assert.equal(g.data.eps.filter(Boolean).length, 3);
+  assert.ok(ev.indexOf('plan2') < ev.lastIndexOf('post1'), '第 2 集要在第 1 集审改完之前就开始排分场：' + ev.join(','));
+  assert.ok(pk <= 5, '同时最多 ' + pk + ' 路');
+  assert.ok(!g.data.part || !Object.keys(g.data.part).length, '写完不留分场暂存');
+  console.log('OK：长集两集同时写，同时最多 ' + pk + ' 路');
+}
+
+// 含蓄写法也算亲密戏（12-15 实测：「到了」「跨坐」，没有露骨字眼）；太长的亲密戏，精简时也压到上限
+{ const soft = '1-5 夜／卧室（内）／甲、乙\n△ 她跨坐上去，吻他喉结，腰往下沉，呼吸交叠变重，十指插进他发里。\n△ 她弓起背，喘着，手攥住他肩膀，贴紧他。\n甲（颤音）：到了——\n△ 两人伏在床上，胸膛起伏，她靠在他怀里。';
+  assert.ok(E.yqIsLove(soft), '含蓄的床戏要算亲密戏');
+  assert.ok(!E.yqIsLove('1-1 夜／会所（内）／甲\n△ 甲坐下。\n甲：你好。'));
+  let prompt = '';
+  const lv = n => Array.from({ length: n }, () => '△ 她吻他，腰贴上去，呼吸乱了，喘着，锁骨，怀里，床上。').join('\n');
+  const ft = body => { prompt = body.messages[0].content; const out = `1-1 夜／房（内）／甲\n△ 甲站着。\n\n1-2 夜／床（内）／甲、乙\n${lv(45)}`; const enc = new TextEncoder();
+    return Promise.resolve(new Response(new ReadableStream({ start(c) { c.enqueue(enc.encode('data: ' + JSON.stringify({ choices: [{ delta: { content: out }, finish_reason: 'stop' }] }) + '\n\ndata: [DONE]\n\n')); c.close(); } }), { status: 200, headers: { 'Content-Type': 'text/event-stream' } })); };
+  const ET = loadEngine({ ...memoryStore([]), request: ft });
+  const txt = `1-1 夜／房（内）／甲\n△ 甲站着。\n\n1-2 夜／床（内）／甲、乙\n${lv(80)}`;
+  const out = await ET.yqTrim({ outline: [{}], eps: [], cast: [] }, { heat: '高尺度', mins: 5, wpm: 400, eps: 1, core: '' }, 0, txt, 'yinye-v4', {});
+  assert.ok(/也压到 \d+ 字/.test(prompt), '亲密戏太长要叫模型压字数');
+  assert.ok(ET.yqLoveWc(out) < ET.yqLoveWc(txt), '压过的亲密戏要收下来');
+  console.log('OK：含蓄写法算亲密戏；亲密戏 ' + ET.yqLoveWc(txt) + ' → ' + ET.yqLoveWc(out) + ' 字');
+}
+
+console.log('OK：v2.99 亲密戏占比、轻点回应、品牌、还没收的线、体位重复、同时写 3 路');
