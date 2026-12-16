@@ -8,6 +8,8 @@
 
 ## 2026-12-16
 
+- [新增] v3.03 品牌名词替换库 `YQ_BRAND_MAP`（约 40 条，片语先换、单词后换；苹果、小米、快手、阿里、半岛这类易误伤的只换带上下文的写法；人名字卡不换）＋ `yqBrandSwap`，接在 `yqTidy` 与每集定稿前，不再叫模型改品牌。`YQ_BRAND` 侦测扩到国内 App／平台，修正「香车宝马」「宝马良驹」误判。起因：12-16 测试报告 2-6「微信」。— `engine/writing.js`
+- [新增] v3.03 床戏套路库 `YQ_TROPES`（动作／对白／节奏 15 种）＋ `yqTropeEps`、`yqTropeLock`：全剧用到三集以上的写法禁止再用、近三集用过的要换，接进 `yqLoveLock`；「轻点」回应改成每次换一种、不必每场都有。`tjDoneCheck` 新增自动问题「床戏套路」，测试台加 `trope`、`brand` 指标。起因：12-16 同事回报《三年未署名》五场都是「慢一点→停住→额头相抵→更慢继续」。— `engine/writing.js`、`site-template.html`
 - [修改] v3.02 字数区间化：`yqLen` 多回 `lo`／`hi`（目标 ±10%，作者写区间就用作者的），新增 `yqBand(W, wc)`（dev%、in ±10%、near ±5%）。写稿提示词不变（仍以八成五为初稿目标，避免变长变慢）。`tjDoneCheck` 的「字数爆量」门槛不变（1.6×），说明改写区间与偏差。测试台加 `wcIn`／`wcNear` 两项指标，作品行显示区间内比例。— `engine/writing.js`、`site-template.html`
 - [新增] v3.02 每集计时：`yqDrive` 记 `gen.planAt`（大纲排好）与 `gen.epAt[i]`（每集定稿）；`yqOnce` 记排队干等 `gen.qMs`；`yqChat` 重试睡眠记 `gen.waitMs`／`waitN`。网页 `tjTiming(w)`／`tjTimingCsv`：各集大纲表加「用时」栏（手机版隐藏），导出 ZIP 加 `计时.csv`，测试台 JSON 每部加 `timing`。起因：12-16 测试报告指出平台累计（各步模型时间加总）与实际等待对不上。
 - [新增] v3.02 开写前检查 `TJ_HOST.preflight`：没登录 → 「请先登录」；非积分不限帐号用 `or:` 模型 → 说明并停下（原本写到一半才收到后端 403 `testers only`）。`genFailWhy` 也把旧的 `testers only` 翻成中文；这两种不再记成「写作失败」问题。

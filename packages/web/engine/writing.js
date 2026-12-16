@@ -109,21 +109,63 @@ function yqEaseMiss(txt){ const out=[];
     for(let k=0;k<L.length;k++){ const m=L[k].match(YQ_EASE); if(!m) continue; const next=L.slice(k,k+3).join('\n'), after=next.slice(next.indexOf(m[0])+m[0].length);
       if(YQ_MORE.test(after)&&!YQ_HEED.test(after)){ out.push({head, line:L[k].trim().slice(0,30)}); break; } } });
   return out.slice(0,4); }
-/* 真实品牌：底线规则写了不用，模型还是会写（《百万相亲局》保时捷 9 次）。只列常见的车、表、奢侈品、连锁店；聊天软件不算 */
-const YQ_BRAND=/保时捷|法拉利|兰博基尼|劳斯莱斯|宾利|玛莎拉蒂|迈巴赫|阿斯顿·?马丁|布加迪|宝马[^驹]|奔驰|奥迪|特斯拉|劳力士|百达翡丽|江诗丹顿|爱彼|卡地亚|蒂芙尼|爱马仕|香奈儿|路易威登|古驰|普拉达|迪奥|巴黎世家|星巴克|麦当劳|肯德基|茅台|五粮液|拉菲/g;
-const yqBrands=t=>[...new Set((String(t||'').match(YQ_BRAND)||[]).map(x=>x.replace(/[^一-龥·]$/,'')))].slice(0,6);
+/* 真实品牌：底线规则写了不用，模型还是会写（《百万相亲局》保时捷 9 次）。12-16 起改由下面的替换库直接换掉，这里只留来侦测漏网的 */
+const YQ_BRAND0=/保时捷|法拉利|兰博基尼|劳斯莱斯|宾利|玛莎拉蒂|迈巴赫|阿斯顿·?马丁|布加迪|(?<!香车)宝马(?![良驹])|奔驰|奥迪|特斯拉|劳力士|百达翡丽|江诗丹顿|爱彼|卡地亚|蒂芙尼|爱马仕|香奈儿|路易威登|古驰|普拉达|迪奥|巴黎世家|星巴克|麦当劳|肯德基|茅台|五粮液|拉菲/g;
+/* 品牌名词替换库（12-16 测试报告 2-6「微信」）：国内 App、平台、支付、电商、外卖、出行、手机、大厂，加上原本的车、表、奢侈品、连锁店、酒。
+   写完直接换成通称，不用再叫一次模型改（省一轮修改）。先换整句片语（发微信→发消息），最后才换单词；容易误伤的词（苹果、小米、快手、阿里、半岛）只换带上下文的写法 */
+const YQ_BRAND_MAP=[
+  // 聊天与社群
+  [/微信转账|微信红包/g,'手机转账'], [/微信支付/g,'手机支付'], [/微信群/g,'群聊'], [/朋友圈/g,'动态'], [/微信号|QQ号/g,'联系方式'],
+  [/加(个|一下)?微信/g,'加$1好友'], [/[发回]微信/g,m=>m[0]+'消息'], [/微信(消息|语音)/g,'$1'], [/微信(视频|电话)/g,'视频通话'], [/微信上/g,'手机上'], [/(打开|点开|切到|退出)微信/g,'$1聊天软件'],
+  [/微信|QQ(?![\w])|钉钉|飞书/g,'聊天软件'],
+  // 社交与内容平台
+  [/(上|冲上|挂上)?微博热搜/g,'$1热搜'], [/微博|小红书|知乎/g,'社交平台'], [/抖音|快手(?=直播|上|平台|主播|视频|App|APP|号)|视频号/g,'短视频平台'], [/B站|哔哩哔哩|优酷|爱奇艺|腾讯视频/g,'视频网站'],
+  // 支付与电商、外卖、出行、地图、搜索
+  [/支付宝|云闪付/g,'手机支付'], [/淘宝店/g,'网店'], [/淘宝|天猫|京东|拼多多|唯品会/g,'网购平台'], [/美团外卖|饿了么外卖/g,'外卖'], [/(点|叫)(美团|饿了么)/g,'$1外卖'], [/美团|饿了么/g,'外卖平台'],
+  [/打(个|辆)?滴滴/g,'打$1车'], [/滴滴(司机|快车|专车)?/g,'网约车$1'], [/高德(地图)?|百度地图/g,'导航'], [/百度(一下)/g,'搜$1'], [/百度/g,'搜索'],
+  // 手机、电脑、大厂
+  [/iPhone\s*\d*\s*(Pro\s*Max|Pro|Plus)?|苹果手机|华为手机|小米手机|OPPO手机|vivo手机|荣耀手机/g,'手机'], [/MacBook|苹果电脑/g,'笔记本电脑'], [/iPad/g,'平板'], [/AirPods/g,'耳机'],
+  [/腾讯|阿里巴巴|字节跳动|网易|拼多多公司/g,'互联网大厂'],
+  // 车（型号一并去掉）
+  [/(保时捷|法拉利|兰博基尼|布加迪|玛莎拉蒂|阿斯顿·?马丁)\s*[A-Za-z0-9-]*(?:级|系)?/g,'跑车'], [/(劳斯莱斯|宾利|迈巴赫|(?<!香车)宝马(?![良驹])|奔驰|奥迪|红旗(?=车|轿车|L\d))\s*[A-Za-z0-9-]*(?:级|系)?/g,'豪车'], [/(特斯拉|比亚迪|蔚来|理想汽车|小米汽车)\s*[A-Za-z0-9-]*(?:级|系)?/g,'电车'],
+  // 表、珠宝、名牌
+  [/劳力士|百达翡丽|江诗丹顿|爱彼|欧米茄/g,'名表'], [/卡地亚|蒂芙尼|宝格丽|梵克雅宝/g,'名牌珠宝'], [/爱马仕|香奈儿|路易威登|(?<![A-Za-z])LV(?![A-Za-z])|古驰|普拉达|迪奥|巴黎世家|圣罗兰/g,'名牌'],
+  // 饮食、连锁店、酒、酒店
+  [/星巴克|瑞幸/g,'咖啡店'], [/麦当劳|肯德基|汉堡王/g,'快餐店'], [/喜茶|奈雪|蜜雪冰城/g,'奶茶店'], [/海底捞/g,'火锅店'], [/(飞天)?茅台|五粮液|剑南春/g,'名酒'], [/拉菲/g,'名贵红酒'],
+  [/希尔顿|万豪|丽思卡尔顿|四季酒店|半岛酒店|香格里拉酒店?/g,'五星酒店']
+];
+const YQ_BRAND=new RegExp(YQ_BRAND0.source+'|微信|QQ(?![A-Za-z0-9])|微博|抖音|小红书|支付宝|淘宝|京东|拼多多|美团|饿了么|滴滴|iPhone|腾讯|阿里巴巴|字节跳动|星巴克|瑞幸|海底捞|喜茶','g');
+const yqBrands=t=>[...new Set((String(t||'').split('\n').filter(l=>!/^\s*△\s*字卡（人名/.test(l)).join('\n').match(YQ_BRAND)||[]).map(x=>x.replace(/[^一-龥·A-Za-z]$/,'')))].slice(0,6);
+/* 换掉品牌：场头（集-场 时段／地点）也换；人名字卡不动 */
+const yqBrandSwap=t=>String(t||'').split('\n').map(l=>/^\s*△\s*字卡（人名/.test(l)?l:YQ_BRAND_MAP.reduce((x,[re,to])=>x.replace(re,to),l)).join('\n');
 /* 近几集亲密戏用过的体位、场合与套句：评分报告「跨坐 18 次、节奏渐快 9 次、连续两场浴缸」 */
+/* 床戏套路库（12-16 同事回报：五场都是「慢一点→停住→额头相抵→更慢地继续」）：体位、场合、动作句、对白套句、节奏。
+   每类都列给模型「近三集用过的」与「全剧已经用到三集以上的」，要它换；写完一部再统计，三集以上重复的自动记一笔 */
+const YQ_TROPES=[
+  ['动作','「额头相抵」',/额头(相)?抵|抵着[她他]的额头|额头贴着/], ['动作','「十指相扣」',/十指(相扣|交扣|紧扣)/], ['动作','「咬住下唇」',/咬(住|着)?(下)?唇/], ['动作','「喉结滚动」',/喉结(滚动|上下|一滚)/],
+  ['动作','「吻掉眼泪」',/吻(掉|去|干)[她他]?(的)?(眼泪|泪)/], ['动作','「眼角泛红」',/眼(角|尾)(泛|发)红/], ['动作','「掐着腰」',/掐(住|着)[她他]?的?腰/], ['动作','「事后抱去浴室」',/抱(她|他)?(去|进)浴室/],
+  ['对白','「慢一点／轻点」',/慢一点|慢点|轻一点|轻点/], ['对白','「看着我」',/看着我/], ['对白','「叫我名字」',/叫我(的)?名字|喊我名字/], ['对白','「你是我的」',/你是我的/], ['对白','「说你要」',/说你要|求我/],
+  ['节奏','「停住后再更慢更深地继续」',/停(住|下|了)[^\n]{0,30}(更慢|更深|再动|开始动|继续)/], ['节奏','「点头后才继续」',/(她|他)点(了)?(点)?头[^\n]{0,20}(开始|继续|动)/]];
 const YQ_MOVES=[['跨坐／女上',/跨坐|骑乘|坐了上去|坐上[他她]的(腰|腿|胯)|女上/],['后入',/后入|从后面|从身后进/],['抵在墙上',/抵在墙|按在墙|压在墙/],['压在桌上',/压在[^。\n]{0,4}桌|按在[^。\n]{0,4}桌/],['浴缸／淋浴',/浴缸|淋浴|花洒/],['车里',/车里|后座|副驾/],['沙发',/沙发/],['「节奏由慢到快」',/由慢到快|节奏(渐快|越来越快|加快)/],['「你感觉到了吧」',/感觉到了吗|感觉到了吧/],['「再深一点」',/再深一点/]];
 function yqLoveUsed(d, i){ const n={}; for(let e=Math.max(0,i-3); e<i; e++){ const t=d.eps[e]; if(!t) continue;
     sxScenes(epBody(t)).filter(yqIsLove).forEach(sc=>YQ_MOVES.forEach(([k,re])=>{ if(re.test(sc)) n[k]=(n[k]||0)+1; })); }
   return Object.keys(n).sort((a,b)=>n[b]-n[a]); }
+/* 套路出现在第几集（只看亲密场）：from..to 集；回传 {名称: [集号…]} */
+function yqTropeEps(eps, from, to){ const o={}; for(let e=Math.max(0,from); e<Math.min(to, eps.length); e++){ const t=eps[e]; if(!t) continue;
+    const love=sxScenes(epBody(t)).filter(yqIsLove).join('\n'); if(!love) continue;
+    YQ_TROPES.forEach(([,k,re])=>{ if(re.test(love)) (o[k]=o[k]||[]).push(e+1); }); }
+  return o; }
+function yqTropeLock(d, i){ const near=yqTropeEps(d.eps, i-3, i), all=yqTropeEps(d.eps, 0, i);
+  const worn=Object.keys(all).filter(k=>all[k].length>=3), recent=Object.keys(near).filter(k=>!worn.includes(k));
+  return (worn.length?`这些亲密戏套路全剧已经用了三集以上，本集不要再写：${worn.join('、')}。`:'')+(recent.length?`近几集用过：${recent.join('、')}，本集换别的写法。`:''); }
 function yqLoveLock(d, W, i){
   if(heatOf(W)==='点到为止'||isFaith(W)) return '';
   const used=yqLovePlaces(d, i), mv=yqLoveUsed(d, i);
   return '【亲密戏】'+(used.length?`近几集亲密戏用过：${used.map(x=>`第 ${x.e+1} 集「${x.pl}」`).join('、')}；本集的亲密戏换地点、换开始的方式与主导的一方，不重复前几集的动作句。`:'')
     +(mv.length?`近几集已经用过这些体位与写法：${mv.join('、')}；本集换别的，同一集里两场亲密戏也不要同一个场合、同一个体位。`:'')
     +'两人前一场还在怀疑、试探或对峙，进亲密戏前先写几行戒备松动（替对方挡事、处理伤口、碰到后停住、一句真心话）；结束后落一个照顾对方或改变局势的动作。'
-    +'过程中任何一方说「轻点」「慢一点」「疼」，另一方要回应并放慢（停一下、问一句、改轻），不能接着加大力度。\n';
+    +yqTropeLock(d, i)
+    +'过程中任何一方说「轻点」「慢一点」「疼」，另一方要回应（停一下、问一句、改轻、换个姿势、转去吻别处、让对方主导，每次换一种），不能接着加大力度；但不是每场都要有这句，没有就不用硬加。\n';
 }
 /* 场记本：6 集以上的剧，每写完一集记下之后不能写错的事实（物件去向、谁知道什么、能力次数与代价、空间规则、已发生的事），
    之后每一集的写作、分场、审稿、修改都带上（经 yqMust）。存在 d.logs[i]＝写完第 i 集后的版本 */
@@ -440,7 +482,7 @@ ${i+1}-1 夜／地点（内）／人物甲、人物乙
 △ 字卡：次日夜（时间跳转时加）`;
 /* 人名字卡由程序补：每个角色在全剧（作者要求每集就每集）第一次出场的那一场开头加一行，不靠模型记 */
 const yqCardEach=W=>/每集[^\n。；;]{0,10}(人名卡|字卡)|(人名卡|字卡)[^\n。；;]{0,10}每集/.test(W.core||'');
-function yqTidy(t){ return String(t||'').replace(/^#{1,4}\s*(?=\d+-\d+\s)/gm,'').replace(/\n{2,}(?!\d+-\d+\s)/g,'\n').trim(); }
+function yqTidy(t){ return yqBrandSwap(String(t||'')).replace(/^#{1,4}\s*(?=\d+-\d+\s)/gm,'').replace(/\n{2,}(?!\d+-\d+\s)/g,'\n').trim(); }
 /* 台词行前误加的 △：人名是角色就拿掉（△ 字卡、△（特写）这类镜头行不动） */
 function yqTri(text, d){
   const names=new Set((d.cast||[]).map(c=>c.name).filter(Boolean));
@@ -967,7 +1009,7 @@ async function yqDrive(wid){
       const [txt, fixedN]=await (remake?yqRemakeEpisode:yqWriteEpisode)(d, Wx, i, {
         wid, logReady, draftP, onDraft, save:()=>TJ_HOST.save(wid,{data:d}), onFb, onRetry });
       /* 去重把整集删光时保留原文，否则这集一直是空的、会无限重写扣点 */
-      { const c=yqClean(txt), dd=yqDedupe(c, d.eps[i-1]); d.eps[i]=dd.trim()?dd:c; } (d.fixed=d.fixed||[])[i]=fixedN; (d.advice=d.advice||[])[i]=yqAdvice(d.eps[i]); yqAuto[wid]=0; TJ_HOST.save(wid,{data:d, note:null, epAt:{...((cur()||{}).gen||{}).epAt, [i]:Date.now()}}); yqRefresh(wid);
+      { const c=yqBrandSwap(yqClean(txt)), dd=yqDedupe(c, d.eps[i-1]); d.eps[i]=dd.trim()?dd:c; } (d.fixed=d.fixed||[])[i]=fixedN; (d.advice=d.advice||[])[i]=yqAdvice(d.eps[i]); yqAuto[wid]=0; TJ_HOST.save(wid,{data:d, note:null, epAt:{...((cur()||{}).gen||{}).epAt, [i]:Date.now()}}); yqRefresh(wid);
       if(i===0) TJ_HOST.firstEpisode();
       if(logReady){ await logReady; TJ_HOST.save(wid,{data:d}); }
       logP=yqLogCompute(d, i, {wid, plan:planOf(Wx), step:'场记本'});
