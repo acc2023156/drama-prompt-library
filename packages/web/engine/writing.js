@@ -332,12 +332,13 @@ async function yqOnce(model, content, max_tokens, opts){
   let used=model;
   /* W.noThink：这部作品叫自研模型时关掉思考（12-10 实测同一集 89 秒→16 秒，思考占 77 秒）；测试台第 8 组用来比品质 */
   const noThink=!!(/^yinye-/.test(model)&&(YQ_NOTHINK_STEPS.test(st)||(opts&&opts.noThink)||(wid&&((TJ_HOST.getWork(wid)||{}).W||{}).noThink)));
-  const onQ=(n,m)=>{ if(m){ used=m; if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].m=m; } if(!wid) return; if(yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].q=n; TJ_HOST.liveText(wid, n===null?'':n?`排队中，前面还有 ${n} 个`:'排队中，马上轮到'); };
+  let qT=0, qMs=0;
+  const onQ=(n,m)=>{ if(n!=null&&!qT) qT=Date.now(); if(n===null&&qT){ qMs+=Date.now()-qT; qT=0; } if(m){ used=m; if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].m=m; } if(!wid) return; if(yqLive[wid]&&yqLive[wid].t0===t0) yqLive[wid].q=n; TJ_HOST.liveText(wid, n===null?'':n?`排队中，前面还有 ${n} 个`:'排队中，马上轮到'); };
   if(wid&&yqStopped[wid]) throw new Error(YQ_STOP_MSG);
   try{ const t=await yqOnce0(model, content, max_tokens, wid&&st==='写稿'?yqLiveTxt(wid):null, prio, onQ, alt, noThink, wid); apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:1, n:t.length, w:wid||'', s:st}); return t; }
   catch(e){ apiLogAdd({t:t0, m:used, ms:Date.now()-t0, ok:0, e:String(e.message||'').slice(0,40), w:wid||'', s:st}); throw e; }
   finally{ if(wid&&yqLive[wid]&&yqLive[wid].t0===t0) delete yqLive[wid];
-    if(wid){ const x=(TJ_HOST.getWork(wid)||{}).gen; if(x){ const ms=Date.now()-t0, up={act:(x.act||0)+ms};
+    if(wid){ const x=(TJ_HOST.getWork(wid)||{}).gen; if(x){ const ms=Date.now()-t0, up={act:(x.act||0)+ms}; if(qT){ qMs+=Date.now()-qT; qT=0; } if(qMs) up.qMs=(x.qMs||0)+qMs;
       if(st){ up.tm={...(x.tm||{})}; up.tm[st]=(up.tm[st]||0)+ms; up.tmN={...(x.tmN||{})}; up.tmN[st]=(up.tmN[st]||0)+1; }
       TJ_HOST.save(wid,up); } } }
 }
@@ -382,7 +383,9 @@ async function yqChat(model, content, max_tokens, opts){
         if(/思考用完/.test(e.message)&&!(opts&&opts.noThink)){ opts={...(opts||{}), noThink:true}; continue; }
         if(e.slow){ yqSlowUntil=Date.now()+YQ_SLOW_HOLD; model=YQ_BACKUP; if(opts&&opts.onFb) opts.onFb(); continue; }
         if(k>=1){ model=YQ_BACKUP; if(opts&&opts.onFb) opts.onFb(); continue; } }
-      if(opts&&opts.onRetry) opts.onRetry(k+1, WAIT[k], e.message); await new Promise(r=>setTimeout(r,WAIT[k]*1000)); }
+      if(opts&&opts.onRetry) opts.onRetry(k+1, WAIT[k], e.message);
+      if(opts&&opts.wid){ const x=(TJ_HOST.getWork(opts.wid)||{}).gen; if(x) TJ_HOST.save(opts.wid,{waitMs:(x.waitMs||0)+WAIT[k]*1000, waitN:(x.waitN||0)+1}); }
+      await new Promise(r=>setTimeout(r,WAIT[k]*1000)); }
   }
 }
 /* 亲密戏排法：排大纲时就定好哪几集有 */
@@ -423,9 +426,12 @@ const yqWc=t=>String(t||'').split('\n').filter(l=>!/^\s*(\d+-\d+\s|音乐提示|
 const yqNum=x=>+String(x).replace(/[,，]/g,'');
 function yqLen(W){
   const m=(W.core||'').match(/每集[^\n。；;]{0,8}?(\d[\d,，]*)\s*(?:[-–—~～至到]\s*(\d[\d,，]*))?\s*字/);
-  if(m){ const a=yqNum(m[1]), b=m[2]?yqNum(m[2]):Math.round(a*1.15); if(a>=300&&b>=a&&b<=20000) return {chars:a, max:b}; }
-  const c=Math.round((wzMins(W)||1)*(+W.wpm||YQ_CPM)); return {chars:c, max:Math.round(c*1.2)};
+  if(m){ const a=yqNum(m[1]), b=m[2]?yqNum(m[2]):Math.round(a*1.15); if(a>=300&&b>=a&&b<=20000) return {chars:a, max:b, lo:m[2]?a:Math.round(a*.9), hi:m[2]?b:Math.round(a*1.1)}; }
+  const c=Math.round((wzMins(W)||1)*(+W.wpm||YQ_CPM)); return {chars:c, max:Math.round(c*1.2), lo:Math.round(c*.9), hi:Math.round(c*1.1)};
 }
+/* 字数是区间不是死线（12-16）：目标 ±10% 算合格、±5% 算贴近；作者写「每集 1800-2200 字」就用作者的区间 */
+function yqBand(W, wc){ const L=yqLen(W), dev=L.chars?Math.round((wc-L.chars)/L.chars*100):0;
+  return {...L, wc, dev, in:wc>=L.lo&&wc<=L.hi, near:Math.abs(wc-L.chars)<=L.chars*.05}; }
 const yqFormat=i=>`格式（只输出剧本，不要标题、说明、# 号或空行分段；场与场之间空一行）：
 ${i+1}-1 夜／地点（内）／人物甲、人物乙
 音乐提示：这场的配乐（情绪、乐器、节奏，一句）
@@ -890,6 +896,8 @@ async function yqDrive(wid){
   const cur=()=>TJ_HOST.getWork(wid);
   try{
     let w=cur(); if(!w||!w.gen) return; if(!w.gen.t0) TJ_HOST.save(wid,{t0:Date.now()});
+    /* 开写前先挡：没登录、用了没权限的模型，一开始就说清楚，不要写到一半才报错（12-16 测试报告） */
+    const pf=TJ_HOST.preflight&&TJ_HOST.preflight(w); if(pf){ TJ_HOST.save(wid,{status:'error', err:pf, note:null}); yqRefresh(wid); return; }
     if(!(await TJ_HOST.hasPoints())){ TJ_HOST.save(wid,{status:'error', err:'积分不足', note:null}); yqRefresh(wid); return; }
     if(!w.gen.data){
       const W=Object.assign({},WZ_DEF,w.W), n=Math.max(2,Math.min(W.premium?TJ_CAP.premEps:TJ_CAP.eps,+wzEps(W)||10));
@@ -931,7 +939,7 @@ async function yqDrive(wid){
         rels:(Array.isArray(pl.rels)?pl.rels:[]).filter(r=>r&&r.a&&r.b).map(r=>({a:String(r.a).trim(), b:String(r.b).trim(), t:String(r.t||'').slice(0,8), foe:!!r.foe})),
         cast:castSrc.filter(c=>c&&c.name).map(c=>({name:String(c.name).trim(), role:String(c.role||'配角'), bio:`${c.age?c.age+' 岁，':''}${c.bio||''}`, look:c.look||''}))};
       if(K){ if(K.title) data.title=K.title; data.cast=K.cast; if((K.rels||[]).length) data.rels=K.rels; }
-      TJ_HOST.save(wid,{status:'writing', data, keep:null}); yqRefresh(wid);
+      TJ_HOST.save(wid,{status:'writing', data, keep:null, planAt:Date.now()}); yqRefresh(wid);
     }
     let logP=null, nextDraft=null, resumed=true;
     for(;;){
@@ -959,7 +967,7 @@ async function yqDrive(wid){
       const [txt, fixedN]=await (remake?yqRemakeEpisode:yqWriteEpisode)(d, Wx, i, {
         wid, logReady, draftP, onDraft, save:()=>TJ_HOST.save(wid,{data:d}), onFb, onRetry });
       /* 去重把整集删光时保留原文，否则这集一直是空的、会无限重写扣点 */
-      { const c=yqClean(txt), dd=yqDedupe(c, d.eps[i-1]); d.eps[i]=dd.trim()?dd:c; } (d.fixed=d.fixed||[])[i]=fixedN; (d.advice=d.advice||[])[i]=yqAdvice(d.eps[i]); yqAuto[wid]=0; TJ_HOST.save(wid,{data:d, note:null}); yqRefresh(wid);
+      { const c=yqClean(txt), dd=yqDedupe(c, d.eps[i-1]); d.eps[i]=dd.trim()?dd:c; } (d.fixed=d.fixed||[])[i]=fixedN; (d.advice=d.advice||[])[i]=yqAdvice(d.eps[i]); yqAuto[wid]=0; TJ_HOST.save(wid,{data:d, note:null, epAt:{...((cur()||{}).gen||{}).epAt, [i]:Date.now()}}); yqRefresh(wid);
       if(i===0) TJ_HOST.firstEpisode();
       if(logReady){ await logReady; TJ_HOST.save(wid,{data:d}); }
       logP=yqLogCompute(d, i, {wid, plan:planOf(Wx), step:'场记本'});

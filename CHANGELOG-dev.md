@@ -8,6 +8,9 @@
 
 ## 2026-12-16
 
+- [修改] v3.02 字数区间化：`yqLen` 多回 `lo`／`hi`（目标 ±10%，作者写区间就用作者的），新增 `yqBand(W, wc)`（dev%、in ±10%、near ±5%）。写稿提示词不变（仍以八成五为初稿目标，避免变长变慢）。`tjDoneCheck` 的「字数爆量」门槛不变（1.6×），说明改写区间与偏差。测试台加 `wcIn`／`wcNear` 两项指标，作品行显示区间内比例。— `engine/writing.js`、`site-template.html`
+- [新增] v3.02 每集计时：`yqDrive` 记 `gen.planAt`（大纲排好）与 `gen.epAt[i]`（每集定稿）；`yqOnce` 记排队干等 `gen.qMs`；`yqChat` 重试睡眠记 `gen.waitMs`／`waitN`。网页 `tjTiming(w)`／`tjTimingCsv`：各集大纲表加「用时」栏（手机版隐藏），导出 ZIP 加 `计时.csv`，测试台 JSON 每部加 `timing`。起因：12-16 测试报告指出平台累计（各步模型时间加总）与实际等待对不上。
+- [新增] v3.02 开写前检查 `TJ_HOST.preflight`：没登录 → 「请先登录」；非积分不限帐号用 `or:` 模型 → 说明并停下（原本写到一半才收到后端 403 `testers only`）。`genFailWhy` 也把旧的 `testers only` 翻成中文；这两种不再记成「写作失败」问题。
 - [修正] v3.01 作品存档满了悄悄失败：`store()` 原本吞掉 QuotaExceededError，`pl.works` 没存进本机，`cloudPush` 也没被叫到，所以云端同样没有。改成 `worksGet`／`worksSet`：存不下就整包改放 IndexedDB（库 `tianji-works`，`kv` 表 `works`），写成功后删掉 `pl.works`、设标记 `pl.worksIdb`；之后读写走内存字串 `WSTR`，300ms 合并写一次，`pagehide`／`visibilitychange` 时补写；`BroadcastChannel('tj-works')` 让其他分页跟着换。开页先 `tjWorksBoot()` 载回才 `purgeTrash`／`route`，`cloudPull` 也先等它；载回前不准写，免得盖掉。切换时自动记一笔「本机空间满」。`cloudPull`／`cloudPush` 不再直接碰 `localStorage`。起因：内部测试帐号 219 部、云端约 521 万字，超过一般浏览器约 5MB 上限。— `packages/web/site-template.html`
 
 ## 2026-12-15 · 天玑 v3.00（长集两集同时写，每任务约 3 路）
