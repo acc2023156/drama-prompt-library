@@ -6,6 +6,10 @@
 
 ---
 
+## 2026-12-16
+
+- [修正] v3.01 作品存档满了悄悄失败：`store()` 原本吞掉 QuotaExceededError，`pl.works` 没存进本机，`cloudPush` 也没被叫到，所以云端同样没有。改成 `worksGet`／`worksSet`：存不下就整包改放 IndexedDB（库 `tianji-works`，`kv` 表 `works`），写成功后删掉 `pl.works`、设标记 `pl.worksIdb`；之后读写走内存字串 `WSTR`，300ms 合并写一次，`pagehide`／`visibilitychange` 时补写；`BroadcastChannel('tj-works')` 让其他分页跟着换。开页先 `tjWorksBoot()` 载回才 `purgeTrash`／`route`，`cloudPull` 也先等它；载回前不准写，免得盖掉。切换时自动记一笔「本机空间满」。`cloudPull`／`cloudPush` 不再直接碰 `localStorage`。起因：内部测试帐号 219 部、云端约 521 万字，超过一般浏览器约 5MB 上限。— `packages/web/site-template.html`
+
 ## 2026-12-15 · 天玑 v3.00（长集两集同时写，每任务约 3 路）
 
 - [修改] `engine/writing.js`：抽出 `yqDraftLong`（排分场＋分批写，`H.check` 有给才每批审）；`yqWriteEpisode` 长集先吃 `H.draftP`（预写好的初稿，整集审一次）再做作者要求、补亲密戏、扩写、精简；`yqDrive` 的 `onDraft` 长集也预写下一集（`YQ_PAR_NEXT`=2 路），存档只写回 `part[j]` 到最新的作品，不用旧的 d 盖。
