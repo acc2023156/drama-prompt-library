@@ -142,6 +142,7 @@ const yqBrandSwap=t=>String(t||'').split('\n').map(l=>/^\s*△\s*字卡（人名
 /* 床戏套路库（12-16 同事回报：五场都是「慢一点→停住→额头相抵→更慢地继续」）：体位、场合、动作句、对白套句、节奏。
    每类都列给模型「近三集用过的」与「全剧已经用到三集以上的」，要它换；写完一部再统计，三集以上重复的自动记一笔 */
 const YQ_TROPES=[
+  ['动作','「尖叫着高潮」',/尖叫(着)?(高潮|到了)|(她|他)(又)?高潮了|(肌肉|穴|内壁)绞紧/],
   ['动作','「额头相抵」',/额头(相)?抵|抵着[她他]的额头|额头贴着/], ['动作','「十指相扣」',/十指(相扣|交扣|紧扣)/], ['动作','「咬住下唇」',/咬(住|着)?(下)?唇/], ['动作','「喉结滚动」',/喉结(滚动|上下|一滚)/],
   ['动作','「吻掉眼泪」',/吻(掉|去|干)[她他]?(的)?(眼泪|泪)/], ['动作','「眼角泛红」',/眼(角|尾)(泛|发)红/], ['动作','「掐着腰」',/掐(住|着)[她他]?的?腰/], ['动作','「事后抱去浴室」',/抱(她|他)?(去|进)浴室/],
   ['对白','「慢一点／轻点」',/慢一点|慢点|轻一点|轻点/], ['对白','「看着我」',/看着我/], ['对白','「叫我名字」',/叫我(的)?名字|喊我名字/], ['对白','「你是我的」',/你是我的/], ['对白','「说你要」',/说你要|求我/],
@@ -150,6 +151,10 @@ const YQ_MOVES=[['跨坐／女上',/跨坐|骑乘|坐了上去|坐上[他她]的
 function yqLoveUsed(d, i){ const n={}; for(let e=Math.max(0,i-3); e<i; e++){ const t=d.eps[e]; if(!t) continue;
     sxScenes(epBody(t)).filter(yqIsLove).forEach(sc=>YQ_MOVES.forEach(([k,re])=>{ if(re.test(sc)) n[k]=(n[k]||0)+1; })); }
   return Object.keys(n).sort((a,b)=>n[b]-n[a]); }
+/* 体位全剧计数（12-18）：跨坐等体位全剧已在三集以上的亲密戏用过，之后不再用（12-17 测试：跨坐 5 场） */
+function yqMovesWorn(d, i){ const n={}; for(let e=0; e<i; e++){ const t=d.eps[e]; if(!t) continue; const love=sxScenes(epBody(t)).filter(yqIsLove).join('\n');
+    YQ_MOVES.forEach(([k,re])=>{ if(re.test(love)) n[k]=(n[k]||0)+1; }); }
+  return Object.keys(n).filter(k=>n[k]>=3); }
 /* 套路出现在第几集（只看亲密场）：from..to 集；回传 {名称: [集号…]} */
 function yqTropeEps(eps, from, to){ const o={}; for(let e=Math.max(0,from); e<Math.min(to, eps.length); e++){ const t=eps[e]; if(!t) continue;
     const love=sxScenes(epBody(t)).filter(yqIsLove).join('\n'); if(!love) continue;
@@ -163,6 +168,7 @@ function yqLoveLock(d, W, i){
   const used=yqLovePlaces(d, i), mv=yqLoveUsed(d, i);
   return '【亲密戏】'+(used.length?`近几集亲密戏用过：${used.map(x=>`第 ${x.e+1} 集「${x.pl}」`).join('、')}；本集的亲密戏换地点、换开始的方式与主导的一方，不重复前几集的动作句。`:'')
     +(mv.length?`近几集已经用过这些体位与写法：${mv.join('、')}；本集换别的，同一集里两场亲密戏也不要同一个场合、同一个体位。`:'')
+    +(yqMovesWorn(d, i).length?`这些体位全剧已经用了三集以上，本集不要再用：${yqMovesWorn(d, i).join('、')}。`:'')
     +'两人前一场还在怀疑、试探或对峙，进亲密戏前先写几行戒备松动（替对方挡事、处理伤口、碰到后停住、一句真心话）；结束后落一个照顾对方或改变局势的动作。'
     +yqTropeLock(d, i)
     +'过程中任何一方说「轻点」「慢一点」「疼」，另一方要回应（停一下、问一句、改轻、换个姿势、转去吻别处、让对方主导，每次换一种），不能接着加大力度；但不是每场都要有这句，没有就不用硬加。\n';
@@ -481,12 +487,30 @@ function yqLen(W){
 /* 字数是区间不是死线（12-16）：目标 ±10% 算合格、±5% 算贴近；作者写「每集 1800-2200 字」就用作者的区间 */
 function yqBand(W, wc){ const L=yqLen(W), dev=L.chars?Math.round((wc-L.chars)/L.chars*100):0;
   return {...L, wc, dev, in:wc>=L.lo&&wc<=L.hi, near:Math.abs(wc-L.chars)<=L.chars*.05}; }
+/* 语速与集长（12-18，J 总定）：台词按情绪档给语速，激动 7、平常 5.5、低落 3 字/秒（各 ±0.5）。
+   语气括号里的词决定档位；△ 动作每行至少 1.5 秒、约 6 字/秒。用来估一集能演几秒，比单看字数准（动作多、台词少的集字数少但不一定短） */
+const YQ_CPS={激动:7, 平常:5.5, 低落:3}, YQ_CPS_TOL=.5, YQ_ACT_CPS=6, YQ_ACT_MIN=1.5;
+const YQ_EMO_HI=/吼|喊|怒|尖叫|咆哮|急|厉声|嘶|激动|崩溃|质问|骂|大叫|失控|爆发|狂|吵/, YQ_EMO_LO=/低声|轻声|哽咽|喃喃|叹|疲惫|虚弱|颤声|哑声|苦笑|落寞|呢喃|小声|耳语|沙哑|沉默|哭腔|无力/;
+const yqEmo=h=>{ h=String(h||''); return YQ_EMO_HI.test(h)?'激动':YQ_EMO_LO.test(h)?'低落':'平常'; };
+const yqNet=t=>String(t||'').replace(/[\s，。、！？：；“”‘’「」『』（）()…—·,.!?:;"'\-]/g,'').length;
+/* 一句台词至少要几秒（取该档语速上限，也就是最快能说多快） */
+const yqLineSec=(txt, emo)=>yqNet(txt)/(YQ_CPS[emo||'平常']+YQ_CPS_TOL);
+function yqEstSec(text){ let talk=0, act=0; const n={激动:0, 平常:0, 低落:0};
+  String(text||'').split('\n').forEach(l=>{ l=l.trim(); if(!l||/^(\d+-\d+\s|音乐提示|#|【)/.test(l)) return;
+    if(/^△/.test(l)){ if(!/^△\s*字卡/.test(l)) act+=Math.max(YQ_ACT_MIN, yqNet(l.slice(1))/YQ_ACT_CPS); return; }
+    const m=l.match(/^([^：:\s]{1,12}?)(?:（([^）]*)）)?[：:](.+)$/);
+    if(m){ const e=yqEmo(m[2]); n[e]++; talk+=yqNet(m[3])/YQ_CPS[e]; } else act+=Math.max(YQ_ACT_MIN, yqNet(l)/YQ_ACT_CPS); });
+  return {sec:Math.round(talk+act), talk:Math.round(talk), act:Math.round(act), n}; }
+/* 这集估计秒数比目标（每集分钟数）多或少几成 */
+const yqSecBand=(W, text)=>{ const want=Math.round((wzMins(W)||1)*60), e=yqEstSec(text); return {...e, want, dev:want?Math.round((e.sec-want)/want*100):0}; };
 const yqFormat=i=>`格式（只输出剧本，不要标题、说明、# 号或空行分段；场与场之间空一行）：
 ${i+1}-1 夜／地点（内）／人物甲、人物乙
 音乐提示：这场的配乐（情绪、乐器、节奏，一句）
 △ 拍得出来的动作（一行一个动作或镜头）
 人物甲（语气）：台词
-△ 字卡：次日夜（时间跳转时加）`;
+△ 字卡：次日夜（时间跳转时加）
+语气括号写看得出情绪强弱的词（激动：吼、急、质问；低落：低声、哽咽、叹气），后面会照它估台词要说几秒。
+人称与称谓：说话的人不用别人对自己的称呼来自称（父亲不自称「爸」，除非是对子女说「爸在这」）；同一个称呼只指一个人；辈分称呼照人物关系。`;
 /* 人名字卡由程序补：每个角色在全剧（作者要求每集就每集）第一次出场的那一场开头加一行，不靠模型记 */
 const yqCardEach=W=>/每集[^\n。；;]{0,10}(人名卡|字卡)|(人名卡|字卡)[^\n。；;]{0,10}每集/.test(W.core||'');
 function yqTidy(t){ return yqBrandSwap(String(t||'')).replace(/^#{1,4}\s*(?=\d+-\d+\s)/gm,'').replace(/\n{2,}(?!\d+-\d+\s)/g,'\n').trim(); }
@@ -742,10 +766,14 @@ async function yqTrim(d, W, i, text, writer, opt){
   const tg=yqLoveTarget(W), rest=t=>yqWc(t)-(tg?yqLoveWc(t):0), cap=Math.round(L.max*(1-tg)), aim=Math.round(L.chars*(1-tg));
   /* 亲密戏也设上限：照目标占比的 1.3 倍（12-15 实测：不删亲密戏后，5 分钟一集写到 3900 字，是目标的两倍） */
   const loveCap=tg?Math.round(L.max*tg*1.3):0, loveLong=t=>tg&&yqLoveWc(t)>loveCap*1.15;
-  for(let round=0; round<1 && (rest(text)>cap*1.3||loveLong(text)); round++){
-    const lv=loveLong(text), lvNow=tg?yqLoveWc(text):0;
-    try{ const t2=yqTidy(await yqChat(writer, (tg?`把下面这集剧本里亲密戏以外的场次删到合计 ${cap} 字以内${YQ_WC_NOTE}（现在 ${rest(text)} 字，要删掉约 ${rest(text)-aim} 字）；${lv?`亲密戏那几场合计 ${lvNow} 字，也压到 ${loveCap} 字左右：只删重复的动作与形容，性爱的过程、双方的回应与对白、高潮保留。`:'亲密戏那几场原样保留。'}
-`:`把下面这集剧本删到 ${L.max} 字以内${YQ_WC_NOTE}（现在 ${yqWc(text)} 字，要删掉约 ${yqWc(text)-L.chars} 字）。
+  /* 12-18：也按语速估秒数；估出来超过目标三成也要删。删一轮还超过五成（字数或秒数）就再删一轮（实测有集 +87% 只删一轮没删到） */
+  const want=Math.round((wzMins(W)||1)*60), secOver=(t,f)=>yqEstSec(t).sec>want*f, over=(t,f)=>rest(t)>cap*f||secOver(t,f);
+  for(let round=0; round<2 && (round===0?(over(text,1.3)||loveLong(text)):over(text,1.5)); round++){
+    const lv=loveLong(text), lvNow=tg?yqLoveWc(text):0, es=yqEstSec(text).sec;
+    /* 只因秒数超过才删时，照秒数换算要删的字数 */
+    const cutBy=es>want?Math.round(yqWc(text)*(1-want/es)):0, cutRest=Math.max(rest(text)-aim, cutBy), cutAll=Math.max(yqWc(text)-L.chars, cutBy);
+    try{ const t2=yqTidy(await yqChat(writer, (tg?`把下面这集剧本里亲密戏以外的场次删到合计 ${cap} 字以内${YQ_WC_NOTE}（现在 ${rest(text)} 字，要删掉约 ${cutRest} 字；照语速估这集约 ${es} 秒，目标 ${want} 秒）；${lv?`亲密戏那几场合计 ${lvNow} 字，也压到 ${loveCap} 字左右：只删重复的动作与形容，性爱的过程、双方的回应与对白、高潮保留。`:'亲密戏那几场原样保留。'}
+`:`把下面这集剧本删到 ${L.max} 字以内${YQ_WC_NOTE}（现在 ${yqWc(text)} 字，要删掉约 ${cutAll} 字；照语速估这集约 ${es} 秒，目标 ${want} 秒）。
 上限：全集台词最多 ${talk} 行、△ 动作最多 ${act} 行，每行 18 字内；`)+`每场的音乐提示一行、12 字内；场头与人名字卡原样保留。
 怎么删：重复的来回只留最狠的一句，交代性台词删掉，动作合并成一行，形容词删掉；人名写全名，不缩成一个字；关键台词、反转、潜台词和集尾钩子保留，作者要求的情节（例如互动节点）不能删。${tg?(lv?`亲密戏只照上面压字数，不能删场、不能改淡（作者要亲密戏约占 ${Math.round(tg*100)}%）。`:`亲密戏那几场不要删（作者要亲密戏约占 ${Math.round(tg*100)}%），只删其他场。`):''}
 格式照原样，只输出删好的完整剧本。
@@ -762,7 +790,7 @@ ${yqHeat(W)}`, 6000, opt));
 }
 function yqCheckPrompt(d, W, i, txt){
   return `你是短剧审稿。检查下面这一集剧本，只找真正要改的问题，最多 5 条，每条一句。${YQ_LIE}${YQ_LEAN}
-检查项：1 硬红线（血亲之间的感情或亲密、未成年或校园指涉、人与动物或兽形生物的性与亲密、国家领导人或真实政治人物、侵权（知名作品的角色、情节、台词、歌词，真实品牌或真人）${heatOf(W)==='点到为止'?'、继亲姻亲之间的感情或亲密':''}）；2 和策划卡或前文矛盾（人名、身份、金额、物证、谁知道什么）；3 可拍性（否定式动作、凭空接物、未提先知、同空间硬拆两场、拍不出的神态括号）；4 常识降智桥段；5 本集要写的事没写到。
+检查项：1 硬红线（血亲之间的感情或亲密、未成年或校园指涉、人与动物或兽形生物的性与亲密、国家领导人或真实政治人物、侵权（知名作品的角色、情节、台词、歌词，真实品牌或真人）${heatOf(W)==='点到为止'?'、继亲姻亲之间的感情或亲密':''}）；2 和策划卡或前文矛盾（人名、身份、金额、物证、谁知道什么），以及称谓与人称错（说话人用别人对自己的称呼自称、同一个称呼指两个人、辈分称呼错）；3 可拍性（否定式动作、凭空接物、未提先知、同空间硬拆两场、拍不出的神态括号）；4 常识降智桥段；5 本集要写的事没写到。
 策划卡：
 ${cardText(d.card)}
 本集要写：${d.outline[i].event}${yqMust(d,i)}${yqSrc(d,W,i,1)}
@@ -1002,13 +1030,16 @@ async function yqDrive(wid){
       if(resumed&&i>0&&!w.gen.note){ TJ_HOST.save(wid,{note:`已保留前 ${i} 集，第 ${i+1} 集重新开始写`}); yqRefresh(wid); } resumed=false;
       const Wx=Object.assign({},WZ_DEF,w.W);
       const draftP=nextDraft&&nextDraft.i===i?nextDraft.p:null; nextDraft=null;
+      /* 每集开始时间（12-18）：两集同时写时，后一集的用时以前用上一集完成时间算，只剩几秒；预写那集在开始预写时就记 */
+      const markStart=j=>{ const es={...(((cur()||{}).gen||{}).epS||{})}; if(es[j]==null){ es[j]=Date.now(); TJ_HOST.save(wid,{epS:es}); } };
+      markStart(i);
       const remake=!!(d.remake&&d.remake.src&&d.remake.src[i]);
       const onFb=()=>{ const x=(TJ_HOST.getWork(wid)||{}).gen; TJ_HOST.save(wid,{fb:((x&&x.fb)||0)+1}); };
       const onRetry=(n,sec,why)=>{ TJ_HOST.save(wid,{note:n?`${yqWhy(why)}，${sec} 秒后第 ${n} 次重试…`:null}); yqRefresh(wid); };
       const onDraft=YQ_PIPE&&!Wx.noPipe&&!remake?t=>{ const j=i+1; if(j>=d.outline.length||d.eps[j]||(d.remake&&d.remake.src&&d.remake.src[j])) return;
         const d2={...d, eps:d.eps.slice(), part:{...(d.part||{})}}; d2.eps[i]=yqTidy(t); delete d2.part[i];
         /* 3 分钟以上一集也两集同时写（12-15 银叶：每个任务约 3 路）：预写下一集只开 YQ_PAR_NEXT 路，加上这一集的审改、场记本，同时最多约 4 路 */
-        nextDraft={i:j, p:(wzMins(Wx)||1)<3?yqDraft(d2, Wx, j, {wid, plan:planOf(Wx), onFb, onRetry, step:'写稿'}):yqDraftLong(d2, Wx, j, {wid, onFb, onRetry, save:()=>{ /* 只把预写的分场与批次存回最新的存档，不拿这份旧的 d 盖掉别的进度 */ const x=cur(), dd=x&&x.gen&&x.gen.data; if(!dd||dd.eps[j]) return; (dd.part=dd.part||{})[j]=d2.part[j]; TJ_HOST.save(wid,{data:dd}); }}, YQ_PAR_NEXT)}; nextDraft.p.catch(()=>{}); }:null;
+        markStart(j); nextDraft={i:j, p:(wzMins(Wx)||1)<3?yqDraft(d2, Wx, j, {wid, plan:planOf(Wx), onFb, onRetry, step:'写稿'}):yqDraftLong(d2, Wx, j, {wid, onFb, onRetry, save:()=>{ /* 只把预写的分场与批次存回最新的存档，不拿这份旧的 d 盖掉别的进度 */ const x=cur(), dd=x&&x.gen&&x.gen.data; if(!dd||dd.eps[j]) return; (dd.part=dd.part||{})[j]=d2.part[j]; TJ_HOST.save(wid,{data:dd}); }}, YQ_PAR_NEXT)}; nextDraft.p.catch(()=>{}); }:null;
       /* 重新整理页面后接着写：上一集的场记本若没存到，跟这一集同时补算 */
       if(!logP && i>0 && d.eps[i-1] && !(d.logs||[])[i-1]) logP=yqLogCompute(d, i-1, {wid, plan:planOf(Wx), step:'场记本'});
       /* 上一集的场记本还在算：先开写这一集，审稿前再等它（写稿先用前一版场记本） */

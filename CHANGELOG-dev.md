@@ -8,6 +8,12 @@
 
 ## 2026-12-18
 
+- [新增] v3.05 语速表 `YQ_CPS`（激动 7／平常 5.5／低落 3，±0.5）、`yqEmo`（语气括号→档位）、`yqEstSec`（台词字数÷语速＋△ 动作每行至少 1.5 秒）、`yqSecBand`、`yqLineSec`。测试 `engine/test-cps.mjs`。
+- [修改] v3.05 `yqTrim`：除了字数，估计秒数超过目标 1.3 倍也精简；删完仍超过 1.5 倍（字数或秒数）再删第二轮；提示里附估计秒数与目标。
+- [修改] v3.05 分镜 `lyShotParse`＋`lyTalkSec`：台词镜秒数不低于台词字数÷该档语速上限；`lyShotPrompt` 第 4 条加语速与拆镜规则。
+- [修改] v3.05 `yqFormat` 加语气词与人称、称谓规则；审稿检查项 2 加称谓与人称错。
+- [新增] v3.05 `yqMovesWorn`：体位全剧三集以上就禁用，接进 `yqLoveLock`；`YQ_TROPES` 加「尖叫着高潮」。
+- [修改] v3.05 每集开始时间 `gen.epS`（`yqDrive` 的 `markStart`，预写那集开始预写时就记）；`tjTiming` 用时改成完成减开始，计时表加「估计秒数」「比目标秒数」。
 - [新增] v3.04 拒答侦测 `yqRefusal`／`yqNoRefuse`（`engine/writing.js`）：只看非台词、非 △、非场头、非 JSON 的行，命中「无法协助」「作为 AI」「受版权保护」等就当可重试错误；外部模型直接改问自研，自研照原重试规则；重试用完就让这集失败，不存进剧本。`yqWhy` 多「模型拒答」。测试 `engine/test-refuse.mjs`。
 - [新增] v3.04 年龄下限 `yqAdultAge`：策划卡 `card.cast[].age`、大纲人物 `bio`、改编 `P.cast` 未满 20 岁一律改 20。
 - [修改] v3.04 作品卡开写（`bindWcard` 的 `.wc-go`）：氛围写作开写后清掉作品卡与 `chat.pitch`；汇入小说照旧留 id 接着写。

@@ -37,6 +37,8 @@ await sleep(300); // 最后一集的场记本在标完成后才存
 const w = db.getWork('wnode1'), g = w.gen, d = g.data;
 assert.equal(g.status, 'done', '应该写完：' + g.err);
 assert.equal(d.eps.filter(Boolean).length, 6);
+assert.equal(Object.keys(g.epS || {}).length, 6, '每集都要记开始时间（两集同时写时用时才算得对）');
+assert.ok(Object.keys(g.epS).every(k => g.epS[k] <= g.epAt[k]), '开始时间要早于完成时间');
 assert.equal((d.logs || []).filter(Boolean).length, 6, '6 集场记本都要有');
 assert.ok(g.tm && g.tm['写稿'] > 0 && g.tm['审稿'] > 0, '要有各步骤计时');
 assert.ok(live.length > 0, '写稿时要有边写边显示');
