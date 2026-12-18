@@ -404,20 +404,27 @@ async function yqOnce0(model, content, max_tokens, onTxt, prio, onQ, alt, noThin
   if(!txt) throw Object.assign(new Error('空白回应'),{retry:true});
   return txt;
 }
+/* 人物年龄下限（12-18）：策划卡或大纲给了未满 20 岁的年龄，一律改成 20 岁；底线是所有角色 20 岁以上，年龄不只写在声明里 */
+const yqAdultAge=a=>{ const n=parseInt(a,10); return Number.isFinite(n)&&n<20?20:a; };
+/* 拒答侦测（12-18）：模型回了「无法协助」「作为 AI」「受版权保护」这类话，不当成剧本存下来。
+   只看不是台词、不是 △ 动作、不是场头的行：剧中人说「抱歉，我不能」不算 */
+const YQ_REFUSE=/(抱歉|对不起|很遗憾)[，,]?\s*(我)?(无法|不能|没法|没办法)|我(无法|不能|没办法)(协助|提供|帮助|帮你|为你|完成|生成|创作|撰写)|作为(一个)?\s*(AI|人工智能|语言模型)|(仍|受)(版权|著作权)保护|违反[^\n。]{0,12}(政策|准则|规范)|I(?:'m| am) (?:sorry|unable)|I can(?:not|'t) (?:help|assist|write|provide|create|continue)/i;
+const yqRefusal=t=>String(t||'').split('\n').some((l,i)=>{ l=l.trim(); if(!l||/^(△|\d+-\d+|#|音乐提示|[{\[])/.test(l)||/^["'\s]*[^：:\s"]{1,12}["']?(（[^）]*）)?\s*[：:]/.test(l)) return false; return YQ_REFUSE.test(l)&&(i<3||l.length<160); });
+const yqNoRefuse=t=>{ if(yqRefusal(t)){ const e=new Error('模型拒答'); e.retry=true; e.refuse=true; throw e; } return t; };
 /* 自动重试时告诉作者真正的原因（12-10 测试反馈：原本一律写「云端忙线」，其实多半是连线断了或回应太慢） */
-const yqWhy=m=>{ m=String(m||''); return /太慢/.test(m)?'回应太慢':/思考用完/.test(m)?'没写出内容':/空白/.test(m)?'没有回应':/串流|网路|中断/.test(m)?'连线中断':'云端忙线'; };
+const yqWhy=m=>{ m=String(m||''); return /拒答/.test(m)?'模型拒答':/太慢/.test(m)?'回应太慢':/思考用完/.test(m)?'没写出内容':/空白/.test(m)?'没有回应':/串流|网路|中断/.test(m)?'连线中断':'云端忙线'; };
 async function yqChat(model, content, max_tokens, opts){
   if(model===YQ_PLAN&&opts&&opts.plan) model=opts.plan;
   /* 结构模型偶尔整个卡住不回：再问它一次（新请求通常很快），还不行才改问自研模型；被内容过滤挡就直接改问 */
-  if(isGP(model)){ for(let a=0;a<2;a++){ try{ return await yqOnce(model, content, max_tokens, opts); }
-      catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; if(/filter|policy|安全|HTTP 400/i.test(e.message)) break; } }
+  if(isGP(model)){ for(let a=0;a<2;a++){ try{ return yqNoRefuse(await yqOnce(model, content, max_tokens, opts)); }
+      catch(e){ if(/登录|积分|停止写作/.test(e.message)) throw e; if(e.refuse||/filter|policy|安全|HTTP 400/i.test(e.message)) break; } }
     if(opts&&opts.onFb) opts.onFb(); model=YQ_SELF; }
   if(model===YQ_SELF&&Date.now()<yqSlowUntil) model=YQ_BACKUP;
   /* 对照模型（or:）断线只重试它自己，不换别的模型（不然比较会混进别的模型写的集），也多给几次 */
   const OR=/^or:/.test(model), WAIT=OR?[5,15,30,60,60,90]:YQ_WAIT;
   for(let k=0;;k++){
     const m=(!OR && k===WAIT.length && model!==YQ_SELF && model!==YQ_BACKUP) ? YQ_SELF : model;
-    try{ const t=await yqOnce(m, content, max_tokens, opts); if(k&&opts&&opts.onRetry) opts.onRetry(0); return t; }
+    try{ const t=yqNoRefuse(await yqOnce(m, content, max_tokens, opts)); if(k&&opts&&opts.onRetry) opts.onRetry(0); return t; }
     catch(e){ if(!e.retry||k>=WAIT.length) throw e;
       /* 自研新版失败：思考用完额度 → 这一次关掉思考马上重试；完全没回应（太慢）→ 整页 10 分钟改用旧版；其他错误先重试新版，连两次才这一次改叫旧版。
          以前任何一次失败都整页切旧版 10 分钟，12-10 A/B 因此约 4 成写稿落到旧版 */
@@ -966,7 +973,7 @@ async function yqDrive(wid){
           const k=Math.max(0,Math.min(SS.length-1, +W.season||0));
           N={...N, range:SS[k].src.slice(), season:{k, S:SS.length, list:SS}, prev:w.gen.prevCast||[]}; }
         yqRefresh(wid); }
-      if((depthOf(W)==='重度'||N) && !card){ card=(await yqJSON(YQ_PLAN, yqCardPrompt(W,n,N), 6000, opt)); TJ_HOST.save(wid,{card}); yqRefresh(wid); }
+      if((depthOf(W)==='重度'||N) && !card){ card=(await yqJSON(YQ_PLAN, yqCardPrompt(W,n,N), 6000, opt)); (card.cast||[]).forEach(c=>{ if(c&&c.age) c.age=yqAdultAge(c.age); }); TJ_HOST.save(wid,{card}); yqRefresh(wid); }
       const pl=(await yqJSON(YQ_PLAN, yqPlanPrompt(W,n,card,K,N), Math.max(8000, n*300+2000), opt));
       const outline=(pl.episodes||[]).slice(0,n).map((e,i)=>({title:e.title||`第${i+1}集`, event:e.event||'', hook:e.hook||'', must:e.must||'', love:String(e.love||'').trim(), src:e.src, body:[e.event, e.hook?`钩子：${e.hook}`:''].filter(Boolean).join('\n\n')}));
       if(!outline.length) throw new Error('outline empty');
@@ -979,7 +986,7 @@ async function yqDrive(wid){
       const castSrc=card&&(card.cast||[]).length?card.cast.map(c=>({...c, bio:[c.want&&`想要${c.want}`, c.flaw&&`弱点：${c.flaw}`, c.voice&&`说话：${c.voice}`].filter(Boolean).join('；')})):(pl.cast||[]);
       const data={title:((card&&card.title)||pl.title||'').trim(), logline:(card&&card.logline)||pl.logline||'', outline, eps:[], card, fixed:[], ...(N?{novel:{segs:N.segs.map(g=>({a:g.a,b:g.b,sum:g.sum||''}))}}:{}), ...(N&&N.season?{season:{k:N.season.k, S:N.season.S, title:N.season.list[N.season.k].title}}:{}),
         rels:(Array.isArray(pl.rels)?pl.rels:[]).filter(r=>r&&r.a&&r.b).map(r=>({a:String(r.a).trim(), b:String(r.b).trim(), t:String(r.t||'').slice(0,8), foe:!!r.foe})),
-        cast:castSrc.filter(c=>c&&c.name).map(c=>({name:String(c.name).trim(), role:String(c.role||'配角'), bio:`${c.age?c.age+' 岁，':''}${c.bio||''}`, look:c.look||''}))};
+        cast:castSrc.filter(c=>c&&c.name).map(c=>({name:String(c.name).trim(), role:String(c.role||'配角'), bio:`${c.age?yqAdultAge(c.age)+' 岁，':''}${c.bio||''}`, look:c.look||''}))};
       if(K){ if(K.title) data.title=K.title; data.cast=K.cast; if((K.rels||[]).length) data.rels=K.rels; }
       TJ_HOST.save(wid,{status:'writing', data, keep:null, planAt:Date.now()}); yqRefresh(wid);
     }

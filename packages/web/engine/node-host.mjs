@@ -11,7 +11,7 @@ import vm from 'node:vm';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = ['shared.js', 'writing.js'].map(f => readFileSync(join(HERE, f), 'utf8')).join('\n');
-const EXPORTS = ['yqDrive', 'yqRun', 'yqLive', 'yqWriteEpisode', 'yqChat', 'yqJSON', 'YQ_STEPS', 'WZ_DEF',
+const EXPORTS = ['yqDrive', 'yqRefusal', 'yqAdultAge', 'yqRun', 'yqLive', 'yqWriteEpisode', 'yqChat', 'yqJSON', 'YQ_STEPS', 'WZ_DEF',
   // 12-15 测试用：亲密戏占比、轻点回应、品牌、伏笔、体位重复
   'yqLoveTarget', 'yqLoveShare', 'yqSceneLens', 'yqEaseMiss', 'yqBrands', 'yqSoft', 'yqAdvice', 'yqLoveLock', 'yqLogText', 'yqBatchPrompt', 'YQ_PAR', 'yqLoveWc', 'yqTrim', 'yqIsLove'];
 
