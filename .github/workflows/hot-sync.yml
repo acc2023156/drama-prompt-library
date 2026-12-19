@@ -18,6 +18,9 @@ jobs:
       # 12-12 阿正：XT 测试站先由这里代推，等 XT 集群的定时任务接上再拿掉
       XT_WORKER_URL: ${{ secrets.XT_WORKER_URL }}
       XT_JOB_SECRET: ${{ secrets.XT_JOB_SECRET }}
+      # 12-19 阿正：XT 正式站也先由这里代推，等集群改成定时主动拉取再拿掉；没填密钥就自动跳过
+      XT_PROD_WORKER_URL: ${{ secrets.XT_PROD_WORKER_URL }}
+      XT_PROD_JOB_SECRET: ${{ secrets.XT_PROD_JOB_SECRET }}
     steps:
       - name: Runner IP
         run: echo "runner ip $(curl -s --max-time 10 https://api.ipify.org)"
@@ -43,6 +46,12 @@ jobs:
               --data-binary @data.json "$XT_WORKER_URL/hot/push") || code=000
             echo "push xt: http $code"
           fi
+          if [ -n "${XT_PROD_WORKER_URL:-}" ] && [ -n "${XT_PROD_JOB_SECRET:-}" ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H "X-Job-Secret: $XT_PROD_JOB_SECRET" -H 'Content-Type: application/json' \
+              --data-binary @data.json "$XT_PROD_WORKER_URL/hot/push") || code=000
+            echo "push xt prod: http $code"
+            [ "$code" = "200" ] || echo "::warning::xt prod hot push failed: http $code"
+          fi
       - name: Hot words
         env:
           SRC: ${{ secrets.WORDS_SRC }}
@@ -64,3 +73,21 @@ jobs:
               --data-binary @words.json "$XT_WORKER_URL/words/push") || code=000
             echo "push xt: http $code"
           fi
+          if [ -n "${XT_PROD_WORKER_URL:-}" ] && [ -n "${XT_PROD_JOB_SECRET:-}" ]; then
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H "X-Job-Secret: $XT_PROD_JOB_SECRET" -H 'Content-Type: application/json' \
+              --data-binary @words.json "$XT_PROD_WORKER_URL/words/push") || code=000
+            echo "push xt prod: http $code"
+            [ "$code" = "200" ] || echo "::warning::xt prod words push failed: http $code"
+          fi
+      # 标签词表：内容组改版才会变，从自家站读现行那份，原样推到 XT 正式站
+      - name: Tags to XT prod
+        run: |
+          set -u
+          if [ -z "${XT_PROD_WORKER_URL:-}" ] || [ -z "${XT_PROD_JOB_SECRET:-}" ]; then echo "xt prod not configured, skip"; exit 0; fi
+          code=$(curl -s --max-time 60 -o tags.json -w '%{http_code}' -H 'Origin: https://acc2023156.github.io' "$WORKER_URL/tags") || code=000
+          echo "source: http $code"
+          if [ "$code" != "200" ] || ! jq -e '.genres | length > 0' tags.json > /dev/null; then echo "::warning::tags source unavailable, keep last batch"; exit 0; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H "X-Job-Secret: $XT_PROD_JOB_SECRET" -H 'Content-Type: application/json' \
+            --data-binary @tags.json "$XT_PROD_WORKER_URL/tags/push") || code=000
+          echo "push xt prod: http $code"
+          [ "$code" = "200" ] || echo "::warning::xt prod tags push failed: http $code"
