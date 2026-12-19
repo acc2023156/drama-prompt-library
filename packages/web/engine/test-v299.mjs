@@ -43,7 +43,7 @@ assert.equal(E.yqEaseMiss(PLAIN.replace('你骗我', '轻点，你更快了')).l
 
 // 真实品牌
 assert.deepEqual(J(E.yqBrands('他开着保时捷，手上戴劳力士，喝星巴克。')), ['保时捷', '劳力士', '星巴克']);
-assert.deepEqual(J(E.yqBrands('她回了微信，宝马驹在草原上跑')), []);
+assert.deepEqual(J(E.yqBrands('她回了消息，香车宝马都在草原上跑')), []);
 const soft = E.yqSoft(EASE + '\n\n3-1 日／车库（内）／子昂\n△ 子昂坐进保时捷。');
 assert.deepEqual(J(soft.map(x => x.problem.slice(0, 4))), ['同意节奏', '用了真实']);
 assert.ok(E.yqAdvice(EASE).some(x => /轻点或慢点没被回应/.test(x)));

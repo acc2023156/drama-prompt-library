@@ -13,7 +13,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = ['shared.js', 'writing.js'].map(f => readFileSync(join(HERE, f), 'utf8')).join('\n');
 const EXPORTS = ['yqDrive', 'yqRefusal', 'yqAdultAge', 'yqEstSec', 'yqEmo', 'yqLineSec', 'yqMovesWorn', 'yqRun', 'yqLive', 'yqWriteEpisode', 'yqChat', 'yqJSON', 'YQ_STEPS', 'WZ_DEF',
   // 12-15 测试用：亲密戏占比、轻点回应、品牌、伏笔、体位重复
-  'yqLoveTarget', 'yqLoveShare', 'yqSceneLens', 'yqEaseMiss', 'yqBrands', 'yqSoft', 'yqAdvice', 'yqLoveLock', 'yqLogText', 'yqBatchPrompt', 'YQ_PAR', 'yqLoveWc', 'yqTrim', 'yqIsLove'];
+  'yqLoveTarget', 'yqLoveShare', 'yqSceneLens', 'yqEaseMiss', 'yqBrands', 'yqSoft', 'yqAdvice', 'yqLoveLock', 'yqLogText', 'yqBatchPrompt', 'YQ_PAR', 'yqLoveWc', 'yqTrim', 'yqIsLove',
+  // v3.06：场号、收线、人称连戏
+  'yqRenum', 'yqEpWord', 'yqLogParse', 'yqOpen', 'yqEpPrompt', 'yqCheckPrompt', 'yqLieFilter', 'yqPatchPrompt', 'parseJSON', 'yqReplay', 'yqTidy', 'yqDedupe'];
 
 /**
  * host 需要的：
